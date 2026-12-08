@@ -2,15 +2,15 @@
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Quadro de SS</title>
 <meta name="description" content="Quadro de solicitações de serviço (SS) da manutenção: pedir SS, acompanhar status e prioridade, abrir e avisar quem pediu.">
-<meta name="theme-color" content="#22262b">
+<meta name="theme-color" content="#1d6b38">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* VOICE: chão de fábrica, direto
-   IDEA: quadro de ordens de serviço com faixa de segurança
+   IDEA: quadro de ordens de serviço da usina de biodiesel
    PICTURE: placar grande + cartões de SS; cada aba é uma ferramenta
-   COLOUR/TYPE: amarelo segurança, grafite, branco; Barlow Condensed + Inter
+   COLOUR/TYPE: cores do biodiesel: verde folha, verde-limão, âmbar da gota; Barlow Condensed + Inter
    LAYOUT: cabeçalho escuro com abas, conteúdo em coluna larga */
-:root{color-scheme:light dark;--bg:light-dark(#f3f2ee,#141517);--card:light-dark(#fff,#1e2023);--ink:light-dark(#1a1b1d,#eeeeea);--mut:light-dark(#62656b,#a2a5ab);--line:light-dark(#dcdad3,#33363b);--y:#f5c400;--gr:#22262b;--ok:light-dark(#1f8a4c,#43c27a);--run:light-dark(#1d63c9,#5b9bf5);--urg:#d7261e;--imp:light-dark(#c46a00,#f0a33a);--off:light-dark(#8a8d93,#7d8086)}
+:root{color-scheme:light dark;--bg:light-dark(#f2f6ee,#0e1611);--card:light-dark(#fff,#16211a);--ink:light-dark(#1a1b1d,#eeeeea);--mut:light-dark(#62656b,#a2a5ab);--line:light-dark(#d5e0cc,#2a3a2e);--y:#f2a900;--gr:#1d6b38;--lime:#8cc63f;--ok:light-dark(#2f8a3a,#7cc95a);--run:light-dark(#1d63c9,#5b9bf5);--urg:#d7261e;--imp:light-dark(#c46a00,#f0a33a);--off:light-dark(#8a8d93,#7d8086)}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3,.big{font-family:"Barlow Condensed",Inter,sans-serif;font-weight:700}
@@ -23,11 +23,12 @@ button,select,input,textarea{font:inherit;color:inherit}
 
 <style>
 .top{background:var(--gr);color:#f4f4f0;padding:20px max(4vw,16px) 0;position:relative}
-.top::before{content:"";position:absolute;left:0;right:0;top:0;height:10px;background:repeating-linear-gradient(-45deg,var(--y) 0 18px,#111 18px 36px)}
+.top{background:linear-gradient(135deg,#1d6b38 0%,#17552d 100%)}
+.top::before{content:"";position:absolute;left:0;right:0;top:0;height:8px;background:linear-gradient(90deg,var(--lime) 0 65%,var(--y) 65% 100%)}
 .top h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:12px 0 4px}
-.top p{margin:0;color:#c9cbce;font-size:15px}
+.top p{margin:0;color:#d3ead0;font-size:15px}
 .tabs{display:flex;gap:4px;overflow-x:auto;margin-top:16px;scrollbar-width:none}
-.tabs a{flex:none;color:#d7d9dc;text-decoration:none;padding:12px 14px;border-radius:10px 10px 0 0;font-weight:600;font-size:15px;display:flex;gap:6px;align-items:center;min-height:44px}
+.tabs a{flex:none;color:#e3f1df;text-decoration:none;padding:12px 14px;border-radius:10px 10px 0 0;font-weight:600;font-size:15px;display:flex;gap:6px;align-items:center;min-height:44px}
 .tabs a[aria-current=page]{background:var(--bg);color:var(--ink)}
 .badge{background:var(--urg);color:#fff;border-radius:20px;font-size:12px;padding:1px 7px;line-height:18px}
 .badge:empty{display:none}
@@ -52,18 +53,19 @@ input,select,textarea{border:1px solid var(--line);border-radius:8px;background:
 input,select{height:44px}
 textarea{padding:10px;min-height:110px;resize:vertical}
 .cod{display:none}.need .cod{display:grid}
+.mehelp{flex:1 1 100%;margin:2px 0 0;font-size:13px;color:var(--mut)}
 .note{margin:12px max(4vw,16px) 0;padding:10px 14px;border-radius:8px;background:light-dark(#fff6cf,#3a3313);border:1px solid light-dark(#e8d27a,#6b5a1a);font-size:15px;display:none}
 .note a{color:inherit;font-weight:600}
 .btn{height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--card);font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px;text-decoration:none;white-space:nowrap}
 .btn.pri{background:var(--y);border-color:var(--y);color:#111}
-.btn.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.btn.ok{background:#1d6b38;border-color:#1d6b38;color:#fff}
 .btn.wa{background:#1f9d55;border-color:#1f9d55;color:#fff}
 .btn.sm{height:36px;padding:0 10px;font-size:14px}
 .btn:disabled{opacity:.5;cursor:default}
 .view{padding:14px max(4vw,16px) 60px}
 .view[hidden]{display:none}
 .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px}
-h2{font-size:30px;line-height:1.1;margin:6px 0 12px}
+h2{font-size:30px;line-height:1.1;margin:6px 0 12px;color:light-dark(#1d6b38,#b6e46a)}
 h3{font-size:22px;margin:22px 0 10px}
 .mut{color:var(--mut);font-size:14px}
 </style>
@@ -71,18 +73,19 @@ h3{font-size:22px;margin:22px 0 10px}
 <label class="fld"><span>Seu nome</span><input id="nome" maxlength="40" placeholder="Ex.: Weverton" autocomplete="name"></label>
 <label class="fld"><span>Seu celular (WhatsApp, opcional)</span><input id="fone" inputmode="tel" maxlength="20" placeholder="(65) 99999-9999" autocomplete="tel"></label>
 <label class="fld cod"><span>Código da equipe</span><input id="codigo" maxlength="40" placeholder="Peça ao responsável"></label>
+<p class="mehelp">Preencha uma vez só (fica salvo neste aparelho). O <b>nome</b> aparece em tudo que você marcar e no seu voto de prioridade. O <b>celular</b> serve só para o responsável te avisar no WhatsApp quando a SS que você pediu for aberta.</p>
 </form></section>
 <div class="note wrap" id="note"></div>
 
 <!-- ============ QUADRO ============ -->
 <style>
 .board{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
-.tile{background:var(--gr);color:#f4f4f0;border-radius:10px;padding:12px 14px;border:0;text-align:left;cursor:pointer}
+.tile{background:var(--gr);color:#f4f8f2;border-radius:10px;padding:12px 14px;border:0;text-align:left;cursor:pointer}
 .tile[aria-pressed=true]{outline:3px solid var(--y)}
 .tile .big{font-size:clamp(30px,4.6vw,46px);line-height:1;display:block}
-.tile span{font-size:13px;color:#c9cbce}
-.t-ok .big{color:#55d08a}.t-run .big{color:#7fb2ff}.t-urg .big{color:#ff6a60}.t-pen .big{color:var(--y)}
-.bar{margin-top:12px;height:14px;border-radius:7px;background:light-dark(#dedcd5,#2c3137);overflow:hidden;display:flex}
+.tile span{font-size:13px;color:#d3ead0}
+.t-ok .big{color:#b6e46a}.t-run .big{color:#9fd0ff}.t-urg .big{color:#ff7a6e}.t-pen .big{color:#ffc53d}
+.bar{margin-top:12px;height:14px;border-radius:7px;background:light-dark(#dbe6d2,#223027);overflow:hidden;display:flex}
 .bar i{display:block;height:100%}
 .barlbl{font-size:13px;color:var(--mut);margin-top:6px}
 @media(max-width:700px){.board{grid-template-columns:repeat(2,minmax(0,1fr))}.board .tile:first-child{grid-column:1/-1}}
@@ -98,11 +101,12 @@ h3{font-size:22px;margin:22px 0 10px}
 .list{display:grid;gap:10px;margin-top:12px}
 .c{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--line);border-radius:10px;padding:12px 14px;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:8px 18px}
 .c[data-s=exec]{border-left-color:var(--ok)}.c[data-s=and]{border-left-color:var(--run)}.c[data-s=nn]{border-left-color:var(--off);opacity:.75}.c[data-s=pen]{border-left-color:var(--y)}
+.no{color:light-dark(#1d6b38,#b6e46a)}
 .hd{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline}
 .no{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:22px;white-space:nowrap}
 .meta{font-size:13px;color:var(--mut);white-space:nowrap}
-.of{font-size:12px;font-weight:600;padding:2px 8px;border-radius:20px;background:light-dark(#eceae3,#2b2e33);white-space:nowrap}
-.new{background:var(--y);color:#111}
+.of{font-size:12px;font-weight:600;padding:2px 8px;border-radius:20px;background:light-dark(#e4efdb,#233328);color:light-dark(#1d5a30,#bfe3b3);white-space:nowrap}
+.new{background:var(--y);color:#1a1a1a}
 .d{margin:4px 0 0}
 .c[data-s=exec] .d,.c[data-s=nn] .d{text-decoration:line-through;text-decoration-color:var(--mut)}
 .ctl{display:grid;grid-template-columns:1fr 1fr;gap:6px;align-content:start}
@@ -113,7 +117,18 @@ h3{font-size:22px;margin:22px 0 10px}
 .who button{border:0;background:none;color:var(--mut);text-decoration:underline;cursor:pointer;padding:0;font-size:12px}
 .hist{grid-column:1/-1;font-size:13px;border-top:1px dashed var(--line);padding-top:8px}
 .hist ol{margin:0;padding-left:18px}
-.p-urg{color:var(--urg)}.p-imp{color:var(--imp)}
+.p-urg{color:var(--urg)}.p-imp{color:var(--imp)}.p-nor{color:var(--ok)}.p-bx{color:light-dark(#1d63c9,#7fb2ff)}
+.pp{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;padding:2px 10px 2px 8px;border-radius:20px;white-space:nowrap}
+.pp i{width:11px;height:11px;border-radius:50%;display:inline-block}
+.pp-urg{background:light-dark(#fde2df,#4a1c18);color:light-dark(#b3170f,#ff8a7f)}.pp-urg i{background:#e0251b;box-shadow:0 0 0 3px light-dark(#f8b9b3,#7a2a23)}
+.pp-imp{background:light-dark(#ffe9cc,#4a3312);color:light-dark(#a85a00,#ffbf66)}.pp-imp i{background:#f08c00}
+.pp-nor{background:light-dark(#e1f1d6,#1f3a20);color:light-dark(#2d6e1f,#a6dc7c)}.pp-nor i{background:#4caf2f}
+.pp-bx{background:light-dark(#dde9fb,#1b2c47);color:light-dark(#1d55a8,#9fc4ff)}.pp-bx i{background:#3b82f6}
+.votos{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-top:8px;font-size:13px;color:var(--mut)}
+.vt{font-size:12px;font-weight:700;padding:2px 8px;border-radius:20px}
+.vt.dv{background:light-dark(#fff0c2,#4a3a10);color:light-dark(#8a5a00,#ffd27a)}
+.vt.of-on{background:light-dark(#e4efdb,#233328);color:light-dark(#1d5a30,#bfe3b3)}
+.c.cu{box-shadow:inset 0 0 0 2px light-dark(#f4b4ae,#7a2a23)}
 .empty{text-align:center;color:var(--mut);padding:30px 0}
 @media(max-width:760px){.c{grid-template-columns:minmax(0,1fr)}}
 </style>
@@ -128,7 +143,7 @@ h3{font-size:22px;margin:22px 0 10px}
 <select id="fsol" aria-label="Solicitante"><option value="">Todos os solicitantes</option></select>
 <label class="dt"><span>De</span><input id="fd1" type="date" aria-label="Data inicial"></label>
 <label class="dt"><span>Até</span><input id="fd2" type="date" aria-label="Data final"></label>
-</div><div class="count"><span id="cnt"></span><button id="clr" type="button">Limpar filtros</button></div></div>
+</div><div class="count"><span id="cnt"></span><span class="mut" style="font-size:13px">🔴 Urgente · 🟠 Importante · 🟢 Normal · 🔵 Baixa — cada um vota; vale a mais votada</span><button id="clr" type="button">Limpar filtros</button></div></div>
 <div class="list" id="list"></div>
 </section>
 
@@ -158,7 +173,7 @@ h3{font-size:22px;margin:22px 0 10px}
 .ped{display:grid;gap:6px;border-left:6px solid var(--line)}
 .ped[data-s=aguardando]{border-left-color:var(--y)}.ped[data-s=aberta]{border-left-color:var(--ok)}.ped[data-s=devolvida]{border-left-color:var(--imp)}.ped[data-s=cancelada]{border-left-color:var(--off);opacity:.8}
 .chip{font-size:13px;font-weight:700;padding:3px 10px;border-radius:20px;display:inline-block}
-.ch-aguardando{background:light-dark(#fff1b3,#4a3f10)}.ch-aberta{background:light-dark(#d7f2e0,#173d27)}.ch-devolvida{background:light-dark(#ffe2c2,#4a3012)}.ch-cancelada{background:light-dark(#e6e6e6,#2e3034)}
+.ch-aguardando{background:light-dark(#ffe9b0,#4a3a10)}.ch-aberta{background:light-dark(#dcefc9,#1f3d1f)}.ch-devolvida{background:light-dark(#ffe2c2,#4a3012)}.ch-cancelada{background:light-dark(#e6e6e6,#2e3034)}
 .ssno{font-family:"Barlow Condensed",sans-serif;font-size:30px;font-weight:700;line-height:1}
 .resp{background:var(--bg);border-radius:8px;padding:8px 10px;font-size:14px}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
@@ -182,6 +197,8 @@ h3{font-size:22px;margin:22px 0 10px}
 <div class="acts"><button class="btn sm" type="button" id="sair">Sair da área do responsável</button></div>
 <h3>Aguardando abertura <span class="badge" id="b-ag"></span></h3>
 <div class="stack2" id="ag"></div>
+<h3>Prioridades em divergência <span class="badge" id="b-div"></span></h3>
+<div class="card" id="divbox"></div>
 <h3>Abertas recentemente</h3>
 <div class="stack2" id="abertas"></div>
 <h3>Devolvidas (aguardando quem pediu)</h3>
@@ -227,6 +244,14 @@ const ROWS=[{"id": "001-99501", "ss": "99501", "data": "12/06/26", "sol": "Marco
 const ST=[["pen","Pendente"],["and","Em andamento"],["exec","Executada"],["nn","Não é mais necessária"]];
 const PR=[["","Sem prioridade"],["urg","Urgente"],["imp","Importante"],["nor","Normal"],["bx","Baixa"]];
 const stName=Object.fromEntries(ST),prName=Object.fromEntries(PR);
+const PDOT={"":"⚪","urg":"🔴","imp":"🟠","nor":"🟢","bx":"🔵"};
+const PRD=PR.map(([v,t])=>[v,PDOT[v]+" "+t]);
+const PESO={urg:4,imp:3,nor:2,bx:1};
+const chave=n=>String(n||"").trim().toLowerCase().replace(/\s+/g," ").slice(0,40);
+function consenso(d){const c={};for(const v of Object.values(d.votos||{}))if(v&&PESO[v.p])c[v.p]=(c[v.p]||0)+1;
+  let w="";for(const p of Object.keys(c))if(!w||c[p]>c[w]||(c[p]===c[w]&&PESO[p]>PESO[w]))w=p;
+  d.div=Object.keys(c).length>1;d.prio=d.prioOf||w;return d}
+const pill=p=>p?`<span class="pp pp-${p}"><i></i>${esc(prName[p])}</span>`:"";
 const PST={aguardando:"Aguardando abertura",aberta:"SS aberta",devolvida:"Devolvida para você",cancelada:"Cancelada"};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -242,6 +267,7 @@ let visto={};try{visto=JSON.parse(ls.get("ss_visto")||"{}")}catch(e){}
 $("nome").value=ls.get("ss_nome");$("fone").value=ls.get("ss_fone");$("codigo").value=ls.get("ss_codigo");
 [["nome","ss_nome"],["fone","ss_fone"],["codigo","ss_codigo"]].forEach(([i,k])=>$(i).addEventListener("input",()=>ls.set(k,$(i).value.trim())));
 $("meform").addEventListener("submit",e=>e.preventDefault());
+$("nome").addEventListener("change",()=>renderList());
 const nome=()=>$("nome").value.trim();
 function precisaNome(){if(nome())return false;note("Escreva seu nome no campo lá em cima primeiro.");$("nome").focus();scrollTo({top:0,behavior:"smooth"});return true}
 let noteKey="";
@@ -279,9 +305,9 @@ function setorOf(of){
 const get=id=>state[id]||{};
 const stOf=id=>get(id).status||"pen";
 function fillSel(el,opts,keep){if(!keep)el.length=el.dataset.base?+el.dataset.base:el.length;el.insertAdjacentHTML("beforeend",opts.map(([v,t])=>`<option value="${esc(v)}">${esc(t)}</option>`).join(""))}
-fillSel($("fs"),ST,true);fillSel($("fp"),[["none","Sem prioridade"],...PR.slice(1)],true);
+fillSel($("fs"),ST,true);fillSel($("fp"),[["div","⚠ Com divergência"],["none","⚪ Sem prioridade"],...PRD.slice(1)],true);
 [$("fo"),$("fsol")].forEach(s=>s.dataset.base=1);
-fillSel($("p-prio"),PR,true);fillSel($("n-prio"),PR,true);
+fillSel($("p-prio"),PRD,true);fillSel($("n-prio"),PRD,true);
 fillSel($("p-of"),SETORES.map(v=>[v,v]),true);
 function uniq(a){return[...new Set(a.filter(Boolean))].sort((x,y)=>x.localeCompare(y,"pt"))}
 function refreshLists(){
@@ -301,7 +327,8 @@ function filtered(){
   return allRows().filter(r=>{const s=get(r.id);
     if(d1||d2){const d=dataDe(r);if(!d||(d1&&d<d1)||(d2&&d>d2))return false}
     if(fs&&stOf(r.id)!==fs)return false;
-    if(fp){const p=s.prio||"";if(fp==="none"?p!=="":p!==fp)return false}
+    if(fp==="div"){if(!s.div||s.prioOf)return false}
+    else if(fp){const p=s.prio||"";if(fp==="none"?p!=="":p!==fp)return false}
     if(fo&&!setorOf(r.of).includes(fo))return false;
     if(fsol&&r.sol!==fsol)return false;
     if(q&&!(r.ss+" "+r.desc+" "+r.sol+" "+r.of+" "+(s.obs||"")+" "+(s.by||"")).toLowerCase().includes(q))return false;
@@ -316,26 +343,44 @@ function renderBoard(){
   const t=(cls,n,l,k,v)=>`<button type="button" class="tile ${cls}" data-k="${k}" data-v="${v}" aria-pressed="${(k==="fs"?fs:fp)===v}"><b class="big">${n}</b><span>${l}</span></button>`;
   $("board").innerHTML=t("t-pen",c.pen,"Pendentes","fs","pen")+t("t-run",c.and,"Em andamento","fs","and")+t("t-ok",c.exec,"Executadas","fs","exec")+t("",c.nn,"Não é mais necessária","fs","nn")+t("t-urg",urg,"Urgentes em aberto","fp","urg");
   const tot=rs.length,pc=k=>(c[k]/tot*100).toFixed(2)+"%";
-  $("bar").innerHTML=`<i style="width:${pc("exec")};background:#43c27a"></i><i style="width:${pc("and")};background:#5b9bf5"></i><i style="width:${pc("nn")};background:#7d8086"></i>`;
+  $("bar").innerHTML=`<i style="width:${pc("exec")};background:#6cb33f"></i><i style="width:${pc("and")};background:#5b9bf5"></i><i style="width:${pc("nn")};background:#7d8086"></i>`;
   $("barlbl").textContent=`${Math.round((c.exec+c.nn)/tot*100)}% resolvidas (${c.exec} executadas + ${c.nn} não mais necessárias) de ${tot} SS`;
+}
+function histTxt(e){
+  if(e.tipo==="aberta")return"SS aberta nº "+esc(e.ss);
+  if(e.voto)return e.voto==="retirou"?"retirou o voto de prioridade":"votou prioridade "+PDOT[e.voto]+" "+esc(prName[e.voto]);
+  if(e.oficial)return e.oficial==="removida"?"removeu a prioridade oficial":"definiu prioridade oficial "+PDOT[e.oficial]+" "+esc(prName[e.oficial]);
+  if(e.status&&!("campo" in e)&&e.obs===undefined&&!e.votos)return"status: "+esc(stName[e.status]||e.status)+(e.prio?", "+esc(prName[e.prio]):"");
+  if(e.obs)return"observação: “"+esc(e.obs)+"”";
+  return esc(stName[e.status]||"");
+}
+function votosHtml(s){
+  const vs=Object.values(s.votos||{}).filter(v=>v&&PESO[v.p]);
+  const tags=(s.prioOf?`<span class="vt of-on">🔒 Prioridade oficial do responsável</span>`:"")+(s.div&&!s.prioOf?`<span class="vt dv">⚠ Divergência</span>`:"");
+  if(!vs.length&&!tags)return"";
+  const g={};vs.forEach(v=>(g[v.p]??=[]).push(v.n));
+  const lista=Object.keys(g).sort((a,b)=>PESO[b]-PESO[a]).map(p=>`${PDOT[p]} ${esc(g[p].join(", "))}`).join(" · ");
+  return`<div class="votos">${tags}${vs.length?`<span>Votos: ${lista}</span>`:""}</div>`;
 }
 function histHtml(id){
   const h=histOpen[id];if(!h)return"";
   if(h==="load")return`<div class="hist">Carregando histórico…</div>`;
   if(!h.length)return`<div class="hist">Nenhuma mudança registrada ainda.</div>`;
-  return`<div class="hist"><ol>${h.map(e=>`<li>${when(e.at)} – <b>${esc(e.by||"alguém")}</b>: ${e.tipo==="aberta"?"SS aberta nº "+esc(e.ss):`${esc(stName[e.status]||"")}${e.prio?", "+esc(prName[e.prio]):""}${e.obs?" – “"+esc(e.obs)+"”":""}`}</li>`).join("")}</ol></div>`;
+  return`<div class="hist"><ol>${h.map(e=>`<li>${when(e.at)} – <b>${esc(e.by||"alguém")}</b>: ${histTxt(e)}</li>`).join("")}</ol></div>`;
 }
 function renderList(){
   const a=document.activeElement;if(a&&a.dataset&&a.dataset.f==="obs"&&a.closest("#list"))return;
   const rs=filtered(),tot=allRows().length;
   $("cnt").textContent=`Mostrando ${rs.length} de ${tot}`;
   if(!rs.length){$("list").innerHTML=`<div class="empty">Nenhuma SS com esses filtros.</div>`;return}
-  $("list").innerHTML=rs.map(r=>{const s=get(r.id),st=stOf(r.id),p=s.prio||"";
+  const me=chave(nome());
+  $("list").innerHTML=rs.map(r=>{const s=get(r.id),st=stOf(r.id),p=s.prio||"",mv=((s.votos||{})[me]||{}).p||"";
     const who=s.at?`Atualizado por ${esc(s.by||"alguém")} em ${when(s.at)}`:"Sem atualização ainda";
-    return `<article class="c" data-s="${st}" data-id="${esc(r.id)}">
-<div><div class="hd"><span class="no">SS ${esc(r.ss)}</span><span class="meta">${esc(r.data)} · ${esc(r.sol)}</span><span class="of">${esc(setorOf(r.of).join(" / "))}</span>${/^\(em branco\)$/.test(r.of)||SETORES.some(x=>x.toLowerCase()===String(r.of).toLowerCase())?"":`<span class="cod2">${esc(r.of)}</span>`}${r.extra?`<span class="of new">Pelo painel</span>`:""}</div><p class="d">${esc(r.desc)}</p></div>
+    return `<article class="c${p==="urg"&&(st==="pen"||st==="and")?" cu":""}" data-s="${st}" data-id="${esc(r.id)}">
+<div><div class="hd"><span class="no">SS ${esc(r.ss)}</span>${pill(p)}<span class="meta">${esc(r.data)} · ${esc(r.sol)}</span><span class="of">${esc(setorOf(r.of).join(" / "))}</span>${/^\(em branco\)$/.test(r.of)||SETORES.some(x=>x.toLowerCase()===String(r.of).toLowerCase())?"":`<span class="cod2">${esc(r.of)}</span>`}${r.extra?`<span class="of new">Pelo painel</span>`:""}</div><p class="d">${esc(r.desc)}</p>${votosHtml(s)}</div>
 <div class="ctl"><label>Status<select data-f="status">${ST.map(([v,t])=>`<option value="${v}"${v===st?" selected":""}>${t}</option>`).join("")}</select></label>
-<label>Prioridade<select data-f="prio" class="${p==="urg"?"p-urg":p==="imp"?"p-imp":""}">${PR.map(([v,t])=>`<option value="${v}"${v===p?" selected":""}>${t}</option>`).join("")}</select></label>
+<label>Seu voto de prioridade<select data-f="prio" class="${mv?"p-"+mv:""}">${PRD.map(([v,t])=>`<option value="${v}"${v===mv?" selected":""}>${v?t:"⚪ Não votei"}</option>`).join("")}</select></label>
+${adm?`<label class="obs">Prioridade oficial (responsável)<select data-f="oficial" class="${s.prioOf?"p-"+s.prioOf:""}">${PRD.map(([v,t])=>`<option value="${v}"${v===(s.prioOf||"")?" selected":""}>${v?t:"Seguir os votos"}</option>`).join("")}</select></label>`:""}
 <label class="obs">Observação<input data-f="obs" value="${esc(s.obs||"")}" placeholder="Ex.: aguardando peça" maxlength="200"></label>
 <div class="who"><span>${who}</span><button type="button" data-h="1">${histOpen[r.id]?"Fechar histórico":"Ver histórico"}</button></div>${histHtml(r.id)}</div></article>`}).join("");
 }
@@ -351,11 +396,15 @@ async function loadQuadro(){
 }
 async function saveSS(id,field,val){
   if(precisaNome()){renderList();return}
-  const cur=get(id);
-  if((cur[field]||(field==="status"?"pen":""))===val)return;
-  const next={status:cur.status||"pen",prio:cur.prio||"",obs:cur.obs||"",[field]:val,by:nome(),at:Date.now()};
+  const cur=get(id),me=chave(nome());
+  const next=JSON.parse(JSON.stringify({status:"pen",obs:"",votos:{},prioOf:"",...cur}));
+  if(field==="status"){if((cur.status||"pen")===val)return;next.status=val}
+  else if(field==="obs"){if((cur.obs||"")===val)return;next.obs=val}
+  else if(field==="prio"){if((((cur.votos||{})[me]||{}).p||"")===val)return;if(val)next.votos[me]={n:nome(),p:val,at:Date.now()};else delete next.votos[me]}
+  else if(field==="oficial"){if((cur.prioOf||"")===val)return;next.prioOf=val}
+  next.by=nome();next.at=Date.now();consenso(next);
   state[id]=next;renderQuadro();busy++;
-  try{const j=await post("/api/ss",{id,...next});state[id]=j.doc;if(histOpen[id]&&histOpen[id]!=="load")histOpen[id].unshift({...j.doc,id});if(noteKey==="save")note("")}
+  try{const j=await post("/api/ss",{id,campo:field,valor:val,by:nome()},field==="oficial"?hdrAdm():undefined);state[id]=j.doc;if(histOpen[id]&&histOpen[id]!=="load")histOpen[id].unshift({id,by:nome(),at:Date.now(),...(field==="prio"?{voto:val||"retirou"}:field==="oficial"?{oficial:val||"removida"}:{[field]:val})});if(noteKey==="save")note("")}
   catch(e){state[id]=cur;note("Não salvou: "+e.message,"save")}
   finally{busy--;renderQuadro()}
 }
@@ -419,8 +468,8 @@ function waLink(p,ss){
   return`https://wa.me/${f}?text=${encodeURIComponent(msg)}`;
 }
 const hdrAdm=()=>({"x-admin-senha":admSenha});
-function prioOpts(sel){return PR.map(([v,t])=>`<option value="${v}"${v===(sel||"")?" selected":""}>${t}</option>`).join("")}
-function pedHead(p){return`<div class="hd"><b>${esc(p.nome)}</b><span class="meta">${when(p.criado)}${p.fone?" · "+esc(p.fone):""}</span>${p.prio?`<span class="of ${p.prio==="urg"?"p-urg":""}">${esc(prName[p.prio])}</span>`:""}${p.reenviado?`<span class="of new">Reenviado</span>`:""}</div><p class="d">${esc(pedResumo(p))}</p>${p.oficina?`<span class="mut">Oficina sugerida: ${esc(p.oficina)}</span>`:""}`}
+function prioOpts(sel){return PRD.map(([v,t])=>`<option value="${v}"${v===(sel||"")?" selected":""}>${t}</option>`).join("")}
+function pedHead(p){return`<div class="hd"><b>${esc(p.nome)}</b><span class="meta">${when(p.criado)}${p.fone?" · "+esc(p.fone):""}</span>${pill(p.prio)}${p.reenviado?`<span class="of new">Reenviado</span>`:""}</div><p class="d">${esc(pedResumo(p))}</p>${p.oficina?`<span class="mut">Oficina sugerida: ${esc(p.oficina)}</span>`:""}`}
 function renderAdm(){
   const on=!!adm;$("flogin").hidden=on;$("admin").hidden=!on;
   if(!on){$("b-resp").textContent="";return}
@@ -434,6 +483,9 @@ function renderAdm(){
 <label class="fld"><span>Recado para quem pediu (obrigatório para devolver)</span><input name="resp" maxlength="300" placeholder="Ex.: informe o TAG do equipamento"></label></div>
 <div class="acts"><button class="btn ok" type="submit" name="a" value="abrir">Registrar SS aberta</button><button class="btn" type="submit" name="a" value="devolver">Devolver</button><button class="btn" type="submit" name="a" value="cancelar">Cancelar</button></div>
 </form></article>`).join(""):`<div class="card empty">Nenhum pedido aguardando. 👍</div>`.replace(" 👍","");
+  const nd=allRows().filter(r=>{const s=get(r.id);return s.div&&!s.prioOf&&(stOf(r.id)==="pen"||stOf(r.id)==="and")}).length;
+  $("b-div").textContent=nd||"";
+  $("divbox").innerHTML=nd?`<p style="margin:0 0 10px">${nd} SS em aberto têm votos de prioridade diferentes. Abra no quadro e defina a <b>prioridade oficial</b> em cada uma (o campo aparece para você no cartão).</p><button class="btn pri" type="button" id="vdiv">Ver no quadro</button>`:`<span class="mut">Nenhuma divergência no momento.</span>`;
   const ab=adm.filter(p=>p.status==="aberta").sort((a,b)=>b.aberto-a.aberto).slice(0,15);
   $("abertas").innerHTML=ab.length?ab.map(p=>{const w=waLink(p,p.ss);return`<article class="card ped" data-s="aberta">${pedHead(p)}
 <div class="hd"><span class="ssno">SS ${esc(p.ss)}</span><span class="meta">aberta ${when(p.aberto)}</span></div>
@@ -443,12 +495,13 @@ function renderAdm(){
 }
 async function loadAdm(silent){
   if(!admSenha){adm=null;renderAdm();renderRel();return}
-  try{const j=await api("/api/pedidos?admin=1",{headers:hdrAdm()});adm=j.pedidos||[];renderAdm();renderRel()}
+  try{const had=!!adm;const j=await api("/api/pedidos?admin=1",{headers:hdrAdm()});adm=j.pedidos||[];renderAdm();renderRel();if(!had)renderList()}
   catch(e){if(e.status===401||e.status===403){adm=null;admSenha="";ls.del("ss_admin");renderAdm();if(!silent)note(e.message)}}
 }
 $("flogin").addEventListener("submit",async e=>{e.preventDefault();admSenha=$("senha").value.trim();if(!admSenha)return;
   ls.set("ss_admin",admSenha);await loadAdm(false);if(adm){$("senha").value="";note("")}});
-$("sair").addEventListener("click",()=>{admSenha="";ls.del("ss_admin");adm=null;renderAdm()});
+$("divbox").addEventListener("click",e=>{if(!e.target.closest("#vdiv"))return;["q","fs","fo","fsol","fd1","fd2"].forEach(id=>$(id).value="");$("fp").value="div";location.hash="#quadro";renderQuadro()});
+$("sair").addEventListener("click",()=>{admSenha="";ls.del("ss_admin");adm=null;renderAdm();renderList()});
 $("ag").addEventListener("submit",async e=>{e.preventDefault();if(precisaNome())return;
   const f=e.target,a=(e.submitter&&e.submitter.value)||"abrir",id=f.closest("[data-pid]").dataset.pid;
   const ss=f.ss.value.trim(),resp=f.resp.value.trim();
@@ -486,8 +539,8 @@ function renderRel(){
 }
 $("exp").addEventListener("click",()=>{
   const cell=v=>{v=String(v??"");return/[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
-  const L=[["SS","Data","Solicitante","Descrição","Setor","Oficina (como no caderno)","Status","Prioridade","Observação","Atualizado por","Atualizado em","Origem"]];
-  allRows().forEach(r=>{const s=get(r.id);L.push([r.ss,r.data,r.sol,r.desc,setorOf(r.of).join(" / "),r.of,stName[stOf(r.id)],prName[s.prio||""],s.obs||"",s.by||"",s.at?new Date(s.at).toLocaleString("pt-BR"):"",r.extra?"Painel":"Caderno"])});
+  const L=[["SS","Data","Solicitante","Descrição","Setor","Oficina (como no caderno)","Status","Prioridade","Prioridade oficial","Votos","Observação","Atualizado por","Atualizado em","Origem"]];
+  allRows().forEach(r=>{const s=get(r.id);L.push([r.ss,r.data,r.sol,r.desc,setorOf(r.of).join(" / "),r.of,stName[stOf(r.id)],prName[s.prio||""],s.prioOf?"Sim":"",Object.values(s.votos||{}).map(v=>v.n+": "+(prName[v.p]||"")).join(", "),s.obs||"",s.by||"",s.at?new Date(s.at).toLocaleString("pt-BR"):"",r.extra?"Painel":"Caderno"])});
   const csv="﻿"+L.map(r=>r.map(cell).join(";")).join("\r\n");
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));
   const d=new Date();a.download=`quadro-ss-${String(d.getDate()).padStart(2,"0")}-${String(d.getMonth()+1).padStart(2,"0")}-${d.getFullYear()}.csv`;
