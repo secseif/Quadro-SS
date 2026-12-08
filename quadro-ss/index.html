@@ -267,7 +267,7 @@ let visto={};try{visto=JSON.parse(ls.get("ss_visto")||"{}")}catch(e){}
 $("nome").value=ls.get("ss_nome");$("fone").value=ls.get("ss_fone");$("codigo").value=ls.get("ss_codigo");
 [["nome","ss_nome"],["fone","ss_fone"],["codigo","ss_codigo"]].forEach(([i,k])=>$(i).addEventListener("input",()=>ls.set(k,$(i).value.trim())));
 $("meform").addEventListener("submit",e=>e.preventDefault());
-$("nome").addEventListener("change",()=>renderList());
+$("nome").addEventListener("change",()=>setTimeout(()=>{const a=document.activeElement;if(!(a&&a.closest&&a.closest("#list")))renderList()},0));
 const nome=()=>$("nome").value.trim();
 function precisaNome(){if(nome())return false;note("Escreva seu nome no campo lá em cima primeiro.");$("nome").focus();scrollTo({top:0,behavior:"smooth"});return true}
 let noteKey="";
@@ -404,7 +404,7 @@ async function saveSS(id,field,val){
   else if(field==="oficial"){if((cur.prioOf||"")===val)return;next.prioOf=val}
   next.by=nome();next.at=Date.now();consenso(next);
   state[id]=next;renderQuadro();busy++;
-  try{const j=await post("/api/ss",{id,campo:field,valor:val,by:nome()},field==="oficial"?hdrAdm():undefined);state[id]=j.doc;if(histOpen[id]&&histOpen[id]!=="load")histOpen[id].unshift({id,by:nome(),at:Date.now(),...(field==="prio"?{voto:val||"retirou"}:field==="oficial"?{oficial:val||"removida"}:{[field]:val})});if(noteKey==="save")note("")}
+  try{const rw=allRows().find(x=>x.id===id)||{};const j=await post("/api/ss",{id,campo:field,valor:val,by:nome(),ref:{ss:rw.ss,desc:rw.desc,sol:rw.sol,of:setorOf(rw.of).join(" / ")}},field==="oficial"?hdrAdm():undefined);state[id]=j.doc;if(histOpen[id]&&histOpen[id]!=="load")histOpen[id].unshift({id,by:nome(),at:Date.now(),...(field==="prio"?{voto:val||"retirou"}:field==="oficial"?{oficial:val||"removida"}:{[field]:val})});if(noteKey==="save")note("")}
   catch(e){state[id]=cur;note("Não salvou: "+e.message,"save")}
   finally{busy--;renderQuadro()}
 }
