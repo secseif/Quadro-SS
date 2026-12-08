@@ -49,4 +49,28 @@ function semBanco(res) {
   res.status(500).json({ error: "Banco não conectado. No Vercel: Storage > Upstash Redis > Connect, depois Redeploy." });
   return true;
 }
-module.exports = { redis, hgetall, hget, hset, log, body, txt, isAdmin, codigoOk, hojeCuiaba, semBanco, ST, PR, CODIGO, ADMIN };
+// ---- prioridade por votos ----
+const PESO = { urg: 4, imp: 3, nor: 2, bx: 1 };
+const chave = n => String(n || "").trim().toLowerCase().replace(/\s+/g, " ").slice(0, 40);
+function consenso(doc) {
+  const votos = doc.votos || {};
+  const cont = {};
+  for (const v of Object.values(votos)) if (v && PESO[v.p]) cont[v.p] = (cont[v.p] || 0) + 1;
+  const tipos = Object.keys(cont);
+  let venc = "";
+  for (const p of tipos) {
+    if (!venc || cont[p] > cont[venc] || (cont[p] === cont[venc] && PESO[p] > PESO[venc])) venc = p;
+  }
+  doc.div = tipos.length > 1;
+  doc.prio = doc.prioOf || venc;
+  return doc;
+}
+// documentos antigos (antes dos votos): a prioridade vira voto de quem marcou
+function migrar(cur) {
+  const d = cur ? { ...cur } : { status: "pen", prio: "", obs: "" };
+  if (!d.votos) { d.votos = {}; if (d.prio && d.by) d.votos[chave(d.by)] = { n: d.by, p: d.prio, at: d.at || Date.now() }; }
+  d.prioOf = d.prioOf || "";
+  return d;
+}
+
+module.exports = { PESO, chave, consenso, migrar, redis, hgetall, hget, hset, log, body, txt, isAdmin, codigoOk, hojeCuiaba, semBanco, ST, PR, CODIGO, ADMIN };

@@ -73,7 +73,7 @@ module.exports = async function handler(req, res) {
       const id = "d-" + rid();
       const extra = { ss, data: L.hojeCuiaba(), sol: L.txt(b.sol, 40) || por, desc, of: L.txt(b.oficina, 40) || "(em branco)", criado: Date.now() };
       await L.hset("extras", id, extra);
-      const doc = { status: "pen", prio: L.PR.includes(b.prio) ? b.prio : "", obs: "", by: por, at: Date.now() };
+      const doc = L.consenso({ status: "pen", obs: "", by: por, at: Date.now(), votos: {}, prioOf: L.PR.includes(b.prio) ? b.prio : "" });
       await L.hset("ss", id, doc);
       await L.log({ id, tipo: "aberta", ss, by: por });
       return res.status(200).json({ ok: true, id });
@@ -91,7 +91,13 @@ module.exports = async function handler(req, res) {
       const desc = (p.local ? p.local + " – " : "") + p.desc;
       await L.hset("extras", id, { ss, data: L.hojeCuiaba(), sol: p.nome, desc, of, criado: p.criado, pedido: p.id });
       const cur = await L.hget("ss", id);
-      if (!cur) await L.hset("ss", id, { status: "pen", prio, obs: "", by: por, at: Date.now() });
+      if (!cur) {
+        const votos = {};
+        if (p.prio) votos[L.chave(p.nome)] = { n: p.nome, p: p.prio, at: p.criado };
+        // se o responsável mudou a prioridade ao abrir, ela vira a oficial
+        const prioOf = prio && prio !== p.prio ? prio : "";
+        await L.hset("ss", id, L.consenso({ status: "pen", obs: "", by: por, at: Date.now(), votos, prioOf }));
+      }
       Object.assign(p, { status: "aberta", ss, oficina: of, prio, atualizado: Date.now(), aberto: Date.now(), por, resp: L.txt(b.resp, 300) });
       await L.hset("pedidos", p.id, p);
       await L.log({ id, tipo: "aberta", ss, by: por });

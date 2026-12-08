@@ -1,4 +1,4 @@
-// Quadro: status/prioridade/observação de cada SS + SS novas abertas pelo painel + histórico
+// Quadro: status, prioridade (por votos + oficial do responsável), observação e histórico
 const L = require("./_lib");
 const ID = /^(\d{3}-[0-9a-z]{1,12}|[pd]-[a-z0-9]{6,24})$/;
 
@@ -14,7 +14,9 @@ module.exports = async function handler(req, res) {
         for (const s of arr) { try { const e = JSON.parse(s); if (e.id === hist) out.push(e); } catch (e) {} }
         return res.status(200).json({ hist: out.slice(0, 100) });
       }
-      const [data, extras] = await Promise.all([L.hgetall("ss"), L.hgetall("extras")]);
+      const [raw, extras] = await Promise.all([L.hgetall("ss"), L.hgetall("extras")]);
+      const data = {};
+      for (const [k, v] of Object.entries(raw)) data[k] = L.consenso(L.migrar(v));
       return res.status(200).json({ data, extras, precisaCodigo: !!L.CODIGO, temAdmin: !!L.ADMIN });
     }
     if (req.method === "POST") {
@@ -24,13 +26,27 @@ module.exports = async function handler(req, res) {
       if (!ID.test(id)) return res.status(400).json({ error: "SS inválida." });
       const by = L.txt(b.by, 40);
       if (!by) return res.status(400).json({ error: "Informe seu nome." });
-      const doc = {
-        status: L.ST.includes(b.status) ? b.status : "pen",
-        prio: L.PR.includes(b.prio) ? b.prio : "",
-        obs: L.txt(b.obs, 200), by, at: Date.now(),
-      };
+      const campo = String(b.campo || "");
+      const doc = L.migrar(await L.hget("ss", id));
+      let ent = { id, tipo: "quadro", by };
+      if (campo === "status") {
+        doc.status = L.ST.includes(b.valor) ? b.valor : "pen"; ent.status = doc.status;
+      } else if (campo === "obs") {
+        doc.obs = L.txt(b.valor, 200); ent.obs = doc.obs || "(observação apagada)";
+      } else if (campo === "prio") {
+        const p = L.PR.includes(b.valor) ? b.valor : "";
+        const k = L.chave(by);
+        if (p) doc.votos[k] = { n: by, p, at: Date.now() }; else delete doc.votos[k];
+        ent.voto = p || "retirou";
+      } else if (campo === "oficial") {
+        if (!L.isAdmin(req)) return res.status(401).json({ error: "Só o responsável define a prioridade oficial." });
+        doc.prioOf = L.PR.includes(b.valor) ? b.valor : "";
+        ent.oficial = doc.prioOf || "removida";
+      } else return res.status(400).json({ error: "Campo inválido." });
+      doc.by = by; doc.at = Date.now();
+      L.consenso(doc);
       await L.hset("ss", id, doc);
-      await L.log({ id, tipo: "quadro", ...doc });
+      await L.log(ent);
       return res.status(200).json({ ok: true, doc });
     }
     res.setHeader("Allow", "GET, POST");
