@@ -1,0 +1,85 @@
+QUADRO DE SS - VERSÃO 2 (pedidos + abertura + aviso)
+====================================================
+
+Arquivos:
+  index.html        -> o painel (abas: Quadro, Nova solicitação,
+                       Minhas solicitações, Responsável, Relatório)
+  api/_lib.js       -> funções comuns
+  api/ss.js         -> salva status/prioridade/observação e histórico
+  api/pedidos.js    -> pedidos de SS, abertura, devolução
+  LEIA-ME.txt       -> este arquivo
+
+
+1) CORRIGIR O ERRO 404 (pasta no lugar errado)
+----------------------------------------------
+No seu GitHub os arquivos estão dentro da pasta "quadro-ss". O Vercel
+procura na raiz e por isso dá "404 NOT_FOUND". Basta avisar o Vercel:
+  Vercel > projeto > Settings > Build and Deployment > Root Directory
+  > Edit > escolha "quadro-ss" > Save.
+
+
+2) SUBIR OS ARQUIVOS NOVOS NO GITHUB
+------------------------------------
+1. No GitHub, entre na pasta quadro-ss do repositório.
+2. Clique em "Add file" > "Upload files".
+3. Arraste o index.html, o LEIA-ME.txt e a pasta api (com os 3 arquivos
+   dentro). Os arquivos antigos de mesmo nome são substituídos.
+4. Clique em "Commit changes".
+
+
+3) CRIAR A SENHA DO RESPONSÁVEL (obrigatório)
+---------------------------------------------
+Vercel > projeto > Settings > Environment Variables:
+  Name:  ADMIN_SENHA
+  Value: (uma senha só sua)
+Save. Opcional: CODIGO_EQUIPE (código que a turma precisa digitar para
+pedir e marcar; evita que estranhos mexam).
+
+
+4) BANCO DE DADOS (se ainda não fez)
+------------------------------------
+Vercel > projeto > Storage > Create Database > Upstash (Redis), plano
+Free > conecte ao projeto.
+
+
+5) PUBLICAR
+-----------
+Vercel > Deployments > três pontinhos no último > Redeploy.
+Abra https://quadro-ss.vercel.app e teste.
+
+
+COMO FUNCIONA NO DIA A DIA
+--------------------------
+EQUIPE
+- Na primeira vez, escreve o nome (e o celular, se quiser aviso no
+  WhatsApp). Fica salvo no celular.
+- "Nova solicitação": local/equipamento, o que precisa, oficina sugerida
+  e prioridade.
+- "Minhas solicitações": vê se está aguardando, aberta (com o número da
+  SS) ou devolvida. Quando a SS é aberta, aparece um aviso amarelo e um
+  número vermelho na aba. Se foi devolvida, corrige e reenvia ali mesmo.
+- "Quadro": marca status, prioridade e observação; "Ver histórico"
+  mostra quem mudou o quê.
+
+RESPONSÁVEL (você)
+- Aba "Responsável" > digite a senha (fica salva no seu aparelho).
+- Para cada pedido: abra a SS no sistema da empresa, digite o número e
+  toque em "Registrar SS aberta". A SS entra no quadro sozinha e a pessoa
+  vê o número em "Minhas solicitações".
+- Toque em "Avisar no WhatsApp": abre o WhatsApp com a mensagem pronta
+  para a pessoa. É só enviar.
+- "Devolver" (com recado do que falta) ou "Cancelar".
+- "Cadastrar SS direto": para SS que chegaram por outro caminho.
+
+RELATÓRIO
+- Totais, urgentes em aberto, tempo médio até executar, tempo médio do
+  pedido até a abertura (só aparece para o responsável), tabelas por
+  oficina e por solicitante.
+- "Baixar planilha (Excel)": baixa tudo em .csv, que abre no Excel.
+
+OBSERVAÇÕES
+- "Minhas solicitações" é por aparelho: se a pessoa trocar de celular ou
+  limpar o navegador, os pedidos antigos dela continuam no sistema (você
+  vê tudo), mas não aparecem mais na aba dela.
+- O aviso aparece quando a pessoa abre o painel. Não é notificação
+  automática no celular; por isso existe o botão do WhatsApp.
