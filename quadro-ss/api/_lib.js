@@ -7,7 +7,23 @@ const ADMIN = (process.env.ADMIN_SENHA || "").trim();
 const ST = ["pen", "and", "exec", "nn"];
 const PR = ["", "urg", "imp", "nor", "bx"];
 
+const PLANILHA = (process.env.PLANILHA_URL || "").trim();
+const SEGREDO = (process.env.PLANILHA_SEGREDO || "").trim();
+
+// Grava na Planilha Google (se PLANILHA_URL estiver configurada) ou no Upstash Redis
 async function redis(cmd) {
+  if (PLANILHA) {
+    if (cmd[0] === "LTRIM") return "OK"; // na planilha o histórico fica completo
+    const r = await fetch(PLANILHA, {
+      method: "POST", redirect: "follow",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ segredo: SEGREDO, cmd }),
+    });
+    const txt = await r.text();
+    let j; try { j = JSON.parse(txt); } catch (e) { throw new Error("A planilha não respondeu direito. Confira o link PLANILHA_URL e se a implantação está para 'Qualquer pessoa'."); }
+    if (j.error) throw new Error(j.error);
+    return j.result;
+  }
   const r = await fetch(URL_, {
     method: "POST",
     headers: { Authorization: "Bearer " + TOKEN, "Content-Type": "application/json" },
@@ -30,7 +46,7 @@ async function hget(key, f) {
 const hset = (key, f, obj) => redis(["HSET", key, f, JSON.stringify(obj)]);
 async function log(entry) {
   await redis(["LPUSH", "historico", JSON.stringify({ ...entry, at: entry.at || Date.now() })]);
-  await redis(["LTRIM", "historico", "0", "4999"]);
+  if (!PLANILHA) await redis(["LTRIM", "historico", "0", "4999"]);
 }
 function body(req) {
   let b = req.body;
@@ -45,8 +61,8 @@ function hojeCuiaba() {
   return d;
 }
 function semBanco(res) {
-  if (URL_ && TOKEN) return false;
-  res.status(500).json({ error: "Banco não conectado. No Vercel: Storage > Upstash Redis > Connect, depois Redeploy." });
+  if (PLANILHA || (URL_ && TOKEN)) return false;
+  res.status(500).json({ error: "Planilha não conectada. Siga o LEIA-ME: crie a Planilha Google, cole o Apps Script e coloque PLANILHA_URL e PLANILHA_SEGREDO nas variáveis do Vercel, depois Redeploy." });
   return true;
 }
 // ---- prioridade por votos ----
@@ -73,4 +89,6 @@ function migrar(cur) {
   return d;
 }
 
-module.exports = { PESO, chave, consenso, migrar, redis, hgetall, hget, hset, log, body, txt, isAdmin, codigoOk, hojeCuiaba, semBanco, ST, PR, CODIGO, ADMIN };
+const ref = r => r && typeof r === "object" ? { ss: txt(r.ss, 20), desc: txt(r.desc, 300), sol: txt(r.sol, 40), of: txt(r.of, 40) } : undefined;
+
+module.exports = { ref, PESO, chave, consenso, migrar, redis, hgetall, hget, hset, log, body, txt, isAdmin, codigoOk, hojeCuiaba, semBanco, ST, PR, CODIGO, ADMIN };

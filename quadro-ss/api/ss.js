@@ -44,6 +44,7 @@ module.exports = async function handler(req, res) {
         ent.oficial = doc.prioOf || "removida";
       } else return res.status(400).json({ error: "Campo inválido." });
       doc.by = by; doc.at = Date.now();
+      const rf = L.ref(b.ref); if (rf && rf.ss) doc.ref = rf;
       L.consenso(doc);
       await L.hset("ss", id, doc);
       await L.log(ent);
