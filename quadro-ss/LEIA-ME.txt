@@ -1,85 +1,87 @@
-QUADRO DE SS - VERSÃO 2 (pedidos + abertura + aviso)
-====================================================
+QUADRO DE SS - DADOS SALVOS EM PLANILHA GOOGLE
+==============================================
+
+Tudo o que a turma marca e pede fica gravado numa Planilha Google sua,
+em abas organizadas:
+  Quadro     -> status, prioridade, votos e observação de cada SS
+  SS novas   -> SS abertas pelo painel
+  Pedidos    -> solicitações da equipe (quem pediu, o quê, nº da SS)
+  Histórico  -> cada mudança: quando, quem, o quê
+Você abre a planilha quando quiser e baixa em Excel:
+Arquivo > Fazer download > Microsoft Excel (.xlsx).
 
 Arquivos:
-  index.html        -> o painel (abas: Quadro, Nova solicitação,
-                       Minhas solicitações, Responsável, Relatório)
-  api/_lib.js       -> funções comuns
-  api/ss.js         -> salva status/prioridade/observação e histórico
-  api/pedidos.js    -> pedidos de SS, abertura, devolução
-  LEIA-ME.txt       -> este arquivo
+  index.html                 -> o painel
+  api/_lib.js, api/ss.js,
+  api/pedidos.js             -> a parte que grava os dados
+  planilha-apps-script.gs    -> código para colar na Planilha Google
+  LEIA-ME.txt                -> este arquivo
 
 
-1) CORRIGIR O ERRO 404 (pasta no lugar errado)
-----------------------------------------------
-No seu GitHub os arquivos estão dentro da pasta "quadro-ss". O Vercel
-procura na raiz e por isso dá "404 NOT_FOUND". Basta avisar o Vercel:
-  Vercel > projeto > Settings > Build and Deployment > Root Directory
-  > Edit > escolha "quadro-ss" > Save.
+PASSO 1 - CRIAR A PLANILHA E COLAR O SCRIPT (5 min)
+----------------------------------------------------
+1. Entre em sheets.google.com e crie uma planilha em branco.
+   Dê o nome: Quadro de SS - Dados
+2. Na planilha: menu Extensões > Apps Script.
+3. Apague tudo que aparecer e cole TODO o conteúdo do arquivo
+   planilha-apps-script.gs (abra-o no Bloco de Notas, Ctrl+A, Ctrl+C).
+4. Na linha  const SEGREDO = 'TROQUE-ESTA-SENHA';
+   troque TROQUE-ESTA-SENHA por uma senha sua (ex.: Biodiesel@2026).
+   Guarde essa senha: vai usar no Passo 2.
+5. Clique no disquete (Salvar).
+6. Clique em Implantar > Nova implantação.
+   - Na engrenagem "Selecionar tipo", escolha: App da Web
+   - Executar como: Eu
+   - Quem pode acessar: Qualquer pessoa
+   - Clique em Implantar.
+7. O Google pede autorização: Autorizar acesso > escolha sua conta >
+   se aparecer "O Google não verificou este app", clique em Avançado >
+   Acessar (não seguro) > Permitir. (É o seu próprio script.)
+8. Copie o "URL do app da Web" (termina em /exec).
+
+Teste: cole esse URL no navegador. Deve aparecer
+{"ok":true,"msg":"Script do Quadro de SS funcionando."}
 
 
-2) SUBIR OS ARQUIVOS NOVOS NO GITHUB
+PASSO 2 - LIGAR O VERCEL NA PLANILHA
 ------------------------------------
-1. No GitHub, entre na pasta quadro-ss do repositório.
-2. Clique em "Add file" > "Upload files".
-3. Arraste o index.html, o LEIA-ME.txt e a pasta api (com os 3 arquivos
-   dentro). Os arquivos antigos de mesmo nome são substituídos.
-4. Clique em "Commit changes".
+Vercel > projeto > Settings > Environment Variables. Crie:
+  PLANILHA_URL      = o URL copiado no passo 1.8
+  PLANILHA_SEGREDO  = a mesma senha do passo 1.4
+  ADMIN_SENHA       = sua senha da aba Responsável (se ainda não criou)
+Opcional: CODIGO_EQUIPE (código para a turma poder pedir/marcar).
+Clique em Save em cada uma.
+
+(Não precisa do Upstash. Se já tinha conectado, pode deixar; com
+PLANILHA_URL configurada, o sistema grava na planilha.)
 
 
-3) CRIAR A SENHA DO RESPONSÁVEL (obrigatório)
----------------------------------------------
-Vercel > projeto > Settings > Environment Variables:
-  Name:  ADMIN_SENHA
-  Value: (uma senha só sua)
-Save. Opcional: CODIGO_EQUIPE (código que a turma precisa digitar para
-pedir e marcar; evita que estranhos mexam).
+PASSO 3 - ATUALIZAR O GITHUB E PUBLICAR
+---------------------------------------
+1. No GitHub, entre na pasta quadro-ss > Add file > Upload files.
+2. Arraste o index.html, o LEIA-ME.txt e a pasta api. Commit changes.
+3. Vercel > Deployments > três pontinhos no último > Redeploy.
+Abra o site: a faixa amarela de erro some.
 
 
-4) BANCO DE DADOS (se ainda não fez)
-------------------------------------
-Vercel > projeto > Storage > Create Database > Upstash (Redis), plano
-Free > conecte ao projeto.
-
-
-5) PUBLICAR
------------
-Vercel > Deployments > três pontinhos no último > Redeploy.
-Abra https://quadro-ss.vercel.app e teste.
+IMPORTANTE
+----------
+- Não edite as colunas "Chave" nem apague linhas da planilha enquanto o
+  sistema estiver em uso; as outras colunas são só para leitura e são
+  refeitas a cada mudança. Para analisar, baixe em Excel ou copie para
+  outra aba.
+- Se um dia mudar o código do script, faça Implantar > Gerenciar
+  implantações > lápis > Versão: Nova versão > Implantar (o URL continua
+  o mesmo).
+- Cada marcação leva 1 a 3 segundos para gravar (é o tempo do Google).
 
 
 COMO FUNCIONA NO DIA A DIA
 --------------------------
-EQUIPE
-- Na primeira vez, escreve o nome (e o celular, se quiser aviso no
-  WhatsApp). Fica salvo no celular.
-- "Nova solicitação": local/equipamento, o que precisa, oficina sugerida
-  e prioridade.
-- "Minhas solicitações": vê se está aguardando, aberta (com o número da
-  SS) ou devolvida. Quando a SS é aberta, aparece um aviso amarelo e um
-  número vermelho na aba. Se foi devolvida, corrige e reenvia ali mesmo.
-- "Quadro": marca status, prioridade e observação; "Ver histórico"
-  mostra quem mudou o quê.
+EQUIPE: escreve o nome uma vez; faz pedidos em "Nova solicitação";
+acompanha em "Minhas solicitações"; no Quadro marca status, observação e
+dá o seu VOTO de prioridade (vale a mais votada; empate = a mais grave).
 
-RESPONSÁVEL (você)
-- Aba "Responsável" > digite a senha (fica salva no seu aparelho).
-- Para cada pedido: abra a SS no sistema da empresa, digite o número e
-  toque em "Registrar SS aberta". A SS entra no quadro sozinha e a pessoa
-  vê o número em "Minhas solicitações".
-- Toque em "Avisar no WhatsApp": abre o WhatsApp com a mensagem pronta
-  para a pessoa. É só enviar.
-- "Devolver" (com recado do que falta) ou "Cancelar".
-- "Cadastrar SS direto": para SS que chegaram por outro caminho.
-
-RELATÓRIO
-- Totais, urgentes em aberto, tempo médio até executar, tempo médio do
-  pedido até a abertura (só aparece para o responsável), tabelas por
-  oficina e por solicitante.
-- "Baixar planilha (Excel)": baixa tudo em .csv, que abre no Excel.
-
-OBSERVAÇÕES
-- "Minhas solicitações" é por aparelho: se a pessoa trocar de celular ou
-  limpar o navegador, os pedidos antigos dela continuam no sistema (você
-  vê tudo), mas não aparecem mais na aba dela.
-- O aviso aparece quando a pessoa abre o painel. Não é notificação
-  automática no celular; por isso existe o botão do WhatsApp.
+RESPONSÁVEL: aba "Responsável" com a senha. Registra o nº da SS aberta
+no sistema da empresa, avisa no WhatsApp, devolve ou cancela pedidos e
+define a PRIORIDADE OFICIAL quando houver divergência de votos.
