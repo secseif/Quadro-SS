@@ -1,0 +1,66 @@
+QUADRO DE SS - COMO COLOCAR NO AR (VERCEL)
+==========================================
+
+O que tem nesta pasta:
+  index.html   -> a página do quadro (lista das 119 SS)
+  api/ss.js    -> a parte que salva as marcações de todo mundo
+  LEIA-ME.txt  -> este arquivo
+
+Vai precisar de: uma conta no GitHub e uma conta no Vercel (as duas grátis;
+dá para entrar no Vercel usando a própria conta do GitHub).
+
+
+PASSO 1 - Colocar os arquivos no GitHub
+---------------------------------------
+1. Entre em github.com e clique em "New" (novo repositório).
+2. Nome: quadro-ss. Pode deixar "Private". Clique em "Create repository".
+3. Na tela seguinte, clique em "uploading an existing file".
+4. Descompacte o .zip no computador e ARRASTE O CONTEÚDO da pasta quadro-ss
+   (o index.html, a pasta api e este LEIA-ME) para a página.
+   Importante: a pasta "api" tem que ir junto, com o ss.js dentro.
+5. Clique em "Commit changes".
+
+
+PASSO 2 - Publicar no Vercel
+----------------------------
+1. Entre em vercel.com > "Add New..." > "Project".
+2. Escolha o repositório quadro-ss > "Import".
+3. Não mude nada nas configurações. Clique em "Deploy".
+4. Ao terminar, o Vercel mostra o endereço (ex.: quadro-ss.vercel.app).
+   A página já abre, mas ainda NÃO salva. Falta o passo 3.
+
+
+PASSO 3 - Ligar o banco de dados (grátis)
+-----------------------------------------
+1. No projeto, abra a aba "Storage".
+2. Clique em "Create Database" e escolha "Upstash" > "Redis"
+   (ou "Upstash for Redis"). Escolha o plano grátis (Free).
+3. Quando pedir, conecte o banco ao projeto quadro-ss (Connect Project).
+4. Vá na aba "Deployments", clique nos três pontinhos do último deploy
+   e em "Redeploy".
+Pronto: agora as marcações ficam salvas e todo mundo vê.
+
+
+PASSO 4 - Mandar no grupo
+-------------------------
+Copie o endereço (ex.: https://quadro-ss.vercel.app) e mande no WhatsApp.
+Cada pessoa escreve o nome uma vez no campo "Seu nome" (fica salvo no
+celular dela) e já pode marcar Status, Prioridade e Observação.
+A página se atualiza sozinha a cada 15 segundos.
+
+
+OPCIONAL - Código da equipe (para estranhos não mexerem)
+--------------------------------------------------------
+Qualquer pessoa com o link consegue marcar. Se quiser exigir um código:
+1. No Vercel: Settings > Environment Variables.
+2. Name: CODIGO_EQUIPE   Value: (o código que quiser, ex.: manut2026)
+3. Save e depois Redeploy.
+A página passa a pedir o código; passe ele só para a turma.
+
+
+PARA ADICIONAR NOVAS SS DEPOIS
+------------------------------
+A lista das SS está dentro do index.html. Para incluir novas, é só pedir
+ao Claude para gerar um index.html atualizado, e então substituir o
+arquivo no GitHub (o Vercel publica sozinho). As marcações já feitas
+continuam salvas.
