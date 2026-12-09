@@ -1,87 +1,125 @@
-QUADRO DE SS - DADOS SALVOS EM PLANILHA GOOGLE
-==============================================
+QUADRO DE SS – VERSÃO 4 (nível empresa)
+========================================
 
-Tudo o que a turma marca e pede fica gravado numa Planilha Google sua,
-em abas organizadas:
-  Quadro     -> status, prioridade, votos e observação de cada SS
-  SS novas   -> SS abertas pelo painel
-  Pedidos    -> solicitações da equipe (quem pediu, o quê, nº da SS)
-  Histórico  -> cada mudança: quando, quem, o quê
-Você abre a planilha quando quiser e baixa em Excel:
-Arquivo > Fazer download > Microsoft Excel (.xlsx).
-
-Arquivos:
-  index.html                 -> o painel
-  api/_lib.js, api/ss.js,
-  api/pedidos.js             -> a parte que grava os dados
-  planilha-apps-script.gs    -> código para colar na Planilha Google
-  LEIA-ME.txt                -> este arquivo
-
-
-PASSO 1 - CRIAR A PLANILHA E COLAR O SCRIPT (5 min)
-----------------------------------------------------
-1. Entre em sheets.google.com e crie uma planilha em branco.
-   Dê o nome: Quadro de SS - Dados
-2. Na planilha: menu Extensões > Apps Script.
-3. Apague tudo que aparecer e cole TODO o conteúdo do arquivo
-   planilha-apps-script.gs (abra-o no Bloco de Notas, Ctrl+A, Ctrl+C).
-4. Na linha  const SEGREDO = 'TROQUE-ESTA-SENHA';
-   troque TROQUE-ESTA-SENHA por uma senha sua (ex.: Biodiesel@2026).
-   Guarde essa senha: vai usar no Passo 2.
-5. Clique no disquete (Salvar).
-6. Clique em Implantar > Nova implantação.
-   - Na engrenagem "Selecionar tipo", escolha: App da Web
-   - Executar como: Eu
-   - Quem pode acessar: Qualquer pessoa
-   - Clique em Implantar.
-7. O Google pede autorização: Autorizar acesso > escolha sua conta >
-   se aparecer "O Google não verificou este app", clique em Avançado >
-   Acessar (não seguro) > Permitir. (É o seu próprio script.)
-8. Copie o "URL do app da Web" (termina em /exec).
-
-Teste: cole esse URL no navegador. Deve aparecer
-{"ok":true,"msg":"Script do Quadro de SS funcionando."}
+O QUE TEM NESTA VERSÃO
+----------------------
+- Login individual (usuário + PIN) com perfis: Solicitante, Executante,
+  Gestor, Responsável e Administrador. PIN guardado criptografado,
+  bloqueio após 5 tentativas erradas, sessão expira em 30 dias.
+- Prazos (SLA) por prioridade, com SS "Atrasada" e "Vence em X h".
+- Status realistas: Pendente, Em andamento, Aguardando peça, Aguardando
+  parada, Aguardando terceiro, Executada, Não é mais necessária.
+- Executante designado + aba "Minhas tarefas".
+- Fechamento obrigatório: serviço realizado, horas e peças.
+- Comentários e fotos em cada SS (fotos ficam numa pasta PRIVADA do seu
+  Google Drive; só quem está logado vê).
+- Equipamentos (TAG) com histórico e etiqueta QR Code para colar no
+  equipamento.
+- Preventivas programadas: viram pedido automaticamente na data.
+- Indicadores: backlog, atrasadas, % no prazo, tempo médio, Pareto de
+  equipamentos, abertas × concluídas por semana. Imprime/salva em PDF.
+- Visão Kanban (arrastar cartões) além da lista.
+- E-mail automático: resumo diário às 7h e relatório mensal em PDF.
+- Instala como aplicativo no celular (ícone na tela inicial).
+- Tudo continua gravado na sua Planilha Google (abas organizadas).
 
 
-PASSO 2 - LIGAR O VERCEL NA PLANILHA
-------------------------------------
-Vercel > projeto > Settings > Environment Variables. Crie:
-  PLANILHA_URL      = o URL copiado no passo 1.8
-  PLANILHA_SEGREDO  = a mesma senha do passo 1.4
-  ADMIN_SENHA       = sua senha da aba Responsável (se ainda não criou)
-Opcional: CODIGO_EQUIPE (código para a turma poder pedir/marcar).
-Clique em Save em cada uma.
+ARQUIVOS (todos vão para a pasta quadro-ss do GitHub)
+------------------------------------------------------
+  index.html, app.js, app.css, qrcode.js, caderno.json,
+  manifest.webmanifest, sw.js, vercel.json, LEIA-ME.txt
+  pasta icons/  (5 imagens)
+  pasta api/    (11 arquivos: _lib.js, _prev.js, auth.js, config.js,
+                 cron.js, equip.js, foto.js, pedidos.js, prev.js,
+                 ss.js, usuarios.js)
+  planilha-apps-script.gs  -> código para colar no Apps Script
+                              (pode subir no GitHub também, não atrapalha)
 
-(Não precisa do Upstash. Se já tinha conectado, pode deixar; com
-PLANILHA_URL configurada, o sistema grava na planilha.)
+
+PASSO 1 – ATUALIZAR O SCRIPT DA PLANILHA (5 min)
+------------------------------------------------
+1. Abra a planilha > Extensões > Apps Script.
+2. Apague TODO o código e cole o conteúdo de planilha-apps-script.gs.
+3. Na linha  const SEGREDO = 'TROQUE-ESTA-SENHA';  coloque a MESMA senha
+   que está em PLANILHA_SEGREDO no Vercel. Salve (disquete).
+4. No topo do editor, escolha a função "autorizar" e clique em Executar.
+   O Google vai pedir permissão para Drive (fotos) e Gmail (e-mails):
+   Revisar permissões > sua conta > Avançado > Acessar > Permitir.
+5. Implantar > Gerenciar implantações > lápis (editar) >
+   Versão: NOVA VERSÃO > Implantar.  (O link /exec continua o mesmo.)
 
 
-PASSO 3 - ATUALIZAR O GITHUB E PUBLICAR
----------------------------------------
+PASSO 2 – VARIÁVEIS NO VERCEL
+-----------------------------
+Vercel > projeto > Settings > Environment Variables. Devem existir:
+  PLANILHA_URL      (já existe – link /exec)
+  PLANILHA_SEGREDO  (já existe – igual ao do script)
+  ADMIN_SENHA       senha de instalação, usada só no primeiro acesso
+  SESSION_SECRET    NOVA: uma sequência longa e aleatória (40+ letras e
+                    números misturados). Protege os logins.
+  CRON_SECRET       NOVA: outra sequência longa e aleatória. Libera os
+                    e-mails automáticos e as preventivas diárias.
+(Se ainda existir CODIGO_EQUIPE, pode apagar: o login substitui.)
+
+
+PASSO 3 – SUBIR OS ARQUIVOS NO GITHUB
+-------------------------------------
 1. No GitHub, entre na pasta quadro-ss > Add file > Upload files.
-2. Arraste o index.html, o LEIA-ME.txt e a pasta api. Commit changes.
-3. Vercel > Deployments > três pontinhos no último > Redeploy.
-Abra o site: a faixa amarela de erro some.
+2. Arraste TUDO que está dentro da pasta quadro-ss deste zip (arquivos e
+   as pastas api e icons). Commit changes.
+3. Confira que dentro de quadro-ss/api NÃO sobrou arquivo sem ".js" no
+   final (se sobrar, apague).
+4. RECOMENDADO: deixe o repositório privado (Settings > lá embaixo
+   "Change visibility" > Private). O Vercel continua funcionando.
+5. Vercel > Deployments > (…) > Redeploy.
 
 
-IMPORTANTE
-----------
-- Não edite as colunas "Chave" nem apague linhas da planilha enquanto o
-  sistema estiver em uso; as outras colunas são só para leitura e são
-  refeitas a cada mudança. Para analisar, baixe em Excel ou copie para
-  outra aba.
-- Se um dia mudar o código do script, faça Implantar > Gerenciar
-  implantações > lápis > Versão: Nova versão > Implantar (o URL continua
-  o mesmo).
-- Cada marcação leva 1 a 3 segundos para gravar (é o tempo do Google).
+PASSO 4 – PRIMEIRO ACESSO
+-------------------------
+1. Abra o site. Vai aparecer "Configuração inicial".
+2. Digite a ADMIN_SENHA, seu nome, um usuário (ex.: eliton) e um PIN.
+   Você vira o Administrador.
+3. Gestão > Usuários > Novo usuário: cadastre cada pessoa com perfil,
+   setor e um PIN provisório. No primeiro acesso ela troca o PIN.
+4. Gestão > Configurações: confira os prazos (SLA) e coloque os e-mails
+   que vão receber o resumo diário e o relatório mensal. Use o botão
+   "Enviar resumo agora (teste)" para conferir.
+5. Equipamentos > "Importar TAGs das SS" para criar o cadastro inicial;
+   depois complete nomes/áreas e imprima as etiquetas QR.
+6. Gestão > Preventivas: cadastre as rotinas (ex.: lubrificar a cada 30
+   dias).
 
 
-COMO FUNCIONA NO DIA A DIA
---------------------------
-EQUIPE: escreve o nome uma vez; faz pedidos em "Nova solicitação";
-acompanha em "Minhas solicitações"; no Quadro marca status, observação e
-dá o seu VOTO de prioridade (vale a mais votada; empate = a mais grave).
+PERFIS
+------
+Solicitante : pede SS, acompanha, comenta, vota prioridade, anexa fotos.
+Executante  : + muda status e conclui SS (designadas a ele ou do setor).
+Gestor      : + Indicadores.
+Responsável : abre SS, designa executante, prioridade oficial,
+              equipamentos, preventivas, prazos e e-mails.
+Administrador: tudo + cadastro de usuários.
+Esqueceu o PIN? O administrador redefine em Gestão > Usuários.
 
-RESPONSÁVEL: aba "Responsável" com a senha. Registra o nº da SS aberta
-no sistema da empresa, avisa no WhatsApp, devolve ou cancela pedidos e
-define a PRIORIDADE OFICIAL quando houver divergência de votos.
+
+SEGURANÇA – RESUMO
+------------------
+- PIN com criptografia (scrypt) – nem você vê o PIN de ninguém.
+- Sessões assinadas; trocar/redefinir PIN ou desativar usuário derruba
+  as sessões abertas dele na hora.
+- Bloqueio de 15 min após 5 PINs errados.
+- Cada perfil só consegue o que pode (o servidor confere tudo).
+- Fotos privadas: o sistema só entrega fotos da pasta dele e só para
+  quem está logado.
+- Cabeçalhos de segurança no site (CSP, HTTPS obrigatório, anti-iframe).
+- Histórico de tudo na aba "Histórico" da planilha (quem, quando, o quê).
+
+
+CUIDADOS
+--------
+- Não edite as colunas "Chave" nem apague linhas da planilha.
+- A planilha e a pasta "Quadro de SS - Fotos" ficam na sua conta
+  Google: não compartilhe com quem não deve ver.
+- Os e-mails saem da conta Google dona da planilha (limite do Google:
+  100 destinatários por dia em conta gratuita).
+- O resumo diário roda por volta das 7h (horário de Cuiabá). Se não
+  chegar, confira CRON_SECRET e os e-mails em Configurações.
