@@ -1,5 +1,5 @@
 /**
- * QUADRO DE SS – script da Planilha Google (versão 4)
+ * QUADRO DE SS – script da Planilha Google (versão 5)
  * Cole este código em: Planilha > Extensões > Apps Script (substitua TODO o conteúdo).
  * Use a MESMA senha abaixo na variável PLANILHA_SEGREDO do Vercel.
  * Depois: Implantar > Gerenciar implantações > lápis > Versão: Nova versão > Implantar
@@ -14,11 +14,11 @@ const PERFIS = { solicitante: 'Solicitante', executante: 'Executante', responsav
 
 // Abas criadas automaticamente. Colunas A e B são do sistema (B fica oculta); as demais são só para leitura.
 const ABAS = {
-  ss: { nome: 'Quadro', cols: ['Chave', 'Dados (não editar)', 'Nº SS', 'Descrição', 'Solicitante', 'Setor', 'Status', 'Prioridade', 'Prioridade oficial?', 'Votos', 'Executante', 'Serviço realizado', 'Horas', 'Peças', 'Observação', 'Atualizado por', 'Atualizado em'] },
-  extras: { nome: 'SS novas', cols: ['Chave', 'Dados (não editar)', 'Nº SS', 'Data', 'Solicitante', 'Equipamento', 'Descrição', 'Oficina'] },
-  pedidos: { nome: 'Pedidos', cols: ['Chave', 'Dados (não editar)', 'Pedido em', 'Nome', 'Celular', 'Equipamento', 'Local', 'Descrição', 'Oficina', 'Prioridade', 'Situação', 'Nº SS', 'Recado do responsável', 'Tratado por', 'Fotos'] },
+  ss: { nome: 'Quadro', cols: ['Chave', 'Dados (não editar)', 'Nº SS', 'Descrição', 'Solicitante', 'Setor', 'Área', 'Status', 'Prioridade', 'Prioridade oficial?', 'Votos', 'Executante', 'Serviço realizado', 'Horas', 'Peças', 'Observação', 'Atualizado por', 'Atualizado em'] },
+  extras: { nome: 'SS novas', cols: ['Chave', 'Dados (não editar)', 'Nº SS', 'Data', 'Solicitante', 'Equipamento', 'Área', 'Descrição', 'Oficina'] },
+  pedidos: { nome: 'Pedidos', cols: ['Chave', 'Dados (não editar)', 'Pedido em', 'Nome', 'Celular', 'Equipamento', 'Área', 'Local', 'Descrição', 'Oficina', 'Prioridade', 'Situação', 'Nº SS', 'Recado do responsável', 'Tratado por', 'Fotos'] },
   usuarios: { nome: 'Usuários', cols: ['Chave', 'Dados (não editar)', 'Nome', 'Login', 'Perfil', 'Setor', 'Celular', 'E-mail', 'Ativo'] },
-  equip: { nome: 'Equipamentos', cols: ['Chave', 'Dados (não editar)', 'TAG', 'Nome', 'Área', 'Setor', 'Observação'] },
+  equip: { nome: 'Equipamentos', cols: ['Chave', 'Dados (não editar)', 'TAG', 'Nome', 'Tipo', 'Área', 'Setor', 'Observação'] },
   prev: { nome: 'Preventivas', cols: ['Chave', 'Dados (não editar)', 'Título', 'TAG', 'Setor', 'A cada (dias)', 'Próxima', 'Última', 'Ativa'] },
   coment: { nome: 'Comentários', cols: ['Chave', 'Dados (não editar)', 'Nº SS', 'Qtd.', 'Último comentário', 'Por', 'Em'] },
   config: { nome: 'Config', cols: ['Chave', 'Dados (não editar)'] },
@@ -32,14 +32,15 @@ function doPost(e) {
   try { req = JSON.parse(e.postData.contents); } catch (err) { return saida({ error: 'Pedido inválido.' }); }
   if (req.segredo !== SEGREDO) return saida({ error: 'PLANILHA_SEGREDO diferente da senha do script.' });
   const op = req.cmd && req.cmd[0];
-  const escrita = ['HSET', 'HDEL', 'LPUSH', 'UPLOAD'].indexOf(op) >= 0;
+  const ESC = ['HSET', 'HDEL', 'LPUSH', 'UPLOAD', 'HMSET'];
+  const escrita = ESC.indexOf(op) >= 0 || (op === 'MULTI' && req.cmd[1].some(c => ESC.indexOf(c[0]) >= 0));
   const lock = escrita ? LockService.getScriptLock() : null;
   if (lock) lock.waitLock(25000);
   try { return saida({ result: executar(req.cmd) }); }
   catch (err) { return saida({ error: String(err && err.message || err) }); }
   finally { if (lock) lock.releaseLock(); }
 }
-function doGet() { return saida({ ok: true, msg: 'Script do Quadro de SS funcionando (v4).' }); }
+function doGet() { return saida({ ok: true, msg: 'Script do Quadro de SS funcionando (v5).' }); }
 function saida(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
 
 function aba(chave) {
@@ -71,12 +72,12 @@ function legivel(chave, o) {
   if (chave === 'ss') {
     const r = o.ref || {}, f = o.fech || {};
     const votos = Object.keys(o.votos || {}).map(k => o.votos[k].n + ': ' + (PR[o.votos[k].p] || '')).join(', ');
-    return [r.ss || '', r.desc || '', r.sol || '', r.of || '', ST[o.status] || '', PR[o.prio] || '', o.prioOf ? 'Sim' : '', votos, o.exec ? o.exec.nome : '', f.txt || '', f.horas || '', f.pecas || '', o.obs || '', o.by || '', data(o.at)];
+    return [r.ss || '', r.desc || '', r.sol || '', r.of || '', o.area || r.area || '', ST[o.status] || '', PR[o.prio] || '', o.prioOf ? 'Sim' : '', votos, o.exec ? o.exec.nome : '', f.txt || '', f.horas || '', f.pecas || '', o.obs || '', o.by || '', data(o.at)];
   }
-  if (chave === 'extras') return [o.ss || '', o.data || '', o.sol || '', o.tag || '', o.desc || '', o.of || ''];
-  if (chave === 'pedidos') return [data(o.criado), o.nome || '', o.fone || '', o.tag || '', o.local || '', o.desc || '', o.oficina || '', PR[o.prio] || '', PS[o.status] || o.status || '', o.ss || '', o.resp || '', o.por || '', (o.fotos || []).length || ''];
+  if (chave === 'extras') return [o.ss || '', o.data || '', o.sol || '', o.tag || '', o.area || '', o.desc || '', o.of || ''];
+  if (chave === 'pedidos') return [data(o.criado), o.nome || '', o.fone || '', o.tag || '', o.area || '', o.local || '', o.desc || '', o.oficina || '', PR[o.prio] || '', PS[o.status] || o.status || '', o.ss || '', o.resp || '', o.por || '', (o.fotos || []).length || ''];
   if (chave === 'usuarios') return [o.nome || '', o.login || '', PERFIS[o.perfil] || o.perfil || '', o.setor || '', o.fone || '', o.email || '', o.ativo === false ? 'Não' : 'Sim'];
-  if (chave === 'equip') return [o.tag || '', o.nome || '', o.area || '', o.setor || '', o.obs || ''];
+  if (chave === 'equip') return [o.tag || '', o.nome || '', o.tipo || '', o.area || '', o.setor || '', o.obs || ''];
   if (chave === 'prev') return [o.titulo || '', o.tag || '', o.setor || '', o.freq || '', o.proxima || '', o.ultima || '', o.ativo === false ? 'Não' : 'Sim'];
   if (chave === 'coment') { const it = o.itens || [], u = it[it.length - 1] || {}; return [(o.ref || {}).ss || '', it.length, u.txt || '', u.by || '', data(u.at)]; }
   if (chave === 'tentativas') return [o.n || 0, o.ate ? data(o.ate) : ''];
@@ -103,6 +104,32 @@ function pastaFotos() {
 function executar(cmd) {
   const op = cmd[0], chave = cmd[1];
   if (op === 'REV') return PropertiesService.getScriptProperties().getProperty('rev') || '0';
+  if (op === 'MULTI') return chave.map(c => { try { return executar(c); } catch (e) { return { erro: String(e && e.message || e) }; } });
+  if (op === 'SNAP') { // [SNAP, {rev, uid, keys}] -> versão + usuário + dados (só se mudou)
+    const a = chave, rev = PropertiesService.getScriptProperties().getProperty('rev') || '0';
+    const out = { rev: rev, user: a.uid ? executar(['HGET', 'usuarios', a.uid]) : null };
+    if (String(a.rev) !== rev) out.dados = executar(['MGETALL', a.keys]);
+    return out;
+  }
+  if (op === 'HMSET') { // [HMSET, chave, [[k, json], ...]] grava vários de uma vez (só novos ou atualiza)
+    const sh = aba(chave), n = sh.getLastRow() - 1;
+    const idx = {}; if (n > 0) sh.getRange(2, 1, n, 1).getDisplayValues().forEach((r, i) => { idx[r[0]] = i + 2; });
+    const novos = [];
+    cmd[2].forEach(p => {
+      let o = {}; try { o = JSON.parse(p[1]); } catch (e) {}
+      const linha = [p[0], p[1]].concat(legivel(chave, o));
+      if (idx[p[0]]) sh.getRange(idx[p[0]], 1, 1, linha.length).setValues([linha]); else novos.push(linha);
+    });
+    if (novos.length) {
+      const w = Math.max.apply(null, novos.map(l => l.length));
+      novos.forEach(l => { while (l.length < w) l.push(''); });
+      const r0 = sh.getLastRow() + 1;
+      sh.getRange(r0, 1, novos.length, 2).setNumberFormat('@');
+      sh.getRange(r0, 1, novos.length, w).setValues(novos);
+    }
+    if (!SEM_REV[chave]) subirRev();
+    return novos.length;
+  }
   if (op === 'HGETALL') { const out = []; linhas(aba(chave)).forEach(l => { if (l[0]) out.push(l[0], l[1]); }); return out; }
   if (op === 'MGETALL') {
     const res = {};

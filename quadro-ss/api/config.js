@@ -7,7 +7,14 @@ module.exports = async function handler(req, res) {
   try {
     const u = await L.exigir(req, res, "config"); if (!u) return;
     const g = (await L.hget("config", "geral")) || {};
-    if (req.method === "GET") return res.status(200).json({ sla: { ...L.SLA_PADRAO, ...(g.sla || {}) }, emails: g.emails || [], resumo: g.resumo !== false, relatorio: g.relatorio !== false, site: g.site || "" });
+    const liga = k => g[k] !== false;
+    if (req.method === "GET") {
+      if ((req.query || {}).testezap) return res.status(200).json({ zap: await L.zap("✅ Teste do Quadro de SS: o aviso no grupo está funcionando.") });
+      const us = await L.usuarios(true);
+      return res.status(200).json({ sla: { ...L.SLA_PADRAO, ...(g.sla || {}) }, emails: g.emails || [], resumo: liga("resumo"), relatorio: liga("relatorio"), site: g.site || "",
+        avisoPedidoEmail: liga("avisoPedidoEmail"), avisoAberturaEmail: liga("avisoAberturaEmail"), avisoPedidoZap: liga("avisoPedidoZap"), avisoAberturaZap: liga("avisoAberturaZap"),
+        temZap: L.temZap(), gestores: L.destinatarios({ emails: [] }, us) });
+    }
     if (req.method !== "POST") return res.status(405).json({ error: "Método não permitido." });
     const b = L.body(req);
     const sla = {};
@@ -19,7 +26,8 @@ module.exports = async function handler(req, res) {
     const emails = String(b.emails || "").split(/[\s,;]+/).map(s => s.trim().toLowerCase()).filter(Boolean);
     const ruim = emails.find(e => !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e));
     if (ruim) return res.status(400).json({ error: "E-mail inválido: " + ruim });
-    const n = { ...g, sla, emails: emails.slice(0, 20), resumo: b.resumo !== false, relatorio: b.relatorio !== false, site: L.txt(b.site, 120) };
+    const n = { ...g, sla, emails: emails.slice(0, 20), resumo: b.resumo !== false, relatorio: b.relatorio !== false, site: L.txt(b.site, 120),
+      avisoPedidoEmail: b.avisoPedidoEmail !== false, avisoAberturaEmail: b.avisoAberturaEmail !== false, avisoPedidoZap: b.avisoPedidoZap !== false, avisoAberturaZap: b.avisoAberturaZap !== false };
     await L.hset("config", "geral", n);
     await L.log({ tipo: "config", by: u.nome, uid: u.id, txt: "Alterou configurações (prazos/e-mails)" });
     return res.status(200).json({ ok: true });

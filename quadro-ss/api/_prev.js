@@ -17,7 +17,7 @@ async function gerarPreventivas(forcar) {
     if (!p.ativo || !p.proxima || p.proxima > hoje) continue;
     const pid = L.rid();
     await L.hset("pedidos", pid, {
-      id: pid, uid: "sistema", nome: "Preventiva automática", fone: "", tag: p.tag || "", local: p.tag || "",
+      id: pid, uid: "sistema", nome: "Preventiva automática", fone: "", tag: p.tag || "", area: p.area || "", local: p.tag || "",
       desc: "[Preventiva] " + p.titulo + (p.desc ? ": " + p.desc : ""), oficina: p.setor || "", prio: p.prio || "nor",
       status: "aguardando", criado: Date.now(), atualizado: Date.now(), ss: "", resp: "", fotos: [], prev: p.id,
     });

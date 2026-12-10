@@ -40,12 +40,14 @@ module.exports = async function handler(req, res) {
       const login = L.txt(b.login, 30).toLowerCase(), pin = String(b.pin || "");
       if (!login || !pin) return res.status(400).json({ error: "Informe usuário e PIN." });
       const k = "l:" + login;
-      const tent = (await L.hget("tentativas", k)) || { n: 0, ate: 0 };
+      const [tr, ur] = await L.multi([["HGET", "tentativas", k], ["HGETALL", "usuarios"]]);
+      const tent = L.js(tr) || { n: 0, ate: 0 };
+      const todosU = L.mapa(ur);
       if (tent.ate > Date.now()) {
         const min = Math.ceil((tent.ate - Date.now()) / 60e3);
         return res.status(429).json({ error: `Muitas tentativas erradas. Tente de novo em ${min} min.` });
       }
-      const u = Object.values(await L.usuarios(true)).find(x => x.login === login);
+      const u = Object.values(todosU).find(x => x && x.login === login);
       if (!u || u.ativo === false || !L.confere(pin, u)) {
         const n = (tent.ate && tent.ate <= Date.now() ? 0 : tent.n) + 1;
         await L.hset("tentativas", k, { n, ate: n >= 5 ? Date.now() + 15 * 60e3 : 0, em: Date.now() });

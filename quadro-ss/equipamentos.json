@@ -1,0 +1,3714 @@
+[
+{
+"tag": "100D23",
+"nome": "Vaso 100D23",
+"tipo": "Vaso",
+"area": "100",
+"setor": "Caldeiraria",
+"obs": "Tela do supervisório: Neutralização"
+},
+{
+"tag": "100E2A",
+"nome": "Trocador de calor 100E2A",
+"tipo": "Trocador de calor",
+"area": "100",
+"setor": "Caldeiraria",
+"obs": "Tela do supervisório: Neutralização"
+},
+{
+"tag": "100E2B",
+"nome": "Trocador de calor 100E2B",
+"tipo": "Trocador de calor",
+"area": "100",
+"setor": "Caldeiraria",
+"obs": "Tela do supervisório: Neutralização"
+},
+{
+"tag": "100MX7",
+"nome": "Misturador 100MX7",
+"tipo": "Misturador",
+"area": "100",
+"setor": "Mecânica",
+"obs": "Tela do supervisório: Neutralização"
+},
+{
+"tag": "100P13",
+"nome": "Bomba 100P13",
+"tipo": "Bomba",
+"area": "100",
+"setor": "Mecânica",
+"obs": "Tela do supervisório: Neutralização"
+},
+{
+"tag": "100P16",
+"nome": "Bomba 100P16",
+"tipo": "Bomba",
+"area": "100",
+"setor": "Mecânica",
+"obs": "Tela do supervisório: Neutralização"
+},
+{
+"tag": "100P16B",
+"nome": "Bomba 100P16B",
+"tipo": "Bomba",
+"area": "100",
+"setor": "Mecânica",
+"obs": "Tela do supervisório: Neutralização"
+},
+{
+"tag": "100P24",
+"nome": "Bomba 100P24",
+"tipo": "Bomba",
+"area": "100",
+"setor": "Mecânica",
+"obs": "Tela do supervisório: Neutralização"
+},
+{
+"tag": "100P30",
+"nome": "Bomba 100P30",
+"tipo": "Bomba",
+"area": "100",
+"setor": "Mecânica",
+"obs": "Tela do supervisório: Neutralização"
+},
+{
+"tag": "100P5",
+"nome": "Bomba 100P5",
+"tipo": "Bomba",
+"area": "100",
+"setor": "Mecânica",
+"obs": "Tela do supervisório: Neutralização"
+},
+{
+"tag": "100P9",
+"nome": "Bomba 100P9",
+"tipo": "Bomba",
+"area": "100",
+"setor": "Mecânica",
+"obs": "Tela do supervisório: Neutralização"
+},
+{
+"tag": "100S11",
+"nome": "Centrífuga 100S11",
+"tipo": "Centrífuga / separador",
+"area": "100",
+"setor": "Mecânica",
+"obs": "Tela do supervisório: Neutralização"
+},
+{
+"tag": "100T12",
+"nome": "Tanque 100T12",
+"tipo": "Tanque",
+"area": "100",
+"setor": "Caldeiraria",
+"obs": "Tela do supervisório: Neutralização"
+},
+{
+"tag": "100T17",
+"nome": "Tanque 100T17",
+"tipo": "Tanque",
+"area": "100",
+"setor": "Caldeiraria",
+"obs": "Tela do supervisório: Neutralização"
+},
+{
+"tag": "100T29",
+"nome": "Tanque 100T29",
+"tipo": "Tanque",
+"area": "100",
+"setor": "Caldeiraria",
+"obs": "Tela do supervisório: Neutralização"
+},
+{
+"tag": "BBA-001",
+"nome": "Bomba de óleo degomado 01",
+"tipo": "Bomba",
+"area": "100",
+"setor": "Mecânica",
+"obs": "Tela do supervisório: Neutralização"
+},
+{
+"tag": "BBA-002",
+"nome": "Bomba de óleo degomado 02",
+"tipo": "Bomba",
+"area": "100",
+"setor": "Mecânica",
+"obs": "Tela do supervisório: Neutralização"
+},
+{
+"tag": "FI100.1",
+"nome": "Indicador de vazão FI100.1",
+"tipo": "Indicador de vazão",
+"area": "100",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Neutralização"
+},
+{
+"tag": "FIC100.1",
+"nome": "Controlador de vazão FIC100.1",
+"tipo": "Controlador de vazão",
+"area": "100",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Neutralização"
+},
+{
+"tag": "FIC100.7A",
+"nome": "Controlador de vazão FIC100.7A",
+"tipo": "Controlador de vazão",
+"area": "100",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Neutralização"
+},
+{
+"tag": "FIC100.7B",
+"nome": "Controlador de vazão FIC100.7B",
+"tipo": "Controlador de vazão",
+"area": "100",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Neutralização"
+},
+{
+"tag": "FQI100.7B",
+"nome": "Totalizador de vazão FQI100.7B",
+"tipo": "Totalizador de vazão",
+"area": "100",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Neutralização"
+},
+{
+"tag": "HV100.03",
+"nome": "Válvula on-off HV100.03",
+"tipo": "Válvula on-off",
+"area": "100",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Neutralização"
+},
+{
+"tag": "HV100.04",
+"nome": "Válvula on-off HV100.04",
+"tipo": "Válvula on-off",
+"area": "100",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Neutralização"
+},
+{
+"tag": "HY100.5",
+"nome": "Válvula HY100.5",
+"tipo": "Válvula",
+"area": "100",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Neutralização"
+},
+{
+"tag": "HY100.6",
+"nome": "Válvula HY100.6",
+"tipo": "Válvula",
+"area": "100",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Neutralização"
+},
+{
+"tag": "HY100.7",
+"nome": "Válvula HY100.7",
+"tipo": "Válvula",
+"area": "100",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Neutralização"
+},
+{
+"tag": "LAH100.17",
+"nome": "Chave de nível alto LAH100.17",
+"tipo": "Chave de nível alto",
+"area": "100",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Neutralização"
+},
+{
+"tag": "LAH100.23",
+"nome": "Chave de nível alto LAH100.23",
+"tipo": "Chave de nível alto",
+"area": "100",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Neutralização"
+},
+{
+"tag": "LAH100.29",
+"nome": "Chave de nível alto LAH100.29",
+"tipo": "Chave de nível alto",
+"area": "100",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Neutralização"
+},
+{
+"tag": "LAI100.17",
+"nome": "Chave de nível LAI100.17",
+"tipo": "Chave de nível",
+"area": "100",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Neutralização"
+},
+{
+"tag": "LAL100.29",
+"nome": "Chave de nível baixo LAL100.29",
+"tipo": "Chave de nível baixo",
+"area": "100",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Neutralização"
+},
+{
+"tag": "LI100.23",
+"nome": "Indicador de nível LI100.23",
+"tipo": "Indicador de nível",
+"area": "100",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Neutralização"
+},
+{
+"tag": "LIC100.23",
+"nome": "Controlador de nível LIC100.23",
+"tipo": "Controlador de nível",
+"area": "100",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Neutralização"
+},
+{
+"tag": "M100.10",
+"nome": "Agitador M100.10",
+"tipo": "Agitador",
+"area": "100",
+"setor": "Mecânica",
+"obs": "Tela do supervisório: Neutralização"
+},
+{
+"tag": "M100.3",
+"nome": "Agitador M100.3",
+"tipo": "Agitador",
+"area": "100",
+"setor": "Mecânica",
+"obs": "Tela do supervisório: Neutralização"
+},
+{
+"tag": "M100.7",
+"nome": "Agitador M100.7",
+"tipo": "Agitador",
+"area": "100",
+"setor": "Mecânica",
+"obs": "Tela do supervisório: Neutralização"
+},
+{
+"tag": "PI100.23",
+"nome": "Indicador de pressão PI100.23",
+"tipo": "Indicador de pressão",
+"area": "100",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Neutralização"
+},
+{
+"tag": "PX65.IT65",
+"nome": "Sensor da centrífuga 100S11 PX65.IT65",
+"tipo": "Sensor da centrífuga 100S11",
+"area": "100",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Neutralização"
+},
+{
+"tag": "PX65.ST65",
+"nome": "Sensor da centrífuga 100S11 PX65.ST65",
+"tipo": "Sensor da centrífuga 100S11",
+"area": "100",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Neutralização"
+},
+{
+"tag": "PX65.VT65",
+"nome": "Sensor da centrífuga 100S11 PX65.VT65",
+"tipo": "Sensor da centrífuga 100S11",
+"area": "100",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Neutralização"
+},
+{
+"tag": "PX65.ZST65",
+"nome": "Sensor da centrífuga 100S11 PX65.ZST65",
+"tipo": "Sensor da centrífuga 100S11",
+"area": "100",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Neutralização"
+},
+{
+"tag": "TI100.17",
+"nome": "Indicador de temperatura TI100.17",
+"tipo": "Indicador de temperatura",
+"area": "100",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Neutralização"
+},
+{
+"tag": "TIC100.2A",
+"nome": "Controlador de temperatura TIC100.2A",
+"tipo": "Controlador de temperatura",
+"area": "100",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Neutralização"
+},
+{
+"tag": "TIC100.2B",
+"nome": "Controlador de temperatura TIC100.2B",
+"tipo": "Controlador de temperatura",
+"area": "100",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Neutralização"
+},
+{
+"tag": "160C1",
+"nome": "Coluna de retificação 160C1",
+"tipo": "Coluna",
+"area": "160",
+"setor": "Caldeiraria",
+"obs": "Tela do supervisório: Retificação metanol"
+},
+{
+"tag": "160E1",
+"nome": "Trocador de calor 160E1",
+"tipo": "Trocador de calor",
+"area": "160",
+"setor": "Caldeiraria",
+"obs": "Tela do supervisório: Retificação metanol"
+},
+{
+"tag": "160E2",
+"nome": "Trocador de calor 160E2",
+"tipo": "Trocador de calor",
+"area": "160",
+"setor": "Caldeiraria",
+"obs": "Tela do supervisório: Retificação metanol"
+},
+{
+"tag": "160E4",
+"nome": "Trocador de calor 160E4",
+"tipo": "Trocador de calor",
+"area": "160",
+"setor": "Caldeiraria",
+"obs": "Tela do supervisório: Retificação metanol"
+},
+{
+"tag": "160P1",
+"nome": "Bomba 160P1",
+"tipo": "Bomba",
+"area": "160",
+"setor": "Mecânica",
+"obs": "Tela do supervisório: Retificação metanol"
+},
+{
+"tag": "160P2",
+"nome": "Bomba 160P2",
+"tipo": "Bomba",
+"area": "160",
+"setor": "Mecânica",
+"obs": "Tela do supervisório: Transesterificação"
+},
+{
+"tag": "160P4",
+"nome": "Bomba 160P4",
+"tipo": "Bomba",
+"area": "160",
+"setor": "Mecânica",
+"obs": "Tela do supervisório: Retificação metanol"
+},
+{
+"tag": "160P5",
+"nome": "Bomba 160P5",
+"tipo": "Bomba",
+"area": "160",
+"setor": "Mecânica",
+"obs": "Tela do supervisório: Retificação metanol"
+},
+{
+"tag": "160V1",
+"nome": "Vaso / tanque 160V1",
+"tipo": "Vaso / tanque",
+"area": "160",
+"setor": "Caldeiraria",
+"obs": "Tela do supervisório: Retificação metanol"
+},
+{
+"tag": "160V2",
+"nome": "Vaso / tanque 160V2",
+"tipo": "Vaso / tanque",
+"area": "160",
+"setor": "Caldeiraria",
+"obs": "Tela do supervisório: Retificação metanol"
+},
+{
+"tag": "160V3",
+"nome": "Vaso / tanque 160V3",
+"tipo": "Vaso / tanque",
+"area": "160",
+"setor": "Caldeiraria",
+"obs": "Tela do supervisório: Retificação metanol"
+},
+{
+"tag": "FI160.5",
+"nome": "Indicador de vazão FI160.5",
+"tipo": "Indicador de vazão",
+"area": "160",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Retificação metanol"
+},
+{
+"tag": "FIC160.1",
+"nome": "Controlador de vazão FIC160.1",
+"tipo": "Controlador de vazão",
+"area": "160",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Retificação metanol"
+},
+{
+"tag": "FIC160.6",
+"nome": "Controlador de vazão FIC160.6",
+"tipo": "Controlador de vazão",
+"area": "160",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Retificação metanol"
+},
+{
+"tag": "HV160.1",
+"nome": "Válvula on-off HV160.1",
+"tipo": "Válvula on-off",
+"area": "160",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Retificação metanol"
+},
+{
+"tag": "HV160.2",
+"nome": "Válvula on-off HV160.2",
+"tipo": "Válvula on-off",
+"area": "160",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Retificação metanol"
+},
+{
+"tag": "KV160.3",
+"nome": "Válvula on-off KV160.3",
+"tipo": "Válvula on-off",
+"area": "160",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Retificação metanol"
+},
+{
+"tag": "LAH160.4",
+"nome": "Chave de nível alto LAH160.4",
+"tipo": "Chave de nível alto",
+"area": "160",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Retificação metanol"
+},
+{
+"tag": "LAH160.5",
+"nome": "Chave de nível alto LAH160.5",
+"tipo": "Chave de nível alto",
+"area": "160",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Retificação metanol"
+},
+{
+"tag": "LAL160.8",
+"nome": "Chave de nível baixo LAL160.8",
+"tipo": "Chave de nível baixo",
+"area": "160",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Retificação metanol"
+},
+{
+"tag": "LALL160.6",
+"nome": "Chave de nível muito baixo LALL160.6",
+"tipo": "Chave de nível muito baixo",
+"area": "160",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Retificação metanol"
+},
+{
+"tag": "LALL160.7",
+"nome": "Chave de nível muito baixo LALL160.7",
+"tipo": "Chave de nível muito baixo",
+"area": "160",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Retificação metanol"
+},
+{
+"tag": "LI160.1",
+"nome": "Indicador de nível LI160.1",
+"tipo": "Indicador de nível",
+"area": "160",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Retificação metanol"
+},
+{
+"tag": "LI160.10",
+"nome": "Indicador de nível LI160.10",
+"tipo": "Indicador de nível",
+"area": "160",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Retificação metanol"
+},
+{
+"tag": "LI160.2",
+"nome": "Indicador de nível LI160.2",
+"tipo": "Indicador de nível",
+"area": "160",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Retificação metanol"
+},
+{
+"tag": "LI160.3",
+"nome": "Indicador de nível LI160.3",
+"tipo": "Indicador de nível",
+"area": "160",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Retificação metanol"
+},
+{
+"tag": "LIC160.3",
+"nome": "Controlador de nível LIC160.3",
+"tipo": "Controlador de nível",
+"area": "160",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Retificação metanol"
+},
+{
+"tag": "PDI160.10",
+"nome": "Indicador de pressão diferencial PDI160.10",
+"tipo": "Indicador de pressão diferencial",
+"area": "160",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Retificação metanol"
+},
+{
+"tag": "PI160.1",
+"nome": "Indicador de pressão PI160.1",
+"tipo": "Indicador de pressão",
+"area": "160",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Retificação metanol"
+},
+{
+"tag": "PI160.10",
+"nome": "Indicador de pressão PI160.10",
+"tipo": "Indicador de pressão",
+"area": "160",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Retificação metanol"
+},
+{
+"tag": "PI160.11",
+"nome": "Indicador de pressão PI160.11",
+"tipo": "Indicador de pressão",
+"area": "160",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Retificação metanol"
+},
+{
+"tag": "TI160.1",
+"nome": "Indicador de temperatura TI160.1",
+"tipo": "Indicador de temperatura",
+"area": "160",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Retificação metanol"
+},
+{
+"tag": "TI160.10",
+"nome": "Indicador de temperatura TI160.10",
+"tipo": "Indicador de temperatura",
+"area": "160",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Retificação metanol"
+},
+{
+"tag": "TI160.15",
+"nome": "Indicador de temperatura TI160.15",
+"tipo": "Indicador de temperatura",
+"area": "160",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Retificação metanol"
+},
+{
+"tag": "TI160.16",
+"nome": "Indicador de temperatura TI160.16",
+"tipo": "Indicador de temperatura",
+"area": "160",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Retificação metanol"
+},
+{
+"tag": "TI160.17",
+"nome": "Indicador de temperatura TI160.17",
+"tipo": "Indicador de temperatura",
+"area": "160",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Retificação metanol"
+},
+{
+"tag": "TI160.3",
+"nome": "Indicador de temperatura TI160.3",
+"tipo": "Indicador de temperatura",
+"area": "160",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Retificação metanol"
+},
+{
+"tag": "TI160.4",
+"nome": "Indicador de temperatura TI160.4",
+"tipo": "Indicador de temperatura",
+"area": "160",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Retificação metanol"
+},
+{
+"tag": "TI160.5",
+"nome": "Indicador de temperatura TI160.5",
+"tipo": "Indicador de temperatura",
+"area": "160",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Retificação metanol"
+},
+{
+"tag": "TI160.7",
+"nome": "Indicador de temperatura TI160.7",
+"tipo": "Indicador de temperatura",
+"area": "160",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Retificação metanol"
+},
+{
+"tag": "TI160.9",
+"nome": "Indicador de temperatura TI160.9",
+"tipo": "Indicador de temperatura",
+"area": "160",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Retificação metanol"
+},
+{
+"tag": "TIC160.3",
+"nome": "Controlador de temperatura TIC160.3",
+"tipo": "Controlador de temperatura",
+"area": "160",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Retificação metanol"
+},
+{
+"tag": "ZLH160.1",
+"nome": "Chave de posição ZLH160.1",
+"tipo": "Chave de posição",
+"area": "160",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Retificação metanol"
+},
+{
+"tag": "1600P2A",
+"nome": "Bomba 1600P2A",
+"tipo": "Bomba",
+"area": "163",
+"setor": "Mecânica",
+"obs": "Tela do supervisório: Separação biodiesel/glicerina"
+},
+{
+"tag": "1600P2B",
+"nome": "Bomba 1600P2B",
+"tipo": "Bomba",
+"area": "163",
+"setor": "Mecânica",
+"obs": "Tela do supervisório: Separação biodiesel/glicerina"
+},
+{
+"tag": "1600V1",
+"nome": "Vaso / tanque 1600V1",
+"tipo": "Vaso / tanque",
+"area": "163",
+"setor": "Caldeiraria",
+"obs": "Tela do supervisório: Separação biodiesel/glicerina"
+},
+{
+"tag": "1600V2",
+"nome": "Contêiner móvel 1600V2",
+"tipo": "Vaso / tanque",
+"area": "163",
+"setor": "Caldeiraria",
+"obs": "Tela do supervisório: Separação biodiesel/glicerina"
+},
+{
+"tag": "163A1",
+"nome": "Reator / vaso 163A1",
+"tipo": "Reator / vaso",
+"area": "163",
+"setor": "Caldeiraria",
+"obs": "Tela do supervisório: Transesterificação"
+},
+{
+"tag": "163E1",
+"nome": "Trocador de calor 163E1",
+"tipo": "Trocador de calor",
+"area": "163",
+"setor": "Caldeiraria",
+"obs": "Tela do supervisório: Separação biodiesel/glicerina"
+},
+{
+"tag": "163E2",
+"nome": "Trocador de calor 163E2",
+"tipo": "Trocador de calor",
+"area": "163",
+"setor": "Caldeiraria",
+"obs": "Tela do supervisório: Separação biodiesel/glicerina"
+},
+{
+"tag": "163E3A",
+"nome": "Trocador de calor 163E3A",
+"tipo": "Trocador de calor",
+"area": "163",
+"setor": "Caldeiraria",
+"obs": "Tela do supervisório: Secagem/centrífuga"
+},
+{
+"tag": "163E3B",
+"nome": "Trocador de calor 163E3B",
+"tipo": "Trocador de calor",
+"area": "163",
+"setor": "Caldeiraria",
+"obs": "Tela do supervisório: Secagem/centrífuga"
+},
+{
+"tag": "163E4",
+"nome": "Trocador de calor 163E4",
+"tipo": "Trocador de calor",
+"area": "163",
+"setor": "Caldeiraria",
+"obs": "Tela do supervisório: Secagem/centrífuga"
+},
+{
+"tag": "163E5",
+"nome": "Trocador de calor 163E5",
+"tipo": "Trocador de calor",
+"area": "163",
+"setor": "Caldeiraria",
+"obs": "Tela do supervisório: Secagem/centrífuga"
+},
+{
+"tag": "163E6",
+"nome": "Trocador de calor 163E6",
+"tipo": "Trocador de calor",
+"area": "163",
+"setor": "Caldeiraria",
+"obs": "Tela do supervisório: Secagem/centrífuga"
+},
+{
+"tag": "163E7",
+"nome": "Trocador de calor 163E7",
+"tipo": "Trocador de calor",
+"area": "163",
+"setor": "Caldeiraria",
+"obs": "Tela do supervisório: Unidade de vácuo e vent."
+},
+{
+"tag": "163E81",
+"nome": "Trocador de calor 163E81",
+"tipo": "Trocador de calor",
+"area": "163",
+"setor": "Caldeiraria",
+"obs": "Tela do supervisório: Unidade de vácuo e vent."
+},
+{
+"tag": "163MX1",
+"nome": "Misturador 163MX1",
+"tipo": "Misturador",
+"area": "163",
+"setor": "Mecânica",
+"obs": "Tela do supervisório: Separação biodiesel/glicerina"
+},
+{
+"tag": "163P10",
+"nome": "Bomba 163P10",
+"tipo": "Bomba",
+"area": "163",
+"setor": "Mecânica",
+"obs": "Tela do supervisório: Secagem/centrífuga"
+},
+{
+"tag": "163P11",
+"nome": "Bomba 163P11",
+"tipo": "Bomba",
+"area": "163",
+"setor": "Mecânica",
+"obs": "Tela do supervisório: Secagem/centrífuga"
+},
+{
+"tag": "163P1A",
+"nome": "Bomba 163P1A",
+"tipo": "Bomba",
+"area": "163",
+"setor": "Mecânica",
+"obs": "Tela do supervisório: Transesterificação"
+},
+{
+"tag": "163P1B",
+"nome": "Bomba 163P1B",
+"tipo": "Bomba",
+"area": "163",
+"setor": "Mecânica",
+"obs": "Tela do supervisório: Transesterificação"
+},
+{
+"tag": "163P2",
+"nome": "Bomba 163P2",
+"tipo": "Bomba",
+"area": "163",
+"setor": "Mecânica",
+"obs": "Tela do supervisório: Transesterificação"
+},
+{
+"tag": "163P3",
+"nome": "Bomba 163P3",
+"tipo": "Bomba",
+"area": "163",
+"setor": "Mecânica",
+"obs": "Tela do supervisório: Transesterificação"
+},
+{
+"tag": "163P4",
+"nome": "Bomba 163P4",
+"tipo": "Bomba",
+"area": "163",
+"setor": "Mecânica",
+"obs": "Tela do supervisório: Transesterificação"
+},
+{
+"tag": "163P5",
+"nome": "Bomba 163P5",
+"tipo": "Bomba",
+"area": "163",
+"setor": "Mecânica",
+"obs": "Tela do supervisório: Transesterificação"
+},
+{
+"tag": "163P6A",
+"nome": "Bomba 163P6A",
+"tipo": "Bomba",
+"area": "163",
+"setor": "Mecânica",
+"obs": "Tela do supervisório: Separação biodiesel/glicerina"
+},
+{
+"tag": "163P6B",
+"nome": "Bomba 163P6B",
+"tipo": "Bomba",
+"area": "163",
+"setor": "Mecânica",
+"obs": "Tela do supervisório: Separação biodiesel/glicerina"
+},
+{
+"tag": "163P6C",
+"nome": "Bomba 163P6C",
+"tipo": "Bomba",
+"area": "163",
+"setor": "Mecânica",
+"obs": "Tela do supervisório: Separação biodiesel/glicerina"
+},
+{
+"tag": "163P7",
+"nome": "Bomba 163P7",
+"tipo": "Bomba",
+"area": "163",
+"setor": "Mecânica",
+"obs": "Tela do supervisório: Separação biodiesel/glicerina"
+},
+{
+"tag": "163P7B",
+"nome": "Bomba 163P7B",
+"tipo": "Bomba",
+"area": "163",
+"setor": "Mecânica",
+"obs": "Tela do supervisório: Separação biodiesel/glicerina"
+},
+{
+"tag": "163P8",
+"nome": "Bomba 163P8",
+"tipo": "Bomba",
+"area": "163",
+"setor": "Mecânica",
+"obs": "Tela do supervisório: Secagem/centrífuga"
+},
+{
+"tag": "163P9",
+"nome": "Bomba 163P9",
+"tipo": "Bomba",
+"area": "163",
+"setor": "Mecânica",
+"obs": "Tela do supervisório: Unidade de vácuo e vent."
+},
+{
+"tag": "163S1",
+"nome": "Centrífuga / separador 163S1",
+"tipo": "Centrífuga / separador",
+"area": "163",
+"setor": "Mecânica",
+"obs": "Tela do supervisório: Separação biodiesel/glicerina"
+},
+{
+"tag": "163S2",
+"nome": "Centrífuga 163S2",
+"tipo": "Centrífuga / separador",
+"area": "163",
+"setor": "Mecânica",
+"obs": "Tela do supervisório: Secagem/centrífuga"
+},
+{
+"tag": "163V1",
+"nome": "Vaso / tanque 163V1",
+"tipo": "Vaso / tanque",
+"area": "163",
+"setor": "Caldeiraria",
+"obs": "Tela do supervisório: Transesterificação"
+},
+{
+"tag": "163V11",
+"nome": "Vaso / tanque 163V11",
+"tipo": "Vaso / tanque",
+"area": "163",
+"setor": "Caldeiraria",
+"obs": "Tela do supervisório: Unidade de vácuo e vent."
+},
+{
+"tag": "163V2",
+"nome": "Vaso / tanque 163V2",
+"tipo": "Vaso / tanque",
+"area": "163",
+"setor": "Caldeiraria",
+"obs": "Tela do supervisório: Transesterificação"
+},
+{
+"tag": "163V3",
+"nome": "Vaso / tanque 163V3",
+"tipo": "Vaso / tanque",
+"area": "163",
+"setor": "Caldeiraria",
+"obs": "Tela do supervisório: Transesterificação"
+},
+{
+"tag": "163V4",
+"nome": "Vaso / tanque 163V4",
+"tipo": "Vaso / tanque",
+"area": "163",
+"setor": "Caldeiraria",
+"obs": "Tela do supervisório: Separação biodiesel/glicerina"
+},
+{
+"tag": "163V5",
+"nome": "Vaso / tanque 163V5",
+"tipo": "Vaso / tanque",
+"area": "163",
+"setor": "Caldeiraria",
+"obs": "Tela do supervisório: Secagem/centrífuga"
+},
+{
+"tag": "163V6",
+"nome": "Vaso / tanque 163V6",
+"tipo": "Vaso / tanque",
+"area": "163",
+"setor": "Caldeiraria",
+"obs": "Tela do supervisório: Unidade de vácuo e vent."
+},
+{
+"tag": "163V7",
+"nome": "Vaso / tanque 163V7",
+"tipo": "Vaso / tanque",
+"area": "163",
+"setor": "Caldeiraria",
+"obs": "Tela do supervisório: Transesterificação"
+},
+{
+"tag": "163V8",
+"nome": "Vaso / tanque 163V8",
+"tipo": "Vaso / tanque",
+"area": "163",
+"setor": "Caldeiraria",
+"obs": "Tela do supervisório: Transesterificação"
+},
+{
+"tag": "163V9",
+"nome": "Vaso de biodiesel 163V9",
+"tipo": "Vaso / tanque",
+"area": "163",
+"setor": "Caldeiraria",
+"obs": "Tela do supervisório: Secagem/centrífuga"
+},
+{
+"tag": "163Y1",
+"nome": "Ejetor / acessório 163Y1",
+"tipo": "Ejetor / acessório",
+"area": "163",
+"setor": "Caldeiraria",
+"obs": "Tela do supervisório: Separação biodiesel/glicerina"
+},
+{
+"tag": "163Y19",
+"nome": "Ejetor / acessório 163Y19",
+"tipo": "Ejetor / acessório",
+"area": "163",
+"setor": "Caldeiraria",
+"obs": "Tela do supervisório: Unidade de vácuo e vent."
+},
+{
+"tag": "163Y2",
+"nome": "Ejetor / acessório 163Y2",
+"tipo": "Ejetor / acessório",
+"area": "163",
+"setor": "Caldeiraria",
+"obs": "Tela do supervisório: Unidade de vácuo e vent."
+},
+{
+"tag": "AIC163.1",
+"nome": "Controlador de pH AIC163.1",
+"tipo": "Controlador de pH",
+"area": "163",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Transesterificação"
+},
+{
+"tag": "AIT163.1",
+"nome": "Analisador de pH AIT163.1",
+"tipo": "Analisador de pH",
+"area": "163",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Separação biodiesel/glicerina"
+},
+{
+"tag": "BDPX65",
+"nome": "Centrífuga BDPX65 (163S2)",
+"tipo": "Centrífuga",
+"area": "163",
+"setor": "Mecânica",
+"obs": "Tela do supervisório: Secagem/centrífuga"
+},
+{
+"tag": "BDPX65.PIT2204",
+"nome": "Sensor da centrífuga 163S2 BDPX65.PIT2204",
+"tipo": "Sensor da centrífuga 163S2",
+"area": "163",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Secagem/centrífuga"
+},
+{
+"tag": "BDPX65.ST741",
+"nome": "Sensor da centrífuga 163S2 BDPX65.ST741",
+"tipo": "Sensor da centrífuga 163S2",
+"area": "163",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Secagem/centrífuga"
+},
+{
+"tag": "BDPX65.TC741",
+"nome": "Sensor da centrífuga 163S2 BDPX65.TC741",
+"tipo": "Sensor da centrífuga 163S2",
+"area": "163",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Secagem/centrífuga"
+},
+{
+"tag": "BDPX65.YT751",
+"nome": "Sensor da centrífuga 163S2 BDPX65.YT751",
+"tipo": "Sensor da centrífuga 163S2",
+"area": "163",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Secagem/centrífuga"
+},
+{
+"tag": "FI1251",
+"nome": "Indicador de vazão FI1251",
+"tipo": "Indicador de vazão",
+"area": "163",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Secagem/centrífuga"
+},
+{
+"tag": "FIC06.1",
+"nome": "Controlador de vazão FIC06.1",
+"tipo": "Controlador de vazão",
+"area": "163",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Transesterificação"
+},
+{
+"tag": "FIC163.1",
+"nome": "Controlador de vazão FIC163.1",
+"tipo": "Controlador de vazão",
+"area": "163",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Transesterificação"
+},
+{
+"tag": "FIC163.1A",
+"nome": "Controlador de vazão FIC163.1A",
+"tipo": "Controlador de vazão",
+"area": "163",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Transesterificação"
+},
+{
+"tag": "FIC163.1B",
+"nome": "Controlador de vazão FIC163.1B",
+"tipo": "Controlador de vazão",
+"area": "163",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Transesterificação"
+},
+{
+"tag": "FIC163.2",
+"nome": "Controlador de vazão FIC163.2",
+"tipo": "Controlador de vazão",
+"area": "163",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Transesterificação"
+},
+{
+"tag": "FIC163.3",
+"nome": "Controlador de vazão FIC163.3",
+"tipo": "Controlador de vazão",
+"area": "163",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Transesterificação"
+},
+{
+"tag": "FIC163.7",
+"nome": "Controlador de vazão FIC163.7",
+"tipo": "Controlador de vazão",
+"area": "163",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Separação biodiesel/glicerina"
+},
+{
+"tag": "FIC163.9",
+"nome": "Controlador de vazão FIC163.9",
+"tipo": "Controlador de vazão",
+"area": "163",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Separação biodiesel/glicerina"
+},
+{
+"tag": "FICI163.7",
+"nome": "Indicador de vazão FICI163.7",
+"tipo": "Indicador de vazão",
+"area": "163",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Transesterificação"
+},
+{
+"tag": "FICI163.9",
+"nome": "Indicador de vazão FICI163.9",
+"tipo": "Indicador de vazão",
+"area": "163",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Transesterificação"
+},
+{
+"tag": "HV163.4",
+"nome": "Válvula on-off HV163.4",
+"tipo": "Válvula on-off",
+"area": "163",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Secagem/centrífuga"
+},
+{
+"tag": "KV163.1",
+"nome": "Válvula on-off KV163.1",
+"tipo": "Válvula on-off",
+"area": "163",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Transesterificação"
+},
+{
+"tag": "KV163.2",
+"nome": "Válvula on-off KV163.2",
+"tipo": "Válvula on-off",
+"area": "163",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Secagem/centrífuga"
+},
+{
+"tag": "KV163.3",
+"nome": "Válvula on-off KV163.3",
+"tipo": "Válvula on-off",
+"area": "163",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Secagem/centrífuga"
+},
+{
+"tag": "LAH163.1",
+"nome": "Chave de nível alto LAH163.1",
+"tipo": "Chave de nível alto",
+"area": "163",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Transesterificação"
+},
+{
+"tag": "LAH163.14",
+"nome": "Chave de nível alto LAH163.14",
+"tipo": "Chave de nível alto",
+"area": "163",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Secagem/centrífuga"
+},
+{
+"tag": "LAH163.15",
+"nome": "Chave de nível alto LAH163.15",
+"tipo": "Chave de nível alto",
+"area": "163",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Transesterificação"
+},
+{
+"tag": "LAH163.18",
+"nome": "Chave de nível alto LAH163.18",
+"tipo": "Chave de nível alto",
+"area": "163",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Separação biodiesel/glicerina"
+},
+{
+"tag": "LAHH163.13",
+"nome": "Chave de nível muito alto LAHH163.13",
+"tipo": "Chave de nível muito alto",
+"area": "163",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Unidade de vácuo e vent."
+},
+{
+"tag": "LAL163.1",
+"nome": "Chave de nível baixo LAL163.1",
+"tipo": "Chave de nível baixo",
+"area": "163",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Transesterificação"
+},
+{
+"tag": "LAL163.11",
+"nome": "Chave de nível baixo LAL163.11",
+"tipo": "Chave de nível baixo",
+"area": "163",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Unidade de vácuo e vent."
+},
+{
+"tag": "LI1600.1",
+"nome": "Indicador de nível LI1600.1",
+"tipo": "Indicador de nível",
+"area": "163",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Separação biodiesel/glicerina"
+},
+{
+"tag": "LI163.10",
+"nome": "Indicador de nível LI163.10",
+"tipo": "Indicador de nível",
+"area": "163",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Transesterificação"
+},
+{
+"tag": "LI163.11",
+"nome": "Indicador de nível LI163.11",
+"tipo": "Indicador de nível",
+"area": "163",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Secagem/centrífuga"
+},
+{
+"tag": "LI163.5",
+"nome": "Indicador de nível LI163.5",
+"tipo": "Indicador de nível",
+"area": "163",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Transesterificação"
+},
+{
+"tag": "LI163.6",
+"nome": "Indicador de nível LI163.6",
+"tipo": "Indicador de nível",
+"area": "163",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Separação biodiesel/glicerina"
+},
+{
+"tag": "LI163.7",
+"nome": "Indicador de nível LI163.7",
+"tipo": "Indicador de nível",
+"area": "163",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Transesterificação"
+},
+{
+"tag": "LI163.9",
+"nome": "Indicador de nível LI163.9",
+"tipo": "Indicador de nível",
+"area": "163",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Secagem/centrífuga"
+},
+{
+"tag": "LIC163.3",
+"nome": "Controlador de nível LIC163.3",
+"tipo": "Controlador de nível",
+"area": "163",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Transesterificação"
+},
+{
+"tag": "LIC163.4",
+"nome": "Controlador de nível LIC163.4",
+"tipo": "Controlador de nível",
+"area": "163",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Transesterificação"
+},
+{
+"tag": "LIC163.5",
+"nome": "Controlador de nível LIC163.5",
+"tipo": "Controlador de nível",
+"area": "163",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Transesterificação"
+},
+{
+"tag": "LIC163.6",
+"nome": "Controlador de nível LIC163.6",
+"tipo": "Controlador de nível",
+"area": "163",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Separação biodiesel/glicerina"
+},
+{
+"tag": "LIC163.7",
+"nome": "Controlador de nível LIC163.7",
+"tipo": "Controlador de nível",
+"area": "163",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Separação biodiesel/glicerina"
+},
+{
+"tag": "LIC163.9",
+"nome": "Controlador de nível LIC163.9",
+"tipo": "Controlador de nível",
+"area": "163",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Secagem/centrífuga"
+},
+{
+"tag": "M163.M1",
+"nome": "Agitador M163.M1",
+"tipo": "Agitador",
+"area": "163",
+"setor": "Mecânica",
+"obs": "Tela do supervisório: Transesterificação"
+},
+{
+"tag": "PAL163.2",
+"nome": "Chave de pressão baixa PAL163.2",
+"tipo": "Chave de pressão baixa",
+"area": "163",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Secagem/centrífuga"
+},
+{
+"tag": "PI163.1",
+"nome": "Indicador de pressão PI163.1",
+"tipo": "Indicador de pressão",
+"area": "163",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Unidade de vácuo e vent."
+},
+{
+"tag": "PI163.10",
+"nome": "Indicador de pressão PI163.10",
+"tipo": "Indicador de pressão",
+"area": "163",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Secagem/centrífuga"
+},
+{
+"tag": "PI163.12",
+"nome": "Indicador de pressão PI163.12",
+"tipo": "Indicador de pressão",
+"area": "163",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Secagem/centrífuga"
+},
+{
+"tag": "PI163.19",
+"nome": "Indicador de pressão PI163.19",
+"tipo": "Indicador de pressão",
+"area": "163",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Separação biodiesel/glicerina"
+},
+{
+"tag": "PI163.5",
+"nome": "Indicador de pressão PI163.5",
+"tipo": "Indicador de pressão",
+"area": "163",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Transesterificação"
+},
+{
+"tag": "TI163.10",
+"nome": "Indicador de temperatura TI163.10",
+"tipo": "Indicador de temperatura",
+"area": "163",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Secagem/centrífuga"
+},
+{
+"tag": "TI163.11",
+"nome": "Indicador de temperatura TI163.11",
+"tipo": "Indicador de temperatura",
+"area": "163",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Secagem/centrífuga"
+},
+{
+"tag": "TI163.17",
+"nome": "Indicador de temperatura TI163.17",
+"tipo": "Indicador de temperatura",
+"area": "163",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Unidade de vácuo e vent."
+},
+{
+"tag": "TI163.18",
+"nome": "Indicador de temperatura TI163.18",
+"tipo": "Indicador de temperatura",
+"area": "163",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Unidade de vácuo e vent."
+},
+{
+"tag": "TI163.19",
+"nome": "Indicador de temperatura TI163.19",
+"tipo": "Indicador de temperatura",
+"area": "163",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Separação biodiesel/glicerina"
+},
+{
+"tag": "TI163.3",
+"nome": "Indicador de temperatura TI163.3",
+"tipo": "Indicador de temperatura",
+"area": "163",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Transesterificação"
+},
+{
+"tag": "TI163.9",
+"nome": "Indicador de temperatura TI163.9",
+"tipo": "Indicador de temperatura",
+"area": "163",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Secagem/centrífuga"
+},
+{
+"tag": "TIC163.1",
+"nome": "Controlador de temperatura TIC163.1",
+"tipo": "Controlador de temperatura",
+"area": "163",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Transesterificação"
+},
+{
+"tag": "TIC163.10",
+"nome": "Controlador de temperatura TIC163.10",
+"tipo": "Controlador de temperatura",
+"area": "163",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Secagem/centrífuga"
+},
+{
+"tag": "TIC163.15",
+"nome": "Controlador de temperatura TIC163.15",
+"tipo": "Controlador de temperatura",
+"area": "163",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Secagem/centrífuga"
+},
+{
+"tag": "TIC163.2",
+"nome": "Controlador de temperatura TIC163.2",
+"tipo": "Controlador de temperatura",
+"area": "163",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Transesterificação"
+},
+{
+"tag": "TIC163.6",
+"nome": "Controlador de temperatura TIC163.6",
+"tipo": "Controlador de temperatura",
+"area": "163",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Separação biodiesel/glicerina"
+},
+{
+"tag": "TIC163.7",
+"nome": "Controlador de temperatura TIC163.7",
+"tipo": "Controlador de temperatura",
+"area": "163",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Secagem/centrífuga"
+},
+{
+"tag": "ZLH163.5",
+"nome": "Chave de posição ZLH163.5",
+"tipo": "Chave de posição",
+"area": "163",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Separação biodiesel/glicerina"
+},
+{
+"tag": "ZLH163.7",
+"nome": "Chave de posição ZLH163.7",
+"tipo": "Chave de posição",
+"area": "163",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Transesterificação"
+},
+{
+"tag": "166A1",
+"nome": "Reator / vaso 166A1",
+"tipo": "Reator / vaso",
+"area": "166",
+"setor": "Caldeiraria",
+"obs": "Tela do supervisório: Purificação glicerina"
+},
+{
+"tag": "166C1",
+"nome": "Coluna de destilação 166C1",
+"tipo": "Coluna",
+"area": "166",
+"setor": "Caldeiraria",
+"obs": "Tela do supervisório: Destilação metanol/glicerina"
+},
+{
+"tag": "166E3",
+"nome": "Trocador de calor 166E3",
+"tipo": "Trocador de calor",
+"area": "166",
+"setor": "Caldeiraria",
+"obs": "Tela do supervisório: Destilação metanol/glicerina"
+},
+{
+"tag": "166E4",
+"nome": "Trocador de calor 166E4",
+"tipo": "Trocador de calor",
+"area": "166",
+"setor": "Caldeiraria",
+"obs": "Tela do supervisório: Destilação metanol/glicerina"
+},
+{
+"tag": "166E6",
+"nome": "Trocador de calor 166E6",
+"tipo": "Trocador de calor",
+"area": "166",
+"setor": "Caldeiraria",
+"obs": "Tela do supervisório: Destilação metanol/glicerina"
+},
+{
+"tag": "166MX1",
+"nome": "Misturador 166MX1",
+"tipo": "Misturador",
+"area": "166",
+"setor": "Mecânica",
+"obs": "Tela do supervisório: Purificação glicerina"
+},
+{
+"tag": "166P1",
+"nome": "Bomba 166P1",
+"tipo": "Bomba",
+"area": "166",
+"setor": "Mecânica",
+"obs": "Tela do supervisório: Purificação glicerina"
+},
+{
+"tag": "166P10",
+"nome": "Bomba 166P10",
+"tipo": "Bomba",
+"area": "166",
+"setor": "Mecânica",
+"obs": "Tela do supervisório: Destilação metanol/glicerina"
+},
+{
+"tag": "166P11",
+"nome": "Bomba 166P11",
+"tipo": "Bomba",
+"area": "166",
+"setor": "Mecânica",
+"obs": "Tela do supervisório: Unidade de vácuo e vent."
+},
+{
+"tag": "166P12",
+"nome": "Bomba 166P12",
+"tipo": "Bomba",
+"area": "166",
+"setor": "Mecânica",
+"obs": "Tela do supervisório: Unidade de vácuo e vent."
+},
+{
+"tag": "166P2",
+"nome": "Bomba 166P2",
+"tipo": "Bomba",
+"area": "166",
+"setor": "Mecânica",
+"obs": "Tela do supervisório: Purificação glicerina"
+},
+{
+"tag": "166P3",
+"nome": "Bomba 166P3",
+"tipo": "Bomba",
+"area": "166",
+"setor": "Mecânica",
+"obs": "Tela do supervisório: Purificação glicerina"
+},
+{
+"tag": "166P4",
+"nome": "Bomba 166P4",
+"tipo": "Bomba",
+"area": "166",
+"setor": "Mecânica",
+"obs": "Tela do supervisório: Purificação glicerina"
+},
+{
+"tag": "166P5",
+"nome": "Bomba 166P5",
+"tipo": "Bomba",
+"area": "166",
+"setor": "Mecânica",
+"obs": "Tela do supervisório: Purificação glicerina"
+},
+{
+"tag": "166P6",
+"nome": "Bomba 166P6",
+"tipo": "Bomba",
+"area": "166",
+"setor": "Mecânica",
+"obs": "Tela do supervisório: Purificação glicerina"
+},
+{
+"tag": "166P7",
+"nome": "Bomba 166P7",
+"tipo": "Bomba",
+"area": "166",
+"setor": "Mecânica",
+"obs": "Tela do supervisório: Purificação glicerina"
+},
+{
+"tag": "166P8",
+"nome": "Bomba 166P8",
+"tipo": "Bomba",
+"area": "166",
+"setor": "Mecânica",
+"obs": "Tela do supervisório: Destilação metanol/glicerina"
+},
+{
+"tag": "166P9",
+"nome": "Bomba 166P9",
+"tipo": "Bomba",
+"area": "166",
+"setor": "Mecânica",
+"obs": "Tela do supervisório: Destilação metanol/glicerina"
+},
+{
+"tag": "166S1",
+"nome": "Centrífuga / separador 166S1",
+"tipo": "Centrífuga / separador",
+"area": "166",
+"setor": "Mecânica",
+"obs": "Tela do supervisório: Purificação glicerina"
+},
+{
+"tag": "166V1",
+"nome": "Vaso / tanque 166V1",
+"tipo": "Vaso / tanque",
+"area": "166",
+"setor": "Caldeiraria",
+"obs": "Tela do supervisório: Purificação glicerina"
+},
+{
+"tag": "166V10",
+"nome": "Vaso / tanque 166V10",
+"tipo": "Vaso / tanque",
+"area": "166",
+"setor": "Caldeiraria",
+"obs": "Tela do supervisório: Destilação metanol/glicerina"
+},
+{
+"tag": "166V12",
+"nome": "Tanque de ácido clorídrico",
+"tipo": "Vaso / tanque",
+"area": "166",
+"setor": "Caldeiraria",
+"obs": "Tela do supervisório: Purificação glicerina"
+},
+{
+"tag": "166V2",
+"nome": "Vaso / tanque 166V2",
+"tipo": "Vaso / tanque",
+"area": "166",
+"setor": "Caldeiraria",
+"obs": "Tela do supervisório: Purificação glicerina"
+},
+{
+"tag": "166V3",
+"nome": "Vaso / tanque 166V3",
+"tipo": "Vaso / tanque",
+"area": "166",
+"setor": "Caldeiraria",
+"obs": "Tela do supervisório: Destilação metanol/glicerina"
+},
+{
+"tag": "166V8",
+"nome": "Vaso / tanque 166V8",
+"tipo": "Vaso / tanque",
+"area": "166",
+"setor": "Caldeiraria",
+"obs": "Tela do supervisório: Purificação glicerina"
+},
+{
+"tag": "166Y9",
+"nome": "Ejetor / acessório 166Y9",
+"tipo": "Ejetor / acessório",
+"area": "166",
+"setor": "Caldeiraria",
+"obs": "Tela do supervisório: Destilação metanol/glicerina"
+},
+{
+"tag": "AIC166.1",
+"nome": "Controlador de pH AIC166.1",
+"tipo": "Controlador de pH",
+"area": "166",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Purificação glicerina"
+},
+{
+"tag": "AIC166.2",
+"nome": "Controlador de pH AIC166.2",
+"tipo": "Controlador de pH",
+"area": "166",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Purificação glicerina"
+},
+{
+"tag": "FAL166.4",
+"nome": "Chave de fluxo baixo FAL166.4",
+"tipo": "Chave de fluxo baixo",
+"area": "166",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Unidade de vácuo e vent."
+},
+{
+"tag": "FAL166.5",
+"nome": "Chave de fluxo baixo FAL166.5",
+"tipo": "Chave de fluxo baixo",
+"area": "166",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Unidade de vácuo e vent."
+},
+{
+"tag": "FI166.2",
+"nome": "Indicador de vazão FI166.2",
+"tipo": "Indicador de vazão",
+"area": "166",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Unidade de vácuo e vent."
+},
+{
+"tag": "FI166.3",
+"nome": "Indicador de vazão FI166.3",
+"tipo": "Indicador de vazão",
+"area": "166",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Unidade de vácuo e vent."
+},
+{
+"tag": "FI1665",
+"nome": "Indicador de vazão FI1665",
+"tipo": "Indicador de vazão",
+"area": "166",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Destilação metanol/glicerina"
+},
+{
+"tag": "FIC166.1",
+"nome": "Controlador de vazão FIC166.1",
+"tipo": "Controlador de vazão",
+"area": "166",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Destilação metanol/glicerina"
+},
+{
+"tag": "FIC166.17",
+"nome": "Controlador de vazão FIC166.17",
+"tipo": "Controlador de vazão",
+"area": "166",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Destilação metanol/glicerina"
+},
+{
+"tag": "FIC166.4",
+"nome": "Controlador de vazão FIC166.4",
+"tipo": "Controlador de vazão",
+"area": "166",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Destilação metanol/glicerina"
+},
+{
+"tag": "LAH166.5",
+"nome": "Chave de nível alto LAH166.5",
+"tipo": "Chave de nível alto",
+"area": "166",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Purificação glicerina"
+},
+{
+"tag": "LAH166.8",
+"nome": "Chave de nível alto LAH166.8",
+"tipo": "Chave de nível alto",
+"area": "166",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Purificação glicerina"
+},
+{
+"tag": "LAL166.11",
+"nome": "Chave de nível baixo LAL166.11",
+"tipo": "Chave de nível baixo",
+"area": "166",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Unidade de vácuo e vent."
+},
+{
+"tag": "LAL166.12",
+"nome": "Chave de nível baixo LAL166.12",
+"tipo": "Chave de nível baixo",
+"area": "166",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Unidade de vácuo e vent."
+},
+{
+"tag": "LALL166.15",
+"nome": "Chave de nível muito baixo LALL166.15",
+"tipo": "Chave de nível muito baixo",
+"area": "166",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Destilação metanol/glicerina"
+},
+{
+"tag": "LI166.1",
+"nome": "Indicador de nível LI166.1",
+"tipo": "Indicador de nível",
+"area": "166",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Purificação glicerina"
+},
+{
+"tag": "LI166.2",
+"nome": "Indicador de nível LI166.2",
+"tipo": "Indicador de nível",
+"area": "166",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Purificação glicerina"
+},
+{
+"tag": "LI166.3",
+"nome": "Indicador de nível LI166.3",
+"tipo": "Indicador de nível",
+"area": "166",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Purificação glicerina"
+},
+{
+"tag": "LI166.4",
+"nome": "Indicador de nível LI166.4",
+"tipo": "Indicador de nível",
+"area": "166",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Purificação glicerina"
+},
+{
+"tag": "LI166.5",
+"nome": "Indicador de nível LI166.5",
+"tipo": "Indicador de nível",
+"area": "166",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Destilação metanol/glicerina"
+},
+{
+"tag": "LI166.6",
+"nome": "Indicador de nível LI166.6",
+"tipo": "Indicador de nível",
+"area": "166",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Destilação metanol/glicerina"
+},
+{
+"tag": "LI166.8",
+"nome": "Indicador de nível LI166.8",
+"tipo": "Indicador de nível",
+"area": "166",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Purificação glicerina"
+},
+{
+"tag": "LI166.9",
+"nome": "Indicador de nível LI166.9",
+"tipo": "Indicador de nível",
+"area": "166",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Purificação glicerina"
+},
+{
+"tag": "LIC166.1",
+"nome": "Controlador de nível LIC166.1",
+"tipo": "Controlador de nível",
+"area": "166",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Purificação glicerina"
+},
+{
+"tag": "LIC166.3",
+"nome": "Controlador de nível LIC166.3",
+"tipo": "Controlador de nível",
+"area": "166",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Purificação glicerina"
+},
+{
+"tag": "LIC166.6",
+"nome": "Controlador de nível LIC166.6",
+"tipo": "Controlador de nível",
+"area": "166",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Destilação metanol/glicerina"
+},
+{
+"tag": "LV166.8",
+"nome": "Válvula de nível LV166.8",
+"tipo": "Válvula de nível",
+"area": "166",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Purificação glicerina"
+},
+{
+"tag": "PI166.19",
+"nome": "Indicador de pressão PI166.19",
+"tipo": "Indicador de pressão",
+"area": "166",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Destilação metanol/glicerina"
+},
+{
+"tag": "PI166.2",
+"nome": "Indicador de pressão PI166.2",
+"tipo": "Indicador de pressão",
+"area": "166",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Destilação metanol/glicerina"
+},
+{
+"tag": "PI166.21",
+"nome": "Indicador de pressão PI166.21",
+"tipo": "Indicador de pressão",
+"area": "166",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Destilação metanol/glicerina"
+},
+{
+"tag": "PI166.7",
+"nome": "Indicador de pressão PI166.7",
+"tipo": "Indicador de pressão",
+"area": "166",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Purificação glicerina"
+},
+{
+"tag": "PIC166.25",
+"nome": "Controlador de pressão PIC166.25",
+"tipo": "Controlador de pressão",
+"area": "166",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Destilação metanol/glicerina"
+},
+{
+"tag": "PV166.16",
+"nome": "Válvula de pressão PV166.16",
+"tipo": "Válvula de pressão",
+"area": "166",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Destilação metanol/glicerina"
+},
+{
+"tag": "TI166.11",
+"nome": "Indicador de temperatura TI166.11",
+"tipo": "Indicador de temperatura",
+"area": "166",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Destilação metanol/glicerina"
+},
+{
+"tag": "TI166.12",
+"nome": "Indicador de temperatura TI166.12",
+"tipo": "Indicador de temperatura",
+"area": "166",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Destilação metanol/glicerina"
+},
+{
+"tag": "TI166.15",
+"nome": "Indicador de temperatura TI166.15",
+"tipo": "Indicador de temperatura",
+"area": "166",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Unidade de vácuo e vent."
+},
+{
+"tag": "TI166.18",
+"nome": "Indicador de temperatura TI166.18",
+"tipo": "Indicador de temperatura",
+"area": "166",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Destilação metanol/glicerina"
+},
+{
+"tag": "TI166.2",
+"nome": "Indicador de temperatura TI166.2",
+"tipo": "Indicador de temperatura",
+"area": "166",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Destilação metanol/glicerina"
+},
+{
+"tag": "TI166.20",
+"nome": "Indicador de temperatura TI166.20",
+"tipo": "Indicador de temperatura",
+"area": "166",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Unidade de vácuo e vent."
+},
+{
+"tag": "TI166.5",
+"nome": "Indicador de temperatura TI166.5",
+"tipo": "Indicador de temperatura",
+"area": "166",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Destilação metanol/glicerina"
+},
+{
+"tag": "TI166.6",
+"nome": "Indicador de temperatura TI166.6",
+"tipo": "Indicador de temperatura",
+"area": "166",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Purificação glicerina"
+},
+{
+"tag": "TIC166.1",
+"nome": "Controlador de temperatura TIC166.1",
+"tipo": "Controlador de temperatura",
+"area": "166",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Purificação glicerina"
+},
+{
+"tag": "TIC166.16",
+"nome": "Controlador de temperatura TIC166.16",
+"tipo": "Controlador de temperatura",
+"area": "166",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Unidade de vácuo e vent."
+},
+{
+"tag": "TIC166.17",
+"nome": "Controlador de temperatura TIC166.17",
+"tipo": "Controlador de temperatura",
+"area": "166",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Destilação metanol/glicerina"
+},
+{
+"tag": "TIC166.19",
+"nome": "Controlador de temperatura TIC166.19",
+"tipo": "Controlador de temperatura",
+"area": "166",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Unidade de vácuo e vent."
+},
+{
+"tag": "ZLH166.1",
+"nome": "Chave de posição ZLH166.1",
+"tipo": "Chave de posição",
+"area": "166",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Secagem/centrífuga"
+},
+{
+"tag": "ZLH166.2",
+"nome": "Chave de posição ZLH166.2",
+"tipo": "Chave de posição",
+"area": "166",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Destilação metanol/glicerina"
+},
+{
+"tag": "191A1",
+"nome": "Reator / vaso 191A1",
+"tipo": "Reator / vaso",
+"area": "191",
+"setor": "Caldeiraria",
+"obs": "Tela do supervisório: Esterificação ácido"
+},
+{
+"tag": "191E1",
+"nome": "Trocador de calor 191E1",
+"tipo": "Trocador de calor",
+"area": "191",
+"setor": "Caldeiraria",
+"obs": "Tela do supervisório: Esterificação ácido"
+},
+{
+"tag": "191E2",
+"nome": "Trocador de calor 191E2",
+"tipo": "Trocador de calor",
+"area": "191",
+"setor": "Caldeiraria",
+"obs": "Tela do supervisório: Esterificação ácido"
+},
+{
+"tag": "191E3",
+"nome": "Trocador de calor 191E3",
+"tipo": "Trocador de calor",
+"area": "191",
+"setor": "Caldeiraria",
+"obs": "Tela do supervisório: Esterificação ácido"
+},
+{
+"tag": "191MX1",
+"nome": "Misturador 191MX1",
+"tipo": "Misturador",
+"area": "191",
+"setor": "Mecânica",
+"obs": "Tela do supervisório: Esterificação ácido"
+},
+{
+"tag": "191MX2",
+"nome": "Misturador 191MX2",
+"tipo": "Misturador",
+"area": "191",
+"setor": "Mecânica",
+"obs": "Tela do supervisório: Esterificação ácido"
+},
+{
+"tag": "191P1",
+"nome": "Bomba 191P1",
+"tipo": "Bomba",
+"area": "191",
+"setor": "Mecânica",
+"obs": "Tela do supervisório: Esterificação ácido"
+},
+{
+"tag": "191P2",
+"nome": "Bomba 191P2",
+"tipo": "Bomba",
+"area": "191",
+"setor": "Mecânica",
+"obs": "Tela do supervisório: Esterificação ácido"
+},
+{
+"tag": "191P3",
+"nome": "Bomba 191P3",
+"tipo": "Bomba",
+"area": "191",
+"setor": "Mecânica",
+"obs": "Tela do supervisório: Esterificação ácido"
+},
+{
+"tag": "191P5",
+"nome": "Bomba 191P5",
+"tipo": "Bomba",
+"area": "191",
+"setor": "Mecânica",
+"obs": "Tela do supervisório: Esterificação ácido"
+},
+{
+"tag": "191V2",
+"nome": "Vaso / tanque 191V2",
+"tipo": "Vaso / tanque",
+"area": "191",
+"setor": "Caldeiraria",
+"obs": "Tela do supervisório: Esterificação ácido"
+},
+{
+"tag": "191V3",
+"nome": "Vaso / tanque 191V3",
+"tipo": "Vaso / tanque",
+"area": "191",
+"setor": "Caldeiraria",
+"obs": "Tela do supervisório: Esterificação ácido"
+},
+{
+"tag": "191V4",
+"nome": "Vaso / tanque 191V4",
+"tipo": "Vaso / tanque",
+"area": "191",
+"setor": "Caldeiraria",
+"obs": "Tela do supervisório: Esterificação ácido"
+},
+{
+"tag": "FI191.5",
+"nome": "Indicador de vazão FI191.5",
+"tipo": "Indicador de vazão",
+"area": "191",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Esterificação ácido"
+},
+{
+"tag": "FIC06.3",
+"nome": "Controlador de vazão FIC06.3",
+"tipo": "Controlador de vazão",
+"area": "191",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Esterificação ácido"
+},
+{
+"tag": "FIC191.1",
+"nome": "Controlador de vazão FIC191.1",
+"tipo": "Controlador de vazão",
+"area": "191",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Esterificação ácido"
+},
+{
+"tag": "FIC191.6",
+"nome": "Controlador de vazão FIC191.6",
+"tipo": "Controlador de vazão",
+"area": "191",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Esterificação ácido"
+},
+{
+"tag": "LI191.1",
+"nome": "Indicador de nível LI191.1",
+"tipo": "Indicador de nível",
+"area": "191",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Esterificação ácido"
+},
+{
+"tag": "LI191.2",
+"nome": "Indicador de nível LI191.2",
+"tipo": "Indicador de nível",
+"area": "191",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Esterificação ácido"
+},
+{
+"tag": "LI191.3",
+"nome": "Indicador de nível LI191.3",
+"tipo": "Indicador de nível",
+"area": "191",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Esterificação ácido"
+},
+{
+"tag": "LI191.4",
+"nome": "Indicador de nível LI191.4",
+"tipo": "Indicador de nível",
+"area": "191",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Esterificação ácido"
+},
+{
+"tag": "LIC191.2",
+"nome": "Controlador de nível LIC191.2",
+"tipo": "Controlador de nível",
+"area": "191",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Esterificação ácido"
+},
+{
+"tag": "LIC191.3",
+"nome": "Controlador de nível LIC191.3",
+"tipo": "Controlador de nível",
+"area": "191",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Esterificação ácido"
+},
+{
+"tag": "PI191.2",
+"nome": "Indicador de pressão PI191.2",
+"tipo": "Indicador de pressão",
+"area": "191",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Esterificação ácido"
+},
+{
+"tag": "PIC191.1",
+"nome": "Controlador de pressão PIC191.1",
+"tipo": "Controlador de pressão",
+"area": "191",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Esterificação ácido"
+},
+{
+"tag": "PIC191.3",
+"nome": "Controlador de pressão PIC191.3",
+"tipo": "Controlador de pressão",
+"area": "191",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Esterificação ácido"
+},
+{
+"tag": "TI191.2",
+"nome": "Indicador de temperatura TI191.2",
+"tipo": "Indicador de temperatura",
+"area": "191",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Esterificação ácido"
+},
+{
+"tag": "TI191.3",
+"nome": "Indicador de temperatura TI191.3",
+"tipo": "Indicador de temperatura",
+"area": "191",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Esterificação ácido"
+},
+{
+"tag": "TI191.4",
+"nome": "Indicador de temperatura TI191.4",
+"tipo": "Indicador de temperatura",
+"area": "191",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Esterificação ácido"
+},
+{
+"tag": "TIC191.1",
+"nome": "Controlador de temperatura TIC191.1",
+"tipo": "Controlador de temperatura",
+"area": "191",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Esterificação ácido"
+},
+{
+"tag": "ZLH191.3",
+"nome": "Chave de posição ZLH191.3",
+"tipo": "Chave de posição",
+"area": "191",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Esterificação ácido"
+},
+{
+"tag": "470C1",
+"nome": "Coluna de deacidificação 470C1",
+"tipo": "Coluna",
+"area": "470",
+"setor": "Caldeiraria",
+"obs": "Tela do supervisório: Deacidificação"
+},
+{
+"tag": "470E1",
+"nome": "Trocador de calor 470E1",
+"tipo": "Trocador de calor",
+"area": "470",
+"setor": "Caldeiraria",
+"obs": "Tela do supervisório: Deacidificação"
+},
+{
+"tag": "470E2",
+"nome": "Trocador de calor 470E2",
+"tipo": "Trocador de calor",
+"area": "470",
+"setor": "Caldeiraria",
+"obs": "Tela do supervisório: Deacidificação"
+},
+{
+"tag": "470E3",
+"nome": "Trocador de calor 470E3",
+"tipo": "Trocador de calor",
+"area": "470",
+"setor": "Caldeiraria",
+"obs": "Tela do supervisório: Deacidificação"
+},
+{
+"tag": "470E4",
+"nome": "Trocador de calor 470E4",
+"tipo": "Trocador de calor",
+"area": "470",
+"setor": "Caldeiraria",
+"obs": "Tela do supervisório: Deacidificação"
+},
+{
+"tag": "470E5",
+"nome": "Trocador de calor 470E5",
+"tipo": "Trocador de calor",
+"area": "470",
+"setor": "Caldeiraria",
+"obs": "Tela do supervisório: Deacidificação"
+},
+{
+"tag": "470E7A",
+"nome": "Trocador de calor 470E7A",
+"tipo": "Trocador de calor",
+"area": "470",
+"setor": "Caldeiraria",
+"obs": "Tela do supervisório: Unidade de vácuo e vent."
+},
+{
+"tag": "470F1",
+"nome": "Filtro 470F1",
+"tipo": "Filtro",
+"area": "470",
+"setor": "Caldeiraria",
+"obs": "Tela do supervisório: Deacidificação"
+},
+{
+"tag": "470J1",
+"nome": "Ejetor 470J1",
+"tipo": "Ejetor",
+"area": "470",
+"setor": "Mecânica",
+"obs": "Tela do supervisório: Unidade de vácuo e vent."
+},
+{
+"tag": "470J3",
+"nome": "Ejetor 470J3",
+"tipo": "Ejetor",
+"area": "470",
+"setor": "Mecânica",
+"obs": "Tela do supervisório: Unidade de vácuo e vent."
+},
+{
+"tag": "470J4",
+"nome": "Ejetor 470J4",
+"tipo": "Ejetor",
+"area": "470",
+"setor": "Mecânica",
+"obs": "Tela do supervisório: Unidade de vácuo e vent."
+},
+{
+"tag": "470P1",
+"nome": "Bomba 470P1",
+"tipo": "Bomba",
+"area": "470",
+"setor": "Mecânica",
+"obs": "Tela do supervisório: Secagem/centrífuga"
+},
+{
+"tag": "470P2",
+"nome": "Bomba 470P2",
+"tipo": "Bomba",
+"area": "470",
+"setor": "Mecânica",
+"obs": "Tela do supervisório: Secagem/centrífuga"
+},
+{
+"tag": "470P3",
+"nome": "Bomba 470P3",
+"tipo": "Bomba",
+"area": "470",
+"setor": "Mecânica",
+"obs": "Tela do supervisório: Deacidificação"
+},
+{
+"tag": "470P4",
+"nome": "Bomba 470P4",
+"tipo": "Bomba",
+"area": "470",
+"setor": "Mecânica",
+"obs": "Tela do supervisório: Unidade de vácuo e vent."
+},
+{
+"tag": "470V1",
+"nome": "Vaso / tanque 470V1",
+"tipo": "Vaso / tanque",
+"area": "470",
+"setor": "Caldeiraria",
+"obs": "Tela do supervisório: Deacidificação"
+},
+{
+"tag": "470V2",
+"nome": "Vaso / tanque 470V2",
+"tipo": "Vaso / tanque",
+"area": "470",
+"setor": "Caldeiraria",
+"obs": "Tela do supervisório: Deacidificação"
+},
+{
+"tag": "470V3",
+"nome": "Vaso / tanque 470V3",
+"tipo": "Vaso / tanque",
+"area": "470",
+"setor": "Caldeiraria",
+"obs": "Tela do supervisório: Unidade de vácuo e vent."
+},
+{
+"tag": "470V4",
+"nome": "Vaso / tanque 470V4",
+"tipo": "Vaso / tanque",
+"area": "470",
+"setor": "Caldeiraria",
+"obs": "Tela do supervisório: Unidade de vácuo e vent."
+},
+{
+"tag": "920E1",
+"nome": "Trocador de calor 920E1",
+"tipo": "Trocador de calor",
+"area": "470",
+"setor": "Caldeiraria",
+"obs": "Tela do supervisório: Deacidificação"
+},
+{
+"tag": "920V1",
+"nome": "Vaso 920V1",
+"tipo": "Vaso / tanque",
+"area": "470",
+"setor": "Caldeiraria",
+"obs": "Tela do supervisório: Deacidificação"
+},
+{
+"tag": "FAL470.1",
+"nome": "Chave de fluxo baixo FAL470.1",
+"tipo": "Chave de fluxo baixo",
+"area": "470",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Deacidificação"
+},
+{
+"tag": "FAL470.2",
+"nome": "Chave de fluxo baixo FAL470.2",
+"tipo": "Chave de fluxo baixo",
+"area": "470",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Deacidificação"
+},
+{
+"tag": "FIC470.1",
+"nome": "Controlador de vazão FIC470.1",
+"tipo": "Controlador de vazão",
+"area": "470",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Deacidificação"
+},
+{
+"tag": "HOT-WELL",
+"nome": "Hot-well (vácuo)",
+"tipo": "Tanque",
+"area": "470",
+"setor": "Caldeiraria",
+"obs": "Tela do supervisório: Unidade de vácuo e vent."
+},
+{
+"tag": "LAH470.1",
+"nome": "Chave de nível alto LAH470.1",
+"tipo": "Chave de nível alto",
+"area": "470",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Deacidificação"
+},
+{
+"tag": "LIC470.2",
+"nome": "Controlador de nível LIC470.2",
+"tipo": "Controlador de nível",
+"area": "470",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Deacidificação"
+},
+{
+"tag": "LIC470.3",
+"nome": "Controlador de nível LIC470.3",
+"tipo": "Controlador de nível",
+"area": "470",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Secagem/centrífuga"
+},
+{
+"tag": "LV470.1",
+"nome": "Válvula de nível LV470.1",
+"tipo": "Válvula de nível",
+"area": "470",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Deacidificação"
+},
+{
+"tag": "PI470.56",
+"nome": "Indicador de pressão PI470.56",
+"tipo": "Indicador de pressão",
+"area": "470",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Secagem/centrífuga"
+},
+{
+"tag": "PIC470.4",
+"nome": "Controlador de pressão PIC470.4",
+"tipo": "Controlador de pressão",
+"area": "470",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Deacidificação"
+},
+{
+"tag": "TI470.2",
+"nome": "Indicador de temperatura TI470.2",
+"tipo": "Indicador de temperatura",
+"area": "470",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Secagem/centrífuga"
+},
+{
+"tag": "TI470.3",
+"nome": "Indicador de temperatura TI470.3",
+"tipo": "Indicador de temperatura",
+"area": "470",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Deacidificação"
+},
+{
+"tag": "TI470.5",
+"nome": "Indicador de temperatura TI470.5",
+"tipo": "Indicador de temperatura",
+"area": "470",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Deacidificação"
+},
+{
+"tag": "TI470.57",
+"nome": "Indicador de temperatura TI470.57",
+"tipo": "Indicador de temperatura",
+"area": "470",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Deacidificação"
+},
+{
+"tag": "TI470.7",
+"nome": "Indicador de temperatura TI470.7",
+"tipo": "Indicador de temperatura",
+"area": "470",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Unidade de vácuo e vent."
+},
+{
+"tag": "TIC470.68",
+"nome": "Controlador de temperatura TIC470.68",
+"tipo": "Controlador de temperatura",
+"area": "470",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Deacidificação"
+},
+{
+"tag": "TIC920.1",
+"nome": "Controlador de temperatura TIC920.1",
+"tipo": "Controlador de temperatura",
+"area": "470",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Deacidificação"
+},
+{
+"tag": "BBA-003",
+"nome": "Bomba de sebo 03",
+"tipo": "Bomba",
+"area": "Bacia 6",
+"setor": "Mecânica",
+"obs": "Tela do supervisório: Bacia 06"
+},
+{
+"tag": "BBA-004",
+"nome": "Bomba de sebo 04",
+"tipo": "Bomba",
+"area": "Bacia 6",
+"setor": "Mecânica",
+"obs": "Tela do supervisório: Bacia 06"
+},
+{
+"tag": "BBA-008",
+"nome": "Bomba da bacia 06",
+"tipo": "Bomba",
+"area": "Bacia 6",
+"setor": "Mecânica",
+"obs": "Tela do supervisório: Bacia 06"
+},
+{
+"tag": "LI001",
+"nome": "Indicador de nível LI001",
+"tipo": "Indicador de nível",
+"area": "Bacia 6",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Bacia 06"
+},
+{
+"tag": "LI002",
+"nome": "Indicador de nível LI002",
+"tipo": "Indicador de nível",
+"area": "Bacia 6",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Bacia 06"
+},
+{
+"tag": "LI003",
+"nome": "Indicador de nível LI003",
+"tipo": "Indicador de nível",
+"area": "Bacia 6",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Bacia 06"
+},
+{
+"tag": "LI004",
+"nome": "Indicador de nível LI004",
+"tipo": "Indicador de nível",
+"area": "Bacia 6",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Bacia 06"
+},
+{
+"tag": "LI005",
+"nome": "Indicador de nível LI005",
+"tipo": "Indicador de nível",
+"area": "Bacia 6",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Bacia 06"
+},
+{
+"tag": "LI006",
+"nome": "Indicador de nível LI006",
+"tipo": "Indicador de nível",
+"area": "Bacia 6",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Bacia 06"
+},
+{
+"tag": "LI007",
+"nome": "Indicador de nível LI007",
+"tipo": "Indicador de nível",
+"area": "Bacia 6",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Bacia 06"
+},
+{
+"tag": "LI008",
+"nome": "Indicador de nível LI008",
+"tipo": "Indicador de nível",
+"area": "Bacia 6",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Bacia 06"
+},
+{
+"tag": "LI009",
+"nome": "Indicador de nível LI009",
+"tipo": "Indicador de nível",
+"area": "Bacia 6",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Bacia 06"
+},
+{
+"tag": "LI010",
+"nome": "Indicador de nível LI010",
+"tipo": "Indicador de nível",
+"area": "Bacia 6",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Bacia 06"
+},
+{
+"tag": "LI011",
+"nome": "Indicador de nível LI011",
+"tipo": "Indicador de nível",
+"area": "Bacia 6",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Bacia 06"
+},
+{
+"tag": "TI001",
+"nome": "Indicador de temperatura TI001",
+"tipo": "Indicador de temperatura",
+"area": "Bacia 6",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Bacia 06"
+},
+{
+"tag": "TI002",
+"nome": "Indicador de temperatura TI002",
+"tipo": "Indicador de temperatura",
+"area": "Bacia 6",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Bacia 06"
+},
+{
+"tag": "TI003",
+"nome": "Indicador de temperatura TI003",
+"tipo": "Indicador de temperatura",
+"area": "Bacia 6",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Bacia 06"
+},
+{
+"tag": "TI004",
+"nome": "Indicador de temperatura TI004",
+"tipo": "Indicador de temperatura",
+"area": "Bacia 6",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Bacia 06"
+},
+{
+"tag": "TI005",
+"nome": "Indicador de temperatura TI005",
+"tipo": "Indicador de temperatura",
+"area": "Bacia 6",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Bacia 06"
+},
+{
+"tag": "TI006",
+"nome": "Indicador de temperatura TI006",
+"tipo": "Indicador de temperatura",
+"area": "Bacia 6",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Bacia 06"
+},
+{
+"tag": "TI007",
+"nome": "Indicador de temperatura TI007",
+"tipo": "Indicador de temperatura",
+"area": "Bacia 6",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Bacia 06"
+},
+{
+"tag": "TI008",
+"nome": "Indicador de temperatura TI008",
+"tipo": "Indicador de temperatura",
+"area": "Bacia 6",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Bacia 06"
+},
+{
+"tag": "TI009",
+"nome": "Indicador de temperatura TI009",
+"tipo": "Indicador de temperatura",
+"area": "Bacia 6",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Bacia 06"
+},
+{
+"tag": "TI010",
+"nome": "Indicador de temperatura TI010",
+"tipo": "Indicador de temperatura",
+"area": "Bacia 6",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Bacia 06"
+},
+{
+"tag": "TI011",
+"nome": "Indicador de temperatura TI011",
+"tipo": "Indicador de temperatura",
+"area": "Bacia 6",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Bacia 06"
+},
+{
+"tag": "TQ-BIODIESEL-01",
+"nome": "Tanque de biodiesel 01",
+"tipo": "Tanque",
+"area": "Bacia 6",
+"setor": "Caldeiraria",
+"obs": "Sem TAG no supervisório"
+},
+{
+"tag": "TQ-BIODIESEL-02",
+"nome": "Tanque de biodiesel 02",
+"tipo": "Tanque",
+"area": "Bacia 6",
+"setor": "Caldeiraria",
+"obs": "Sem TAG no supervisório"
+},
+{
+"tag": "TQ-BIODIESEL-03",
+"nome": "Tanque de biodiesel 03",
+"tipo": "Tanque",
+"area": "Bacia 6",
+"setor": "Caldeiraria",
+"obs": "Sem TAG no supervisório"
+},
+{
+"tag": "TQ-GLICERINA-01",
+"nome": "Tanque de glicerina 01 (400 m³)",
+"tipo": "Tanque",
+"area": "Bacia 6",
+"setor": "Caldeiraria",
+"obs": "Sem TAG no supervisório"
+},
+{
+"tag": "TQ-GLICERINA-02",
+"nome": "Tanque de glicerina 02 (400 m³)",
+"tipo": "Tanque",
+"area": "Bacia 6",
+"setor": "Caldeiraria",
+"obs": "Sem TAG no supervisório"
+},
+{
+"tag": "TQ-GLICERINA-03",
+"nome": "Tanque de glicerina 03 (400 m³)",
+"tipo": "Tanque",
+"area": "Bacia 6",
+"setor": "Caldeiraria",
+"obs": "Sem TAG no supervisório"
+},
+{
+"tag": "TQ-OLEO-DEGOMADO-01",
+"nome": "Tanque de óleo degomado 01",
+"tipo": "Tanque",
+"area": "Bacia 6",
+"setor": "Caldeiraria",
+"obs": "Sem TAG no supervisório"
+},
+{
+"tag": "TQ-OLEO-DEGOMADO-02",
+"nome": "Tanque de óleo degomado 02",
+"tipo": "Tanque",
+"area": "Bacia 6",
+"setor": "Caldeiraria",
+"obs": "Sem TAG no supervisório"
+},
+{
+"tag": "TQ-OLEO-DEGOMADO-03",
+"nome": "Tanque de óleo degomado 03",
+"tipo": "Tanque",
+"area": "Bacia 6",
+"setor": "Caldeiraria",
+"obs": "Sem TAG no supervisório"
+},
+{
+"tag": "TQ-SEBO-01",
+"nome": "Tanque de sebo 01",
+"tipo": "Tanque",
+"area": "Bacia 6",
+"setor": "Caldeiraria",
+"obs": "Sem TAG no supervisório"
+},
+{
+"tag": "TQ-SEBO-02",
+"nome": "Tanque de sebo 02",
+"tipo": "Tanque",
+"area": "Bacia 6",
+"setor": "Caldeiraria",
+"obs": "Sem TAG no supervisório"
+},
+{
+"tag": "125P1",
+"nome": "Bomba 125P1",
+"tipo": "Bomba",
+"area": "Biodiesel diário",
+"setor": "Mecânica",
+"obs": "Tela do supervisório: Biodiesel diário"
+},
+{
+"tag": "125P2",
+"nome": "Bomba 125P2",
+"tipo": "Bomba",
+"area": "Biodiesel diário",
+"setor": "Mecânica",
+"obs": "Tela do supervisório: Biodiesel diário"
+},
+{
+"tag": "125V1",
+"nome": "Tanque de biodiesel 125V1 (100 m³)",
+"tipo": "Vaso / tanque",
+"area": "Biodiesel diário",
+"setor": "Caldeiraria",
+"obs": "Tela do supervisório: Biodiesel diário"
+},
+{
+"tag": "125V2",
+"nome": "Tanque de biodiesel 125V2 (100 m³)",
+"tipo": "Vaso / tanque",
+"area": "Biodiesel diário",
+"setor": "Caldeiraria",
+"obs": "Tela do supervisório: Biodiesel diário"
+},
+{
+"tag": "125V3",
+"nome": "Tanque de biodiesel 125V3 (150 m³)",
+"tipo": "Vaso / tanque",
+"area": "Biodiesel diário",
+"setor": "Caldeiraria",
+"obs": "Tela do supervisório: Biodiesel diário"
+},
+{
+"tag": "LAH125.1",
+"nome": "Chave de nível alto LAH125.1",
+"tipo": "Chave de nível alto",
+"area": "Biodiesel diário",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Biodiesel diário"
+},
+{
+"tag": "LAH125.2",
+"nome": "Chave de nível alto LAH125.2",
+"tipo": "Chave de nível alto",
+"area": "Biodiesel diário",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Biodiesel diário"
+},
+{
+"tag": "LAH125.3",
+"nome": "Chave de nível alto LAH125.3",
+"tipo": "Chave de nível alto",
+"area": "Biodiesel diário",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Biodiesel diário"
+},
+{
+"tag": "LI125.1",
+"nome": "Indicador de nível LI125.1",
+"tipo": "Indicador de nível",
+"area": "Biodiesel diário",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Biodiesel diário"
+},
+{
+"tag": "LI125.2",
+"nome": "Indicador de nível LI125.2",
+"tipo": "Indicador de nível",
+"area": "Biodiesel diário",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Biodiesel diário"
+},
+{
+"tag": "LI125.3",
+"nome": "Indicador de nível LI125.3",
+"tipo": "Indicador de nível",
+"area": "Biodiesel diário",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Biodiesel diário"
+},
+{
+"tag": "121P1",
+"nome": "Bomba 121P1",
+"tipo": "Bomba",
+"area": "Matéria-prima",
+"setor": "Mecânica",
+"obs": "Tela do supervisório: Transesterificação"
+},
+{
+"tag": "121P2",
+"nome": "Bomba 121P2",
+"tipo": "Bomba",
+"area": "Matéria-prima",
+"setor": "Mecânica",
+"obs": "Tela do supervisório: Matéria-prima"
+},
+{
+"tag": "121V1",
+"nome": "Tanque de ácido graxo 121V1 (10 m³)",
+"tipo": "Vaso / tanque",
+"area": "Matéria-prima",
+"setor": "Caldeiraria",
+"obs": "Tela do supervisório: Matéria-prima"
+},
+{
+"tag": "121V2",
+"nome": "Tanque de óleo neutro 121V2 (33 m³)",
+"tipo": "Vaso / tanque",
+"area": "Matéria-prima",
+"setor": "Caldeiraria",
+"obs": "Tela do supervisório: Matéria-prima"
+},
+{
+"tag": "124P1",
+"nome": "Bomba 124P1",
+"tipo": "Bomba",
+"area": "Matéria-prima",
+"setor": "Mecânica",
+"obs": "Tela do supervisório: Matéria-prima"
+},
+{
+"tag": "124P2",
+"nome": "Bomba 124P2",
+"tipo": "Bomba",
+"area": "Matéria-prima",
+"setor": "Mecânica",
+"obs": "Tela do supervisório: Matéria-prima"
+},
+{
+"tag": "124V1",
+"nome": "Tanque de metanol 124V1 (20 m³)",
+"tipo": "Vaso / tanque",
+"area": "Matéria-prima",
+"setor": "Caldeiraria",
+"obs": "Tela do supervisório: Matéria-prima"
+},
+{
+"tag": "124V2",
+"nome": "Tanque de metanol 124V2 (20 m³)",
+"tipo": "Vaso / tanque",
+"area": "Matéria-prima",
+"setor": "Caldeiraria",
+"obs": "Tela do supervisório: Matéria-prima"
+},
+{
+"tag": "124V3",
+"nome": "Tanque de catalisador 124V3 (50 m³)",
+"tipo": "Vaso / tanque",
+"area": "Matéria-prima",
+"setor": "Caldeiraria",
+"obs": "Tela do supervisório: Matéria-prima"
+},
+{
+"tag": "124V4",
+"nome": "Tanque de metanol 124V4 (100 m³)",
+"tipo": "Vaso / tanque",
+"area": "Matéria-prima",
+"setor": "Caldeiraria",
+"obs": "Tela do supervisório: Matéria-prima"
+},
+{
+"tag": "BBA-005",
+"nome": "Bomba BBA-005",
+"tipo": "Bomba",
+"area": "Matéria-prima",
+"setor": "Mecânica",
+"obs": "Tela do supervisório: Matéria-prima"
+},
+{
+"tag": "BBA-006",
+"nome": "Bomba BBA-006",
+"tipo": "Bomba",
+"area": "Matéria-prima",
+"setor": "Mecânica",
+"obs": "Tela do supervisório: Matéria-prima"
+},
+{
+"tag": "BBA-007",
+"nome": "Bomba BBA-007",
+"tipo": "Bomba",
+"area": "Matéria-prima",
+"setor": "Mecânica",
+"obs": "Tela do supervisório: Matéria-prima"
+},
+{
+"tag": "LAH121.1",
+"nome": "Chave de nível alto LAH121.1",
+"tipo": "Chave de nível alto",
+"area": "Matéria-prima",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Matéria-prima"
+},
+{
+"tag": "LAH121.2",
+"nome": "Chave de nível alto LAH121.2",
+"tipo": "Chave de nível alto",
+"area": "Matéria-prima",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Matéria-prima"
+},
+{
+"tag": "LAH124.1",
+"nome": "Chave de nível alto LAH124.1",
+"tipo": "Chave de nível alto",
+"area": "Matéria-prima",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Matéria-prima"
+},
+{
+"tag": "LAH124.2",
+"nome": "Chave de nível alto LAH124.2",
+"tipo": "Chave de nível alto",
+"area": "Matéria-prima",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Matéria-prima"
+},
+{
+"tag": "LAH124.3",
+"nome": "Chave de nível alto LAH124.3",
+"tipo": "Chave de nível alto",
+"area": "Matéria-prima",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Matéria-prima"
+},
+{
+"tag": "LAH124.4",
+"nome": "Chave de nível alto LAH124.4",
+"tipo": "Chave de nível alto",
+"area": "Matéria-prima",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Matéria-prima"
+},
+{
+"tag": "LI012",
+"nome": "Indicador de nível LI012",
+"tipo": "Indicador de nível",
+"area": "Matéria-prima",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Matéria-prima"
+},
+{
+"tag": "LI013",
+"nome": "Indicador de nível LI013",
+"tipo": "Indicador de nível",
+"area": "Matéria-prima",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Matéria-prima"
+},
+{
+"tag": "LI014",
+"nome": "Indicador de nível LI014",
+"tipo": "Indicador de nível",
+"area": "Matéria-prima",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Matéria-prima"
+},
+{
+"tag": "LI016",
+"nome": "Indicador de nível LI016",
+"tipo": "Indicador de nível",
+"area": "Matéria-prima",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Matéria-prima"
+},
+{
+"tag": "LI121.1",
+"nome": "Indicador de nível LI121.1",
+"tipo": "Indicador de nível",
+"area": "Matéria-prima",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Matéria-prima"
+},
+{
+"tag": "LI121.2",
+"nome": "Indicador de nível LI121.2",
+"tipo": "Indicador de nível",
+"area": "Matéria-prima",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Transesterificação"
+},
+{
+"tag": "LI124.1",
+"nome": "Indicador de nível LI124.1",
+"tipo": "Indicador de nível",
+"area": "Matéria-prima",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Matéria-prima"
+},
+{
+"tag": "LI124.2",
+"nome": "Indicador de nível LI124.2",
+"tipo": "Indicador de nível",
+"area": "Matéria-prima",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Matéria-prima"
+},
+{
+"tag": "LI124.3",
+"nome": "Indicador de nível LI124.3",
+"tipo": "Indicador de nível",
+"area": "Matéria-prima",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Matéria-prima"
+},
+{
+"tag": "LI124.4",
+"nome": "Indicador de nível LI124.4",
+"tipo": "Indicador de nível",
+"area": "Matéria-prima",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Matéria-prima"
+},
+{
+"tag": "TI012",
+"nome": "Indicador de temperatura TI012",
+"tipo": "Indicador de temperatura",
+"area": "Matéria-prima",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Matéria-prima"
+},
+{
+"tag": "TI013",
+"nome": "Indicador de temperatura TI013",
+"tipo": "Indicador de temperatura",
+"area": "Matéria-prima",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Matéria-prima"
+},
+{
+"tag": "TI014",
+"nome": "Indicador de temperatura TI014",
+"tipo": "Indicador de temperatura",
+"area": "Matéria-prima",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Matéria-prima"
+},
+{
+"tag": "TI016",
+"nome": "Indicador de temperatura TI016",
+"tipo": "Indicador de temperatura",
+"area": "Matéria-prima",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Matéria-prima"
+},
+{
+"tag": "TI121.1",
+"nome": "Indicador de temperatura TI121.1",
+"tipo": "Indicador de temperatura",
+"area": "Matéria-prima",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Matéria-prima"
+},
+{
+"tag": "TI121.2",
+"nome": "Indicador de temperatura TI121.2",
+"tipo": "Indicador de temperatura",
+"area": "Matéria-prima",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Matéria-prima"
+},
+{
+"tag": "TQ-MISTURA",
+"nome": "Tanque de mistura (150 m³)",
+"tipo": "Tanque",
+"area": "Matéria-prima",
+"setor": "Caldeiraria",
+"obs": "Sem TAG no supervisório"
+},
+{
+"tag": "TQ-OLEO-NEUTRO-01",
+"nome": "Tanque de óleo neutro 01 (150 m³)",
+"tipo": "Tanque",
+"area": "Matéria-prima",
+"setor": "Caldeiraria",
+"obs": "Sem TAG no supervisório"
+},
+{
+"tag": "TQ-OLEO-NEUTRO-02",
+"nome": "Tanque de óleo neutro 02 (200 m³)",
+"tipo": "Tanque",
+"area": "Matéria-prima",
+"setor": "Caldeiraria",
+"obs": "Sem TAG no supervisório"
+},
+{
+"tag": "TQ-SEBO-NEUTRO",
+"nome": "Tanque de sebo neutro (150 m³)",
+"tipo": "Tanque",
+"area": "Matéria-prima",
+"setor": "Caldeiraria",
+"obs": "Sem TAG no supervisório"
+},
+{
+"tag": "TV121.1",
+"nome": "Válvula de temperatura TV121.1",
+"tipo": "Válvula de temperatura",
+"area": "Matéria-prima",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Matéria-prima"
+},
+{
+"tag": "TV121.2",
+"nome": "Válvula de temperatura TV121.2",
+"tipo": "Válvula de temperatura",
+"area": "Matéria-prima",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Matéria-prima"
+},
+{
+"tag": "122V2",
+"nome": "Tanque de ácido fosfórico",
+"tipo": "Vaso / tanque",
+"area": "Produtos químicos",
+"setor": "Caldeiraria",
+"obs": "Tela do supervisório: Produtos químicos (área 100)"
+},
+{
+"tag": "122V3",
+"nome": "Tanque de soda cáustica",
+"tipo": "Vaso / tanque",
+"area": "Produtos químicos",
+"setor": "Caldeiraria",
+"obs": "Tela do supervisório: Produtos químicos (área 100)"
+},
+{
+"tag": "BBA-009",
+"nome": "Bomba de soda",
+"tipo": "Bomba",
+"area": "Produtos químicos",
+"setor": "Mecânica",
+"obs": "Tela do supervisório: Produtos químicos (área 100)"
+},
+{
+"tag": "FQI100.7A",
+"nome": "Totalizador de vazão FQI100.7A",
+"tipo": "Totalizador de vazão",
+"area": "Produtos químicos",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Produtos químicos (área 100)"
+},
+{
+"tag": "LAL122.2",
+"nome": "Chave de nível baixo LAL122.2",
+"tipo": "Chave de nível baixo",
+"area": "Produtos químicos",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Produtos químicos (área 100)"
+},
+{
+"tag": "LAL122.3",
+"nome": "Chave de nível baixo LAL122.3",
+"tipo": "Chave de nível baixo",
+"area": "Produtos químicos",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Produtos químicos (área 100)"
+},
+{
+"tag": "LI015",
+"nome": "Nível do tanque de soda",
+"tipo": "Indicador de nível",
+"area": "Produtos químicos",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Produtos químicos (área 100)"
+},
+{
+"tag": "TQ-SODA",
+"nome": "Tanque de soda (25 m³)",
+"tipo": "Tanque",
+"area": "Produtos químicos",
+"setor": "Caldeiraria",
+"obs": "Sem TAG no supervisório"
+},
+{
+"tag": "BBA-010",
+"nome": "Bomba da torre 010",
+"tipo": "Bomba",
+"area": "Torre",
+"setor": "Mecânica",
+"obs": "Tela do supervisório: Torre de resfriamento"
+},
+{
+"tag": "BBA-011",
+"nome": "Bomba da torre 011",
+"tipo": "Bomba",
+"area": "Torre",
+"setor": "Mecânica",
+"obs": "Tela do supervisório: Torre de resfriamento"
+},
+{
+"tag": "EX-001",
+"nome": "Exaustor da torre",
+"tipo": "Exaustor",
+"area": "Torre",
+"setor": "Mecânica",
+"obs": "Tela do supervisório: Torre de resfriamento"
+},
+{
+"tag": "TI140.1",
+"nome": "Indicador de temperatura TI140.1",
+"tipo": "Indicador de temperatura",
+"area": "Torre",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Torre de resfriamento"
+},
+{
+"tag": "TI140.2",
+"nome": "Indicador de temperatura TI140.2",
+"tipo": "Indicador de temperatura",
+"area": "Torre",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Torre de resfriamento"
+},
+{
+"tag": "TORRE-RESFRIAMENTO",
+"nome": "Torre de resfriamento",
+"tipo": "Torre de resfriamento",
+"area": "Torre",
+"setor": "Mecânica",
+"obs": "Tela do supervisório: Torre de resfriamento"
+},
+{
+"tag": "140AC2",
+"nome": "Compressor 140AC2",
+"tipo": "Compressor",
+"area": "Utilidades",
+"setor": "Mecânica",
+"obs": "Tela do supervisório: Utilidades"
+},
+{
+"tag": "140CH1",
+"nome": "Chiller 140CH1",
+"tipo": "Chiller",
+"area": "Utilidades",
+"setor": "Mecânica",
+"obs": "Tela do supervisório: Utilidades"
+},
+{
+"tag": "140EH1",
+"nome": "Aquecedor de óleo 140EH1",
+"tipo": "Aquecedor",
+"area": "Utilidades",
+"setor": "Caldeiraria",
+"obs": "Tela do supervisório: Utilidades"
+},
+{
+"tag": "140P1",
+"nome": "Bomba 140P1",
+"tipo": "Bomba",
+"area": "Utilidades",
+"setor": "Mecânica",
+"obs": "Tela do supervisório: Utilidades"
+},
+{
+"tag": "140P2",
+"nome": "Bomba 140P2",
+"tipo": "Bomba",
+"area": "Utilidades",
+"setor": "Mecânica",
+"obs": "Tela do supervisório: Utilidades"
+},
+{
+"tag": "CHILLER-CAPAC",
+"nome": "Medição do chiller CHILLER-CAPAC",
+"tipo": "Medição do chiller",
+"area": "Utilidades",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Utilidades"
+},
+{
+"tag": "CHILLER-CORREN",
+"nome": "Medição do chiller CHILLER-CORREN",
+"tipo": "Medição do chiller",
+"area": "Utilidades",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Utilidades"
+},
+{
+"tag": "CHILLER-PT-DES",
+"nome": "Medição do chiller CHILLER-PT-DES",
+"tipo": "Medição do chiller",
+"area": "Utilidades",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Utilidades"
+},
+{
+"tag": "CHILLER-PT-OLE",
+"nome": "Medição do chiller CHILLER-PT-OLE",
+"tipo": "Medição do chiller",
+"area": "Utilidades",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Utilidades"
+},
+{
+"tag": "CHILLER-PT-SUC",
+"nome": "Medição do chiller CHILLER-PT-SUC",
+"tipo": "Medição do chiller",
+"area": "Utilidades",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Utilidades"
+},
+{
+"tag": "CHILLER-TEMP-B",
+"nome": "Medição do chiller CHILLER-TEMP-B",
+"tipo": "Medição do chiller",
+"area": "Utilidades",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Utilidades"
+},
+{
+"tag": "CHILLER-TEMP-D",
+"nome": "Medição do chiller CHILLER-TEMP-D",
+"tipo": "Medição do chiller",
+"area": "Utilidades",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Utilidades"
+},
+{
+"tag": "CHILLER-TEMP-O",
+"nome": "Medição do chiller CHILLER-TEMP-O",
+"tipo": "Medição do chiller",
+"area": "Utilidades",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Utilidades"
+},
+{
+"tag": "CHILLER-TEMP-S",
+"nome": "Medição do chiller CHILLER-TEMP-S",
+"tipo": "Medição do chiller",
+"area": "Utilidades",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Utilidades"
+},
+{
+"tag": "FT-005",
+"nome": "Medidor de vazão de água da ETA",
+"tipo": "Transmissor de vazão",
+"area": "Utilidades",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Utilidades"
+},
+{
+"tag": "KV-019",
+"nome": "Válvula de água de processo",
+"tipo": "Válvula on-off",
+"area": "Utilidades",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Utilidades"
+},
+{
+"tag": "LI019",
+"nome": "Nível do tanque de água de processo",
+"tipo": "Indicador de nível",
+"area": "Utilidades",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Utilidades"
+},
+{
+"tag": "PI-010",
+"nome": "Indicador de pressão PI-010",
+"tipo": "Indicador de pressão",
+"area": "Utilidades",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Utilidades"
+},
+{
+"tag": "PIC001",
+"nome": "Controlador de pressão PIC001",
+"tipo": "Controlador de pressão",
+"area": "Utilidades",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Utilidades"
+},
+{
+"tag": "PIT140.1",
+"nome": "Transmissor de pressão PIT140.1",
+"tipo": "Transmissor de pressão",
+"area": "Utilidades",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Utilidades"
+},
+{
+"tag": "PIT140.2",
+"nome": "Transmissor de pressão PIT140.2",
+"tipo": "Transmissor de pressão",
+"area": "Utilidades",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Utilidades"
+},
+{
+"tag": "TIC470.4",
+"nome": "Controlador de temperatura TIC470.4",
+"tipo": "Controlador de temperatura",
+"area": "Utilidades",
+"setor": "Instrumentação",
+"obs": "Tela do supervisório: Utilidades"
+},
+{
+"tag": "TQ-AGUA-PROCESSO",
+"nome": "Tanque de água de processo",
+"tipo": "Tanque",
+"area": "Utilidades",
+"setor": "Caldeiraria",
+"obs": "Sem TAG no supervisório"
+}
+]

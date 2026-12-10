@@ -1,125 +1,108 @@
-QUADRO DE SS – VERSÃO 4 (nível empresa)
-========================================
+QUADRO DE SS – VERSÃO 5
+=======================
 
-O QUE TEM NESTA VERSÃO
+NOVIDADES DESTA VERSÃO
 ----------------------
-- Login individual (usuário + PIN) com perfis: Solicitante, Executante,
-  Gestor, Responsável e Administrador. PIN guardado criptografado,
-  bloqueio após 5 tentativas erradas, sessão expira em 30 dias.
-- Prazos (SLA) por prioridade, com SS "Atrasada" e "Vence em X h".
-- Status realistas: Pendente, Em andamento, Aguardando peça, Aguardando
-  parada, Aguardando terceiro, Executada, Não é mais necessária.
-- Executante designado + aba "Minhas tarefas".
-- Fechamento obrigatório: serviço realizado, horas e peças.
-- Comentários e fotos em cada SS (fotos ficam numa pasta PRIVADA do seu
-  Google Drive; só quem está logado vê).
-- Equipamentos (TAG) com histórico e etiqueta QR Code para colar no
-  equipamento.
-- Preventivas programadas: viram pedido automaticamente na data.
-- Indicadores: backlog, atrasadas, % no prazo, tempo médio, Pareto de
-  equipamentos, abertas × concluídas por semana. Imprime/salva em PDF.
-- Visão Kanban (arrastar cartões) além da lista.
-- E-mail automático: resumo diário às 7h e relatório mensal em PDF.
-- Instala como aplicativo no celular (ícone na tela inicial).
-- Tudo continua gravado na sua Planilha Google (abas organizadas).
+- MAIS RÁPIDO: cada leitura agora é 1 viagem até a planilha e cada ação
+  são 2 (antes eram 4 a 6). Além disso a tela muda na hora, sem esperar.
+- Contador "Importantes em aberto" no placar.
+- Setores novos: Obra civil e Apoio + opção "Outro (digitar)".
+- ÁREA em tudo (pedido, SS, equipamento, preventiva) e filtro por área:
+  100, 160, 163, 166, 191, 470, COI, Laboratório, Sala de manutenção,
+  Torre, Bacia 1 a 9, Base de carregamento, Matéria-prima,
+  Produtos químicos, Biodiesel diário e Utilidades.
+  (As SS antigas têm a área deduzida pelo TAG da descrição; dá para
+  corrigir no painel da SS.)
+- E-MAIL para os gestores quando alguém SOLICITA uma SS e quando ela é
+  ABERTA.
+- WHATSAPP do grupo: mensagem automática nos mesmos dois momentos
+  (precisa de um serviço de envio – veja o passo 3). Sem o serviço, o
+  botão "Compartilhar no grupo" abre o WhatsApp com a mensagem pronta.
+- 464 equipamentos e instrumentos das telas do supervisório já
+  cadastrados (bombas, tanques, vasos, trocadores, colunas, centrífugas,
+  válvulas e instrumentos), com tipo, área e setor sugerido.
+- Botão "Baixar Excel" no Quadro (exporta a lista filtrada).
 
 
-ARQUIVOS (todos vão para a pasta quadro-ss do GitHub)
-------------------------------------------------------
-  index.html, app.js, app.css, qrcode.js, caderno.json,
-  manifest.webmanifest, sw.js, vercel.json, LEIA-ME.txt
-  pasta icons/  (5 imagens)
-  pasta api/    (11 arquivos: _lib.js, _prev.js, auth.js, config.js,
-                 cron.js, equip.js, foto.js, pedidos.js, prev.js,
-                 ss.js, usuarios.js)
-  planilha-apps-script.gs  -> código para colar no Apps Script
-                              (pode subir no GitHub também, não atrapalha)
+PASSO 1 – ATUALIZAR O SCRIPT DA PLANILHA
+----------------------------------------
+1. Planilha > Extensões > Apps Script.
+2. Apague tudo e cole o novo planilha-apps-script.gs.
+3. Na linha  const SEGREDO = '...';  coloque a MESMA senha de antes
+   (a do PLANILHA_SEGREDO no Vercel). Salve.
+4. Implantar > Gerenciar implantações > lápis > Versão: NOVA VERSÃO >
+   Implantar.
+5. Confira em janela anônima: o link /exec deve mostrar "(v5)".
 
 
-PASSO 1 – ATUALIZAR O SCRIPT DA PLANILHA (5 min)
-------------------------------------------------
-1. Abra a planilha > Extensões > Apps Script.
-2. Apague TODO o código e cole o conteúdo de planilha-apps-script.gs.
-3. Na linha  const SEGREDO = 'TROQUE-ESTA-SENHA';  coloque a MESMA senha
-   que está em PLANILHA_SEGREDO no Vercel. Salve (disquete).
-4. No topo do editor, escolha a função "autorizar" e clique em Executar.
-   O Google vai pedir permissão para Drive (fotos) e Gmail (e-mails):
-   Revisar permissões > sua conta > Avançado > Acessar > Permitir.
-5. Implantar > Gerenciar implantações > lápis (editar) >
-   Versão: NOVA VERSÃO > Implantar.  (O link /exec continua o mesmo.)
-
-
-PASSO 2 – VARIÁVEIS NO VERCEL
------------------------------
-Vercel > projeto > Settings > Environment Variables. Devem existir:
-  PLANILHA_URL      (já existe – link /exec)
-  PLANILHA_SEGREDO  (já existe – igual ao do script)
-  ADMIN_SENHA       senha de instalação, usada só no primeiro acesso
-  SESSION_SECRET    NOVA: uma sequência longa e aleatória (40+ letras e
-                    números misturados). Protege os logins.
-  CRON_SECRET       NOVA: outra sequência longa e aleatória. Libera os
-                    e-mails automáticos e as preventivas diárias.
-(Se ainda existir CODIGO_EQUIPE, pode apagar: o login substitui.)
-
-
-PASSO 3 – SUBIR OS ARQUIVOS NO GITHUB
+PASSO 2 – SUBIR OS ARQUIVOS NO GITHUB
 -------------------------------------
-1. No GitHub, entre na pasta quadro-ss > Add file > Upload files.
-2. Arraste TUDO que está dentro da pasta quadro-ss deste zip (arquivos e
-   as pastas api e icons). Commit changes.
-3. Confira que dentro de quadro-ss/api NÃO sobrou arquivo sem ".js" no
-   final (se sobrar, apague).
-4. RECOMENDADO: deixe o repositório privado (Settings > lá embaixo
-   "Change visibility" > Private). O Vercel continua funcionando.
-5. Vercel > Deployments > (…) > Redeploy.
+Na pasta quadro-ss: Add file > Upload files > arraste TODO o conteúdo
+desta pasta (inclusive equipamentos.json e as pastas api e icons) >
+Commit changes. O Vercel publica sozinho.
 
 
-PASSO 4 – PRIMEIRO ACESSO
--------------------------
-1. Abra o site. Vai aparecer "Configuração inicial".
-2. Digite a ADMIN_SENHA, seu nome, um usuário (ex.: eliton) e um PIN.
-   Você vira o Administrador.
-3. Gestão > Usuários > Novo usuário: cadastre cada pessoa com perfil,
-   setor e um PIN provisório. No primeiro acesso ela troca o PIN.
-4. Gestão > Configurações: confira os prazos (SLA) e coloque os e-mails
-   que vão receber o resumo diário e o relatório mensal. Use o botão
-   "Enviar resumo agora (teste)" para conferir.
-5. Equipamentos > "Importar TAGs das SS" para criar o cadastro inicial;
-   depois complete nomes/áreas e imprima as etiquetas QR.
-6. Gestão > Preventivas: cadastre as rotinas (ex.: lubrificar a cada 30
-   dias).
+PASSO 3 – WHATSAPP AUTOMÁTICO NO GRUPO (opcional)
+-------------------------------------------------
+O WhatsApp não tem um jeito oficial e gratuito de um sistema mandar
+mensagem para um GRUPO. Por isso o sistema funciona com um destes dois
+serviços (é só escolher um):
+
+  Z-API (brasileiro, pago, suporte em português) – z-api.io
+  Whapi.Cloud (tem plano gratuito para testar) – whapi.cloud
+
+Como funciona: você cria uma conta no serviço, conecta um número de
+WhatsApp lendo um QR Code (use um chip só para isso, ex.: celular da
+manutenção) e coloca esse número no grupo.
+
+Depois, no Vercel > Settings > Environment Variables, crie:
+
+  Se usar Z-API:
+    WHATSAPP_PROVEDOR      = zapi
+    WHATSAPP_INSTANCIA     = (ID da instância, no painel da Z-API)
+    WHATSAPP_TOKEN         = (token da instância)
+    WHATSAPP_CLIENT_TOKEN  = (Client-Token de segurança da conta)
+    WHATSAPP_GRUPO         = ID do grupo, no formato 120363...-group
+
+  Se usar Whapi.Cloud:
+    WHATSAPP_PROVEDOR = whapi
+    WHATSAPP_TOKEN    = (token do canal)
+    WHATSAPP_GRUPO    = ID do grupo, no formato 120363...@g.us
+
+O ID do grupo aparece no painel do serviço (lista de grupos/chats).
+Faça Redeploy e teste em Gestão > Configurações > "Enviar mensagem de
+teste ao grupo".
+
+Atenção: esses serviços usam o WhatsApp de forma não oficial. Use um
+número só para avisos e não mande mensagens em massa, para evitar
+bloqueio do número.
 
 
-PERFIS
-------
-Solicitante : pede SS, acompanha, comenta, vota prioridade, anexa fotos.
-Executante  : + muda status e conclui SS (designadas a ele ou do setor).
-Gestor      : + Indicadores.
-Responsável : abre SS, designa executante, prioridade oficial,
-              equipamentos, preventivas, prazos e e-mails.
-Administrador: tudo + cadastro de usuários.
-Esqueceu o PIN? O administrador redefine em Gestão > Usuários.
+PASSO 4 – CARREGAR OS EQUIPAMENTOS
+----------------------------------
+Equipamentos > "Carregar equipamentos da planta (464)". Leva alguns
+segundos. Se você já tinha importado TAGs antes, use "Completar com a
+lista da planta": só preenche o que estiver vazio, não apaga nada que
+você editou. Os tanques sem TAG no supervisório receberam um código
+(ex.: TQ-GLICERINA-01). O setor foi sugerido pelo tipo (bombas e
+agitadores = Mecânica; tanques, vasos e trocadores = Caldeiraria;
+instrumentos e válvulas = Instrumentação) – ajuste o que precisar.
 
 
-SEGURANÇA – RESUMO
-------------------
-- PIN com criptografia (scrypt) – nem você vê o PIN de ninguém.
-- Sessões assinadas; trocar/redefinir PIN ou desativar usuário derruba
-  as sessões abertas dele na hora.
-- Bloqueio de 15 min após 5 PINs errados.
-- Cada perfil só consegue o que pode (o servidor confere tudo).
-- Fotos privadas: o sistema só entrega fotos da pasta dele e só para
-  quem está logado.
-- Cabeçalhos de segurança no site (CSP, HTTPS obrigatório, anti-iframe).
-- Histórico de tudo na aba "Histórico" da planilha (quem, quando, o quê).
+PASSO 5 – QUEM RECEBE OS E-MAILS
+--------------------------------
+Recebem os avisos de pedido e de abertura:
+- todo usuário com perfil Gestor, Responsável ou Administrador que tem
+  e-mail cadastrado (Gestão > Usuários), e
+- os e-mails extras de Gestão > Configurações.
+Lá também dá para ligar/desligar cada aviso (e-mail e WhatsApp).
+Limite do Google para conta gratuita: 100 destinatários por dia
+(cada e-mail para 5 gestores conta 5).
 
 
-CUIDADOS
---------
-- Não edite as colunas "Chave" nem apague linhas da planilha.
-- A planilha e a pasta "Quadro de SS - Fotos" ficam na sua conta
-  Google: não compartilhe com quem não deve ver.
-- Os e-mails saem da conta Google dona da planilha (limite do Google:
-  100 destinatários por dia em conta gratuita).
-- O resumo diário roda por volta das 7h (horário de Cuiabá). Se não
-  chegar, confira CRON_SECRET e os e-mails em Configurações.
+DÚVIDAS RÁPIDAS
+---------------
+- "Comando desconhecido": o script da planilha não foi publicado como
+  NOVA VERSÃO (passo 1.4).
+- Variáveis no Vercel: só letras sem acento e números nos segredos.
+- Depois de mudar variável no Vercel, sempre Redeploy.

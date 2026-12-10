@@ -17,7 +17,7 @@ module.exports = async function handler(req, res) {
       if (!/^\d{4}-\d{2}-\d{2}$/.test(String(b.proxima || ""))) return res.status(400).json({ error: "Informe a data da próxima execução." });
       const id = b.id && /^[a-z0-9]{6,30}$/.test(b.id) ? b.id : L.rid();
       const cur = (await L.hget("prev", id)) || {};
-      const p = { ...cur, id, titulo, tag: L.txt(b.tag, 30).toUpperCase(), setor: L.txt(b.setor, 40), desc: L.txt(b.desc, 400), freq, proxima: b.proxima, prio: L.PR.includes(b.prio) ? b.prio : "nor", ativo: b.ativo !== false, by: u.nome, at: Date.now() };
+      const p = { ...cur, id, titulo, tag: L.txt(b.tag, 30).toUpperCase(), area: L.txt(b.area, 40), setor: L.txt(b.setor, 40), desc: L.txt(b.desc, 400), freq, proxima: b.proxima, prio: L.PR.includes(b.prio) ? b.prio : "nor", ativo: b.ativo !== false, by: u.nome, at: Date.now() };
       await L.hset("prev", id, p);
       return res.status(200).json({ ok: true, prev: p });
     }

@@ -29,6 +29,7 @@ async function redis(cmd) {
   return j.result;
 }
 const temBanco = () => !!(PLANILHA || (R_URL && R_TOKEN));
+const fetchT = (u, o, ms) => { const c = new AbortController(); const t = setTimeout(() => c.abort(), ms || 15000); return fetch(u, { ...o, signal: c.signal }).finally(() => clearTimeout(t)); };
 const cmd = c => (PLANILHA ? gas(c) : redis(c));
 
 function plano(arr) {
@@ -45,6 +46,32 @@ async function hgetallMany(keys) {
 async function hget(k, f) { const v = await cmd(["HGET", k, f]); return v ? JSON.parse(v) : null; }
 async function hset(k, f, obj) { await cmd(["HSET", k, f, JSON.stringify(obj)]); if (!PLANILHA) await redis(["INCR", "rev"]); }
 async function hdel(k, f) { await cmd(["HDEL", k, f]); if (!PLANILHA) await redis(["INCR", "rev"]); }
+// várias operações numa única viagem até a planilha (muito mais rápido)
+async function multi(cmds) {
+  if (PLANILHA) { const r = await gas(["MULTI", cmds]); r.forEach(x => { if (x && x.erro) throw new Error(x.erro); }); return r; }
+  const out = [];
+  for (const c of cmds) { out.push(await redis(c)); if (["HSET", "HDEL"].includes(c[0])) await redis(["INCR", "rev"]); }
+  return out;
+}
+const js = v => { try { return v ? JSON.parse(v) : null; } catch (e) { return null; } };
+const mapa = arr => plano(arr || []);
+async function hmset(k, pares) {
+  if (PLANILHA) return gas(["HMSET", k, pares.map(([a, o]) => [a, JSON.stringify(o)])]);
+  for (const [a, o] of pares) await redis(["HSET", k, a, JSON.stringify(o)]);
+  await redis(["INCR", "rev"]); return pares.length;
+}
+async function snap(uid, revCli, keys) {
+  if (PLANILHA) {
+    const r = await gas(["SNAP", { rev: String(revCli || ""), uid, keys }]);
+    const o = { rev: String(r.rev), user: js(r.user) };
+    if (r.dados) { o.dados = {}; keys.forEach(k => (o.dados[k] = plano(r.dados[k]))); }
+    return o;
+  }
+  const [rv, us] = await Promise.all([redis(["GET", "rev"]), redis(["HGET", "usuarios", uid])]);
+  const o = { rev: String(rv || "0"), user: js(us) };
+  if (String(revCli) !== o.rev) o.dados = await hgetallMany(keys);
+  return o;
+}
 async function rev() { return String(PLANILHA ? await gas(["REV"]) : (await redis(["GET", "rev"])) || "0"); }
 async function log(e) {
   await cmd(["LPUSH", "historico", JSON.stringify({ ...e, at: e.at || Date.now() })]);
@@ -142,12 +169,78 @@ async function autenticar(req) {
   if (!u || u.ativo === false || (u.ver || 0) !== (d.v || 0)) return null; // ver muda ao trocar/resetar PIN: derruba sessões antigas
   return u;
 }
+function tokenDe(req) {
+  const h = String(req.headers.authorization || "");
+  return verificar(h.startsWith("Bearer ") ? h.slice(7) : "");
+}
+const valido = (u, d) => u && u.ativo !== false && (u.ver || 0) === (d.v || 0);
+// lê o usuário + o que a ação precisa, tudo numa viagem só
+async function contexto(req, res, acao, leituras) {
+  const d = tokenDe(req);
+  if (!d) { res.status(401).json({ error: "Sessão expirada. Entre novamente." }); return null; }
+  const r = await multi([["HGET", "usuarios", d.u], ...(leituras || [])]);
+  const u = js(r[0]);
+  if (!valido(u, d)) { res.status(401).json({ error: "Sessão expirada. Entre novamente." }); return null; }
+  if (acao && !pode(u, acao)) { res.status(403).json({ error: "Seu perfil não permite essa ação." }); return null; }
+  cacheU.m && (cacheU.m[u.id] = u);
+  return { u, r: r.slice(1) };
+}
 async function exigir(req, res, acao) {
   const u = await autenticar(req);
   if (!u) { res.status(401).json({ error: "Sessão expirada. Entre novamente." }); return null; }
   if (acao && !pode(u, acao)) { res.status(403).json({ error: "Seu perfil não permite essa ação." }); return null; }
   return u;
 }
+
+// ---------------------------------------------------------------- avisos (e-mail dos gestores + grupo de WhatsApp)
+const WZ = {
+  prov: (process.env.WHATSAPP_PROVEDOR || "").trim().toLowerCase(),
+  token: (process.env.WHATSAPP_TOKEN || "").trim(),
+  inst: (process.env.WHATSAPP_INSTANCIA || "").trim(),
+  client: (process.env.WHATSAPP_CLIENT_TOKEN || "").trim(),
+  grupo: (process.env.WHATSAPP_GRUPO || "").trim(),
+};
+const temZap = () => !!(WZ.prov && WZ.token && WZ.grupo && (WZ.prov !== "zapi" || WZ.inst));
+async function zap(texto) {
+  if (!temZap()) return "não configurado";
+  let r;
+  if (WZ.prov === "zapi") {
+    r = await fetchT(`https://api.z-api.io/instances/${encodeURIComponent(WZ.inst)}/token/${encodeURIComponent(WZ.token)}/send-text`, {
+      method: "POST", headers: { "Content-Type": "application/json", ...(WZ.client ? { "Client-Token": WZ.client } : {}) },
+      body: JSON.stringify({ phone: WZ.grupo, message: texto }),
+    });
+  } else if (WZ.prov === "whapi") {
+    r = await fetchT("https://gate.whapi.cloud/messages/text", {
+      method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + WZ.token },
+      body: JSON.stringify({ to: WZ.grupo, body: texto }),
+    });
+  } else return "provedor desconhecido";
+  return r.ok ? "enviado" : "erro " + r.status;
+}
+function destinatarios(cfg, users) {
+  const s = new Set((cfg && cfg.emails) || []);
+  Object.values(users || {}).forEach(u => { if (u && u.ativo !== false && u.email && ["gestor", "responsavel", "admin"].includes(u.perfil)) s.add(String(u.email).toLowerCase()); });
+  return [...s].filter(e => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)).slice(0, 30);
+}
+const escH = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+function emailSimples(titulo, linhas, link) {
+  return `<div style="font-family:Arial,sans-serif;color:#18201a;max-width:640px"><div style="height:4px;background:#1d6b38"></div>
+<h2 style="color:#1d6b38;margin:14px 0 10px">${escH(titulo)}</h2><table style="border-collapse:collapse;font-size:14px">${linhas.filter(l => l[1]).map(([k, v]) => `<tr><td style="padding:5px 12px 5px 0;color:#66706a;vertical-align:top">${escH(k)}</td><td style="padding:5px 0"><b>${escH(v)}</b></td></tr>`).join("")}</table>
+${link ? `<p style="margin-top:16px"><a href="${escH(link)}" style="background:#1d6b38;color:#fff;padding:9px 14px;border-radius:6px;text-decoration:none">Abrir o Quadro de SS</a></p>` : ""}
+<p style="color:#9aa59d;font-size:11px">Aviso automático do Quadro de SS</p></div>`;
+}
+// dispara e-mail e WhatsApp em paralelo, sem travar a resposta por erro de aviso
+async function avisar({ cfg, users, assunto, titulo, linhas, link, zapTxt, tipo }) {
+  const t = [];
+  const liga = k => !cfg || cfg[k] !== false;
+  if (liga(tipo === "pedido" ? "avisoPedidoEmail" : "avisoAberturaEmail")) {
+    const para = destinatarios(cfg, users);
+    if (para.length && PLANILHA) t.push(email(para.join(","), assunto, emailSimples(titulo, linhas, link)).catch(e => "erro e-mail: " + e.message));
+  }
+  if (liga(tipo === "pedido" ? "avisoPedidoZap" : "avisoAberturaZap") && temZap()) t.push(zap(zapTxt).catch(e => "erro WhatsApp: " + e.message));
+  return Promise.all(t);
+}
+const siteDe = (req, cfg) => (cfg && cfg.site) || process.env.SITE_URL || (req.headers.host ? "https://" + req.headers.host : "");
 
 // ---------------------------------------------------------------- regras de SS
 const ST = ["pen", "and", "peca", "parada", "terc", "exec", "nn"];
@@ -175,8 +268,21 @@ function migrar(cur) {
   d.prioOf = d.prioOf || "";
   return consenso(d);
 }
+const SETORES = ["Instrumentação", "Caldeiraria", "Mecânica", "Elétrica", "Automação", "Obra civil", "Apoio", "BIO", "REF"];
+const AREAS = ["100", "160", "163", "166", "191", "470", "COI", "Laboratório", "Sala de manutenção", "Torre", "Bacia 1", "Bacia 2", "Bacia 3", "Bacia 4", "Bacia 5", "Bacia 6", "Bacia 7", "Bacia 8", "Bacia 9", "Base de carregamento", "Matéria-prima", "Produtos químicos", "Biodiesel diário", "Utilidades"];
+function areaDe(r, d) {
+  if (d && d.area) return d.area;
+  if (r.area) return r.area;
+  const s = String(r.desc || "").toUpperCase();
+  if (/BASE DE CARREGAMENTO|CARREGAMENTO DE (BIO|ÓLEO|OLEO|GLICERINA)/.test(s)) return "Base de carregamento";
+  if (/TORRE DE RESFRIAMENTO/.test(s)) return "Torre";
+  if (/LABORAT/.test(s)) return "Laboratório";
+  const m = s.match(/\b(100|160|163|166|191|470)[A-Z]{1,3}\d/) || s.match(/[A-Z]{2,4}(100|160|163|166|191|470)\.\d/);
+  return m ? m[1] : "";
+}
 function setorOf(of) {
-  const s = String(of || "").toLowerCase().replace(/\(.*riscad[oa].*\)/, "");
+  const orig = String(of || "").trim();
+  const s = orig.toLowerCase().replace(/\(.*riscad[oa].*\)/, "");
   const o = [];
   if (/instrum|\bmi00\b/.test(s)) o.push("Instrumentação");
   if (/cald|\bcd00\b/.test(s)) o.push("Caldeiraria");
@@ -185,12 +291,16 @@ function setorOf(of) {
   if (/automa|\bauto\b/.test(s)) o.push("Automação");
   if (/\bbio\b/.test(s)) o.push("BIO");
   if (/\bref\b/.test(s)) o.push("REF");
-  return o.length ? o : ["Sem setor"];
+  if (/obra|civil/.test(s)) o.push("Obra civil");
+  if (/\bapoio\b/.test(s)) o.push("Apoio");
+  if (o.length) return o;
+  if (!orig || orig === "(em branco)") return ["Sem setor"];
+  return [orig.charAt(0).toUpperCase() + orig.slice(1)];
 }
 const CAD_MAP = Object.fromEntries(CADERNO.map(r => [r.id, r]));
 function linha(id, extras) {
   const e = extras && extras[id];
-  if (e) return { id, ss: e.ss, data: e.data, sol: e.sol, desc: e.desc, of: e.of, tag: e.tag || "", inicio: e.criado || dataBR(e.data), extra: true };
+  if (e) return { id, ss: e.ss, data: e.data, sol: e.sol, desc: e.desc, of: e.of, tag: e.tag || "", area: e.area || "", inicio: e.criado || dataBR(e.data), extra: true };
   const r = CAD_MAP[id];
   return r ? { ...r, tag: "", inicio: dataBR(r.data) } : null;
 }
@@ -204,11 +314,12 @@ function montar(ssDocs, extras, sla) {
     const aberto = ABERTOS.includes(d.status);
     const prazo = r.inicio ? r.inicio + (S[d.prio || "nor"] || S.nor) * 3600e3 : 0;
     const fim = d.status === "exec" ? (d.fech && d.fech.at) || d.at : 0;
-    return { ...r, d, aberto, prazo, atrasada: aberto && prazo && agora > prazo, fim, noPrazo: fim && prazo ? fim <= prazo : null, setores: setorOf(r.of) };
+    return { ...r, d, area: areaDe(r, d), aberto, prazo, atrasada: aberto && prazo && agora > prazo, fim, noPrazo: fim && prazo ? fim <= prazo : null, setores: setorOf(r.of) };
   }).filter(Boolean);
 }
 
 module.exports = {
+  multi, hmset, snap, js, mapa, tokenDe, valido, contexto, SETORES, AREAS, areaDe, zap, temZap, avisar, destinatarios, siteDe,
   CADERNO, PLANILHA, ADMIN, temBanco, cmd, hgetall, hgetallMany, hget, hset, hdel, rev, log, historico, upload, foto, email,
   txt, body, rid, hojeISO, hojeBR, dataBR, erro, semBanco, cabecalhos,
   assinar, verificar, hashPin, confere, pinValido, senhaAdminOk, PERFIS, PODE, pode, usuarios, limparCacheUsuarios, publico, autenticar, exigir,
