@@ -92,7 +92,7 @@ async function email(to, assunto, html, pdf, nomePdf) { exigePlanilha(); return 
 const txt = (v, n) => String(v == null ? "" : v).trim().slice(0, n);
 function body(req) {
   let b = req.body;
-  if (typeof b === "string") { try { b = JSON.parse(b); } catch (e) { b = {}; } }
+  if (typeof b === "string") { try { b = JSON.parse(b); } catch (e) { b = Object.fromEntries(new URLSearchParams(b)); } }
   return b && typeof b === "object" ? b : {};
 }
 const rid = () => Date.now().toString(36) + crypto.randomBytes(4).toString("hex");

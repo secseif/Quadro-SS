@@ -175,3 +175,49 @@ ETAPA DE O.S. (v6.1)
   retomam a situação que tinham antes (ex.: Em andamento).
 - Na abertura (Gestão > Pedidos e SS direta) dá para marcar "Já virou O.S.".
 - A planilha ganha a coluna "Nº O.S." na aba Quadro (precisa do Apps Script v6).
+
+============================================================
+VERSÃO 7
+============================================================
+Instalar: suba todos os arquivos no GitHub. O Apps Script não mudou desde a v6.1.
+
+- IMPORTAR DO GATEC (Gestão > Pedidos > "Importar do GATEC"):
+  No PROMAN, abra o relatório de Solicitações, selecione a tabela junto com a
+  linha de títulos, copie (Ctrl+C) e cole na janela (Ctrl+V). Também aceita .csv.
+  Antes de importar aparece o resumo. O sistema:
+    "4 - OS GERADA"  -> a SS vira O.S. com o número da O.S.
+    Status OS        -> 0-ANDAMENTO = Em andamento; 4-CONCLUIDA = Executada;
+                        6-CANCELADA = Não é mais necessária (opção, vem ligada)
+    "6 - CANCELADA"  -> Não é mais necessária (com o motivo)
+    "2 - AG GERAÇÃO" -> continua Aguardando O.S.
+  Opção (desligada): trazer para o quadro as SS do GATEC que ainda não estão nele.
+- LEMBRETES NO CELULAR (Configurações, vem ligado): um aviso por dia, só quando
+  há o que cobrar: SS aguardando O.S. há mais de 2 dias e peças atrasadas
+  (responsáveis); SS sem atualização há 7 dias (executante).
+- PEÇAS: ao mudar para "Aguardando peça" abre uma janelinha opcional (qual peça,
+  nº requisição, previsão). Pode pular. Peça atrasada aparece em vermelho.
+- CONFIRMAÇÃO DE QUEM PEDIU: quando a SS é executada, quem pediu vê
+  "Ficou resolvido? Sim / Não, reabrir" em Meus pedidos. Reabertas aparecem
+  nos Indicadores.
+- SEGURANÇA: no painel da SS, marque os riscos (Elétrica, Espaço confinado,
+  Trabalho a quente, Altura). Com risco marcado, só dá para iniciar depois de
+  conferir LOTO/PT/EPI etc. Sem risco marcado, nada muda.
+- MICROFONE: botão 🎤 nos campos de texto (Chrome/Android). Fala e o texto aparece.
+- SEM INTERNET: pedido, comentário, fotos e fechamento ficam guardados no
+  celular e são enviados sozinhos quando o sinal voltar. O app também abre sem
+  internet mostrando os últimos dados.
+- CRONÔMETRO: "Iniciar trabalho / Pausar" no painel. As horas vão sozinhas para
+  o fechamento e para "Horas trabalhadas por pessoa" nos Indicadores.
+
+AVISOS POR E-MAIL PARA QUEM PEDIU (v7.1)
+- Gestão > Configurações > "Avisos por e-mail para quem pediu" (vem ligado).
+- Saem no envio automático da manhã (o mesmo do resumo diário), só para quem
+  tem e-mail cadastrado:
+  1) pedido aguardando abertura há mais de X dias (padrão 2);
+  2) SS aguardando virar O.S. há mais de X dias (padrão 3);
+  3) SS que virou O.S. há mais de X dias (padrão 7) e não foi concluída:
+     pergunta "A atividade foi finalizada?" com botões Sim / Não, que
+     funcionam sem entrar no sistema. Sim = avisa executante e responsável
+     e marca "quem pediu: já feito" na SS. Não = pergunta de novo depois de
+     X dias (no máximo 3 vezes).
+- Cada aviso sai uma vez só por pedido/SS.

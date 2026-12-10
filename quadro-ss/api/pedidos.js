@@ -9,10 +9,47 @@ const TAG = s => L.txt(s, 30).toUpperCase().replace(/[^A-Z0-9.\-/]/g, "");
 const PRN = { "": "Sem prioridade", urg: "Urgente", imp: "Importante", nor: "Normal", bx: "Baixa" };
 const PRE = { urg: "🔴", imp: "🟠", nor: "🟢", bx: "🔵", "": "⚪" };
 
+// página simples aberta pelo link do e-mail "A atividade foi finalizada?" (confirma com um clique;
+// o GET só mostra a pergunta, para que leitores automáticos de e-mail não respondam sozinhos)
+const escH = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+function pagina(res, titulo, corpo) {
+  res.setHeader("Content-Type", "text/html; charset=utf-8");
+  return res.status(200).send(`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Quadro de SS</title>
+<style>body{font-family:Arial,sans-serif;background:#f5f7f4;color:#18201a;margin:0;padding:24px}.c{max-width:520px;margin:30px auto;background:#fff;border:1px solid #e2e8df;border-radius:12px;padding:24px}h1{color:#1d6b38;font-size:21px;margin:0 0 10px}button{font:inherit;padding:11px 16px;border-radius:7px;border:1px solid #1d6b38;cursor:pointer;margin:6px 8px 0 0}.s{background:#1d6b38;color:#fff}.n{background:#fff;color:#1d6b38}a{color:#1d6b38}p{line-height:1.5}</style></head>
+<body><div class="c"><h1>${escH(titulo)}</h1>${corpo}<p style="margin-top:20px"><a href="/">Abrir o Quadro de SS</a></p></div></body></html>`);
+}
+async function respostaEmail(req, res) {
+  const b = req.method === "POST" ? L.body(req) : req.query || {};
+  const d0 = L.verificar(String(b.resp || ""));
+  if (!d0 || !d0.rs) return pagina(res, "Link vencido", "<p>Este link não vale mais. Responda pelo Quadro de SS, em Meus pedidos.</p>");
+  const [sr, er] = await L.multi([["HGET", "ss", d0.rs], ["HGET", "extras", /^[pdv]-/.test(d0.rs) ? d0.rs : "-"]]);
+  const row = L.linha(d0.rs, /^[pdv]-/.test(d0.rs) ? { [d0.rs]: L.js(er) } : {});
+  if (!row) return pagina(res, "SS não encontrada", "<p>Esta SS não está mais no quadro.</p>");
+  const d = L.migrar(L.js(sr));
+  const cab = `<p><b>SS ${escH(row.ss)}</b><br>${escH(row.desc)}</p>`;
+  if (d.status === "exec" || d.status === "nn") return pagina(res, "Esta SS já foi encerrada", cab + "<p>A manutenção já registrou a conclusão. Obrigado!</p>");
+  const r = b.r === "sim" ? "sim" : "nao";
+  if (req.method !== "POST") return pagina(res, "A atividade foi finalizada?", cab + `<form method="post" action="/api/pedidos"><input type="hidden" name="resp" value="${escH(b.resp)}">
+<button class="s" name="r" value="sim"${r === "sim" ? " autofocus" : ""}>Sim, foi finalizada</button><button class="n" name="r" value="nao"${r === "nao" ? " autofocus" : ""}>Não, ainda não</button></form>`);
+  const us = await L.usuarios(true), u = us[d0.u] || { nome: "Quem pediu" };
+  const agora = Date.now(), ent = { id: d0.rs, ss: row.ss, by: u.nome, uid: d0.u, at: agora };
+  d.solFim = r === "sim" ? { at: agora, por: u.nome } : { nao: true, at: agora, por: u.nome };
+  ent.txt = r === "sim" ? "Quem pediu informou que a atividade já foi finalizada (falta concluir no quadro)" : "Quem pediu informou que a atividade ainda não foi finalizada";
+  d.h = [ent, ...(d.h || [])].slice(0, 40);
+  d.ref = d.ref || { ss: row.ss, desc: String(row.desc || "").slice(0, 300), sol: row.sol, of: L.setorOf(row.of).join(" / "), area: L.areaDe(row, d) };
+  await Promise.all([
+    L.multi([["HSET", "ss", d0.rs, JSON.stringify(d)], ["LPUSH", "historico", JSON.stringify(ent)]]),
+    r === "sim" ? L.pushPara([...(d.exec ? [d.exec.id] : []), ...L.quemAbre(us)], { t: `SS ${row.ss}: quem pediu disse que já foi feita`, b: "Confira e conclua no quadro. " + String(row.desc || "").slice(0, 90), u: "/#quadro", tag: "ss-" + d0.rs }).catch(() => 0) : 0,
+  ]);
+  return pagina(res, "Obrigado!", cab + (r === "sim" ? "<p>Avisamos a manutenção para conferir e concluir a SS no quadro.</p>" : "<p>Anotado. A manutenção continua com a SS em aberto.</p>"));
+}
+
 module.exports = async function handler(req, res) {
   L.cabecalhos(res);
   if (L.semBanco(res)) return;
   try {
+    const q0 = req.query || {};
+    if (q0.resp || (req.method === "POST" && L.body(req).resp)) return respostaEmail(req, res);
     if (req.method === "GET") {
       const q = req.query || {};
       const c = await L.contexto(req, res, "ver", [["HGETALL", "pedidos"]]); if (!c) return;
@@ -77,7 +114,7 @@ module.exports = async function handler(req, res) {
         prioOf = prio && (prio !== p.prio || p.uid === "sistema") ? prio : "";
         fotos = (p.fotos || []).map(f => ({ id: f, tipo: "antes", by: p.nome, at: p.criado }));
         chk = Array.isArray(p.chk) ? p.chk.slice(0, 30).map(t => ({ t: L.txt(t, 120), ok: false })) : null;
-        novoPed = { ...p, status: "aberta", ss, oficina: of, area, prio, atualizado: Date.now(), aberto: Date.now(), por: u.nome, resp: L.txt(b.resp, 300) };
+        novoPed = { ...p, ssid: "p-" + p.id, status: "aberta", ss, oficina: of, area, prio, atualizado: Date.now(), aberto: Date.now(), por: u.nome, resp: L.txt(b.resp, 300) };
       } else {
         desc = L.txt(b.desc, 600);
         if (!desc) return res.status(400).json({ error: "Informe a descrição da SS." });
@@ -93,7 +130,7 @@ module.exports = async function handler(req, res) {
           const pid = L.rid();
           novoPed = { id: pid, uid: solU.id, nome: solU.nome, fone: solU.fone || "", tag, area, local: "", desc: descPura, oficina: of === "(em branco)" ? "" : of, prio, fotos: [],
             status: "aberta", ss, criado: Date.now(), atualizado: Date.now(), aberto: Date.now(), por: u.nome, resp: "", direto: true };
-          extra.pedido = pid; extra.sid = solU.id;
+          novoPed.ssid = id; extra.pedido = pid; extra.sid = solU.id;
           solicitante = solU;
         }
       }

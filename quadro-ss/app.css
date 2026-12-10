@@ -318,3 +318,20 @@ body.tvmode #v-tv{max-width:none;padding:14px 20px}
 .osbox{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;padding:10px 12px;border-radius:8px;background:light-dark(#fff8e1,#2e2812);border:1px solid light-dark(#f0dc9c,#5a4b1a)}
 .r[data-s=aos]{border-left-color:var(--imp)}
 .kc[data-s=aos]{border-left-color:var(--imp)}
+
+/* microfone */
+.micwrap{position:relative}
+.micwrap textarea{padding-right:46px;width:100%}
+.mic{position:absolute;right:6px;bottom:8px;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--card);font-size:16px;cursor:pointer;line-height:1}
+.mic.on{background:var(--urg);border-color:var(--urg);animation:pulsa 1s infinite}
+@keyframes pulsa{50%{opacity:.6}}
+/* trabalho, riscos, confirmação, importação */
+.trab{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.riscos{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.rk{font-size:12px;padding:3px 9px;border-radius:14px;border:1px solid var(--line);background:var(--card);cursor:pointer;color:var(--mut)}
+.rk[aria-pressed=true]{background:light-dark(#fff3d6,#3a2f12);border-color:var(--imp);color:light-dark(#8a5a00,#ffd27a);font-weight:600}
+.conf{padding:10px 12px;border-radius:8px;background:light-dark(#eef7ee,#15281b);border:1px solid light-dark(#cfe6cf,#244a2e)}
+.sec.conf h4{margin-top:0}
+.impres{display:grid;gap:4px;margin:12px 0;padding:10px 12px;border-radius:8px;background:var(--soft);font-size:14px}
+#imptxt{width:100%;font-family:ui-monospace,monospace;font-size:12px}
+.chklist.seg .chk{font-size:15px;padding:4px 0}

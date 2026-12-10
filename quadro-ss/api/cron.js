@@ -30,10 +30,91 @@ function paradoDesde(r) {
   const d = r.d; if (d.stAt) return d.stAt;
   const h = (d.h || []).find(e => e.status === d.status); return (h && h.at) || d.at || r.inicio || Date.now();
 }
+async function lembretes(D) {
+  const [us, m] = await Promise.all([L.usuarios(true), L.hgetallMany(["push"])]);
+  const agora = Date.now(), hoje = L.hojeISO(), dia = 864e5;
+  const ab = D.rows.filter(r => r.aberto);
+  const aguardOS = ab.filter(r => r.d.status === "aos" && agora - (r.d.stAt || r.inicio || agora) > 2 * dia);
+  const pecaAtr = ab.filter(r => r.d.status === "peca" && r.d.peca && r.d.peca.prev && r.d.peca.prev < hoje);
+  const msgs = {};
+  const add = (uid, txt) => { (msgs[uid] = msgs[uid] || []).push(txt); };
+  for (const uid of L.quemAbre(us)) {
+    if (aguardOS.length) add(uid, `${aguardOS.length} SS aguardando O.S. há mais de 2 dias`);
+    if (pecaAtr.length) add(uid, `${pecaAtr.length} SS com peça atrasada`);
+  }
+  const porExec = {};
+  ab.filter(r => r.d.exec && r.d.status !== "aos").forEach(r => { (porExec[r.d.exec.id] = porExec[r.d.exec.id] || []).push(r); });
+  for (const [uid, rs] of Object.entries(porExec)) {
+    const paradas = rs.filter(r => agora - (r.d.at || r.inicio || agora) > 7 * dia).length;
+    const pa = rs.filter(r => pecaAtr.includes(r)).length;
+    if (paradas) add(uid, `${paradas} SS suas sem atualização há mais de 7 dias`);
+    if (pa && !L.quemAbre(us).includes(uid)) add(uid, `${pa} SS suas com peça atrasada`);
+  }
+  let n = 0;
+  await Promise.all(Object.entries(msgs).map(async ([uid, l]) => {
+    n += await L.pushPara([uid], { t: "Lembrete do Quadro de SS", b: l.join(" · "), u: L.quemAbre(us).includes(uid) ? "/#indicadores" : "/#tarefas", tag: "lembrete" }, m.push).catch(() => 0);
+  }));
+  return { pessoas: Object.keys(msgs).length, enviados: n };
+}
+// e-mails para QUEM PEDIU: pedido demorando para abrir, SS demorando para virar O.S.
+// e, depois de N dias de O.S. sem conclusão, a pergunta "a atividade foi finalizada?"
+async function avisosSolicitante(D, site) {
+  const g = D.g, dia = 864e5, agora = Date.now();
+  const dAbr = Math.max(1, Number(g.diasAbertura) || 2), dOS = Math.max(1, Number(g.diasOS) || 3), dFim = Math.max(1, Number(g.diasFim) || 7);
+  const us = await L.usuarios(true);
+  const email = uid => { const u = us[uid]; return u && u.ativo !== false && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(u.email || "") ? u : null; };
+  const out = { abertura: 0, os: 0, pergunta: 0 }, envios = [], pedAt = [], ssAt = [];
+  const caixa = (titulo, intro, linhas, extra) => `<div style="font-family:Arial,sans-serif;color:#18201a;max-width:600px"><div style="height:4px;background:#1d6b38"></div>
+<h2 style="color:#1d6b38;margin:14px 0 8px">${esc(titulo)}</h2><p style="margin:0 0 12px">${intro}</p>
+<table style="border-collapse:collapse;font-size:14px">${linhas.filter(l => l[1]).map(([k, v]) => `<tr><td style="padding:4px 12px 4px 0;color:#66706a">${esc(k)}</td><td style="padding:4px 0"><b>${esc(v)}</b></td></tr>`).join("")}</table>
+${extra || (site ? `<p style="margin-top:16px"><a href="${esc(site)}/#meus" style="background:#1d6b38;color:#fff;padding:9px 14px;border-radius:6px;text-decoration:none">Ver meus pedidos</a></p>` : "")}
+<p style="color:#9aa59d;font-size:11px;margin-top:18px">Aviso automático do Quadro de SS</p></div>`;
+  // 1) pedido aguardando abertura
+  for (const p of D.pedidos) {
+    if (!p || p.status !== "aguardando" || p.uid === "sistema" || (p.avisos || {}).abr) continue;
+    const u = email(p.uid); if (!u || agora - (p.reenviado || p.criado) < dAbr * dia) continue;
+    const dd = Math.floor((agora - (p.reenviado || p.criado)) / dia);
+    envios.push(L.email(u.email, "Sua solicitação ainda está aguardando abertura", caixa("Sua solicitação ainda não foi aberta", `Olá, ${esc(u.nome.split(" ")[0])}. Seu pedido está há <b>${dd} dias</b> aguardando a abertura da SS. A manutenção já foi lembrada.`,
+      [["Pedido em", L.hojeBR(p.criado)], ["Equipamento", p.tag], ["Serviço", p.desc]])).then(() => { out.abertura++; pedAt.push(["pedidos", p.id, { ...p, avisos: { ...(p.avisos || {}), abr: agora } }]); }).catch(() => {}));
+  }
+  // dono de cada SS (pedido pelo sistema ou SS direta com solicitante escolhido)
+  const dono = {};
+  D.pedidos.forEach(p => { if (p && p.status === "aberta" && p.uid !== "sistema") dono[p.ssid || "p-" + p.id] = p.uid; });
+  Object.entries(D.extras || {}).forEach(([id, x]) => { if (x && x.sid) dono[id] = x.sid; });
+  for (const r of D.rows) {
+    const uid = dono[r.id]; if (!uid || !r.aberto) continue;
+    const u = email(uid); if (!u) continue;
+    const d = r.d, av = d.avisos || {};
+    const ref = [["Nº da SS", r.ss], ["Serviço", r.desc], ["Situação", L.ST_NOME[d.status]]];
+    // 2) SS aguardando virar O.S.
+    if (d.status === "aos" && !av.os && agora - (d.stAt || r.inicio || agora) > dOS * dia) {
+      const dd = Math.floor((agora - (d.stAt || r.inicio)) / dia);
+      envios.push(L.email(u.email, `SS ${r.ss} ainda aguardando virar O.S.`, caixa(`SS ${r.ss} ainda aguardando O.S.`, `Olá, ${esc(u.nome.split(" ")[0])}. Sua SS foi aberta, mas está há <b>${dd} dias</b> aguardando virar ordem de serviço (O.S.).`, ref))
+        .then(() => { out.os++; ssAt.push([r.id, { ...d, avisos: { ...av, os: agora } }]); }).catch(() => {}));
+      continue;
+    }
+    // 3) já é O.S. há N dias e não foi concluída: pergunta se a atividade foi finalizada
+    const base = (d.os && d.os.at) || d.stAt || r.inicio || agora;
+    if (d.status !== "aos" && agora - base > dFim * dia && (av.fimN || 0) < 3 && agora - (av.fim || 0) > dFim * dia && !(d.solFim && !d.solFim.nao)) {
+      const tok = L.assinar({ rs: r.id, u: uid }, 30);
+      const lk = v => `${site}/api/pedidos?resp=${encodeURIComponent(tok)}&r=${v}`;
+      const botoes = `<p style="margin:18px 0 6px"><b>A atividade foi finalizada?</b></p>
+<p><a href="${esc(lk("sim"))}" style="background:#1d6b38;color:#fff;padding:10px 16px;border-radius:6px;text-decoration:none;margin-right:8px">Sim, foi finalizada</a>
+<a href="${esc(lk("nao"))}" style="background:#fff;color:#1d6b38;border:1px solid #1d6b38;padding:9px 15px;border-radius:6px;text-decoration:none">Não, ainda não</a></p>`;
+      envios.push(L.email(u.email, `SS ${r.ss}: a atividade foi finalizada?`, caixa(`SS ${r.ss}: a atividade foi finalizada?`, `Olá, ${esc(u.nome.split(" ")[0])}. Sua SS virou O.S.${d.os && d.os.n ? " nº " + esc(d.os.n) : ""} há <b>${Math.floor((agora - base) / dia)} dias</b> e ainda não foi concluída no sistema. Nos ajude a manter o quadro em dia:`, ref, botoes))
+        .then(() => { out.pergunta++; ssAt.push([r.id, { ...d, avisos: { ...av, fim: agora, fimN: (av.fimN || 0) + 1 } }]); }).catch(() => {}));
+    }
+  }
+  await Promise.all(envios);
+  const porChave = {}; pedAt.forEach(([k, id, o]) => { (porChave[k] = porChave[k] || []).push([id, o]); });
+  for (const [k, pares] of Object.entries(porChave)) await L.hmset(k, pares);
+  if (ssAt.length) await L.hmset("ss", ssAt);
+  return out;
+}
 async function dados() {
   const m = await L.hgetallMany(["ss", "extras", "config", "pedidos"]);
   const g = m.config.geral || {};
-  return { g, rows: L.montar(m.ss, m.extras, g.sla), pedidos: Object.values(m.pedidos) };
+  return { g, rows: L.montar(m.ss, m.extras, g.sla), pedidos: Object.values(m.pedidos), extras: m.extras };
 }
 
 function resumoDiario(D, site) {
@@ -104,6 +185,14 @@ module.exports = async function handler(req, res) {
       const rot = new Date(ini).toLocaleDateString("pt-BR", { month: "long", year: "numeric", timeZone: "UTC" });
       if (!para) out.relatorio = "sem e-mails cadastrados";
       else { await L.email(para, "Relatório mensal de manutenção – " + rot, relatorioMensal(D2, ini, fim, rot, site), true, "relatorio-ss-" + hoje.slice(0, 7) + ".pdf"); out.relatorio = "enviado"; }
+    }
+    // e-mails para quem pediu (atraso na abertura, atraso na O.S., "foi finalizada?")
+    if ((acao === "tudo" && D.g.avisoSolAtraso !== false) || acao === "solicitantes") {
+      try { out.solicitantes = await avisosSolicitante(D2, site); } catch (e) { out.solicitantes = "erro: " + e.message; }
+    }
+    // lembretes no celular: um resumo por pessoa, só quando há o que cobrar
+    if ((acao === "tudo" && D.g.lembretes !== false) || acao === "lembretes") {
+      try { out.lembretes = await lembretes(D2); } catch (e) { out.lembretes = "erro: " + e.message; }
     }
     // cópia de segurança semanal da planilha (segunda-feira) ou na hora pelo botão
     const ult = (D.g.backup && D.g.backup.at) || 0;
