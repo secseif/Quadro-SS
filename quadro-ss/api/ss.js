@@ -55,11 +55,29 @@ module.exports = async function handler(req, res) {
 
     if (acao === "status") {
       const v = String(b.valor || "");
-      if (!L.ST.includes(v) || v === "exec") return neg("Status inválido. Para concluir use 'Executada' (pede o fechamento).", 400);
+      if (!L.ST.includes(v) || v === "exec" || v === "aos") return neg("Status inválido. Para concluir use 'Executada' (pede o fechamento).", 400);
+      if (d.status === "aos") return neg("Esta SS ainda está aguardando O.S. Marque primeiro que ela virou O.S.", 400);
       if (!podeStatus(u, d, row)) return neg("Seu perfil não pode mudar o status desta SS.");
       if (d.status === "exec" && d.fech) d.fechAnt = [...(d.fechAnt || []), d.fech].slice(-5), d.fech = null;
       if (d.status !== v) d.stAt = Date.now();
       d.status = v; ent.status = v;
+    } else if (acao === "os") { // a SS virou O.S. (número opcional) / corrigir número / desfazer
+      if (b.desfazer) {
+        if (!L.pode(u, "designar")) return neg("Só o responsável pode desfazer a O.S.");
+        if (d.status === "exec") return neg("SS executada: reabra antes de desfazer a O.S.", 400);
+        if (d.status !== "aos") d.stPrev = d.status;
+        d.os = null; d.status = "aos"; d.stAt = Date.now(); ent.txt = "Voltou para Aguardando O.S.";
+      } else {
+        if (!podeStatus(u, d, row)) return neg("Seu perfil não pode registrar a O.S. desta SS.");
+        const n = L.txt(b.n, 20), novo = d.status === "aos";
+        d.os = { n, por: u.nome, uid: u.id, at: Date.now() };
+        if (novo) {
+          const v = String(b.status || "");
+          d.status = L.ST.includes(v) && !["aos", "exec", "nn"].includes(v) ? v : d.stPrev && !["aos", "exec", "nn"].includes(d.stPrev) ? d.stPrev : "pen";
+          delete d.stPrev; d.stAt = Date.now(); ent.status = d.status;
+        }
+        ent.txt = novo ? "Virou O.S." + (n ? " nº " + n : "") : "Nº da O.S.: " + (n || "—");
+      }
     } else if (acao === "check") { // marca item do checklist
       if (!podeStatus(u, d, row) && !L.pode(u, "designar")) return neg("Seu perfil não pode marcar o checklist desta SS.");
       const i = Number(b.i);
@@ -87,6 +105,7 @@ module.exports = async function handler(req, res) {
       }
     } else if (acao === "fechar") {
       if (!L.pode(u, "fechar") || !podeStatus(u, d, row)) return neg("Seu perfil não pode concluir esta SS.");
+      if (d.status === "aos") return neg("Esta SS ainda está aguardando O.S. Marque primeiro que ela virou O.S.", 400);
       const t = L.txt(b.txt, 600);
       if (!t) return neg("Descreva o serviço realizado.", 400);
       const horas = Math.max(0, Math.min(999, Number(String(b.horas || "0").replace(",", ".")) || 0));

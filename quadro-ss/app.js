@@ -5,9 +5,9 @@
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const ls = { get(k) { try { return localStorage.getItem(k) || ""; } catch (e) { return ""; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }, del(k) { try { localStorage.removeItem(k); } catch (e) {} } };
-const ST = [["pen", "Pendente"], ["and", "Em andamento"], ["peca", "Aguardando peça"], ["parada", "Aguardando parada"], ["terc", "Aguardando terceiro"], ["exec", "Executada"], ["nn", "Não é mais necessária"]];
+const ST = [["aos", "Aguardando O.S."], ["pen", "Pendente"], ["and", "Em andamento"], ["peca", "Aguardando peça"], ["parada", "Aguardando parada"], ["terc", "Aguardando terceiro"], ["exec", "Executada"], ["nn", "Não é mais necessária"]];
 const ST_N = Object.fromEntries(ST);
-const ABERTOS = ["pen", "and", "peca", "parada", "terc"], AGUARD = ["peca", "parada", "terc"];
+const ABERTOS = ["aos", "pen", "and", "peca", "parada", "terc"], AGUARD = ["peca", "parada", "terc"];
 const PR = [["", "Sem prioridade"], ["urg", "Urgente"], ["imp", "Importante"], ["nor", "Normal"], ["bx", "Baixa"]];
 const PR_N = Object.fromEntries(PR);
 const PDOT = { "": "⚪", urg: "🔴", imp: "🟠", nor: "🟢", bx: "🔵" };
@@ -22,6 +22,7 @@ function setorCampo(nome, valor, vazio) {
   return `<span class="setorbox"><select name="${nome}" data-setor="1">${opts([["", vazio || "—"], ...SETORES.map(s => [s, s]), ["__outro", "Outro (digitar)…"]], outro ? "__outro" : v)}</select><input name="${nome}_outro" maxlength="40" placeholder="Digite o setor" value="${esc(outro ? v : "")}"${outro ? "" : " hidden"}></span>`;
 }
 const setorVal = (f, nome) => f[nome].value === "__outro" ? f[nome + "_outro"].value.trim() : f[nome].value;
+document.addEventListener("change", e => { const s = e.target.closest("[data-osel]"); if (!s) return; const i = s.parentNode.querySelector("input"); i.hidden = s.value !== "1"; if (!i.hidden) i.focus(); });
 document.addEventListener("change", e => { const s = e.target.closest("[data-solsel]"); if (!s) return; const i = s.parentNode.querySelector("input"); i.hidden = s.value !== "__outro"; if (!i.hidden) i.focus(); });
 document.addEventListener("change", e => { const s = e.target.closest("[data-setor]"); if (!s) return; const i = s.parentNode.querySelector("input"); i.hidden = s.value !== "__outro"; if (!i.hidden) i.focus(); });
 const PST = { aguardando: "Aguardando abertura", aberta: "SS aberta", devolvida: "Devolvida para você", cancelada: "Cancelada" };
@@ -274,7 +275,7 @@ function preservar(fn) {
   if (!salvo.size && !foco) return;
   roots.forEach(r => camposDe(r).forEach((el, i) => {
     const k = chaveCampo(el, i), x = salvo.get(k);
-    if (x) { if (el.type === "checkbox" || el.type === "radio") el.checked = x.c; else el.value = x.v; el.dataset.sujo = "1"; if (el.dataset.setor || el.dataset.solsel) { const i = el.parentNode.querySelector("input"); if (i) i.hidden = el.value !== "__outro"; } }
+    if (x) { if (el.type === "checkbox" || el.type === "radio") el.checked = x.c; else el.value = x.v; el.dataset.sujo = "1"; if (el.dataset.setor || el.dataset.solsel || el.dataset.osel) { const i = el.parentNode.querySelector("input"); if (i) i.hidden = el.value !== "__outro"; } }
     if (foco && foco.k === k && document.activeElement !== el) { el.focus({ preventScroll: true }); try { if (foco.a != null) el.setSelectionRange(foco.a, foco.b); } catch (e) {} }
   }));
   Object.keys(pend).forEach(mostrarFotosPend);
@@ -314,8 +315,8 @@ function allRows() {
   return CAD.concat(ex);
 }
 const rowById = id => allRows().find(r => r.id === id);
-const get = id => state[id] || { status: "pen", votos: {}, prio: "" };
-const stOf = id => get(id).status || "pen";
+const get = id => state[id] || { status: "aos", votos: {}, prio: "" };
+const stOf = id => get(id).status || "aos";
 const inicioDe = r => (r.extra && r.criado) || parseBR(r.data);
 function prazoDe(r) { const d = get(r.id); const h = SLA[d.prio || "nor"] || SLA.nor; return inicioDe(r) + h * 36e5; }
 function fimDe(r) { const d = get(r.id); return d.status === "exec" ? (d.fech && d.fech.at) || d.at || 0 : 0; }
@@ -335,8 +336,8 @@ function slaTag(r) {
   return "";
 }
 function counts(rs) {
-  const c = { ab: 0, and: 0, ag: 0, exec: 0, late: 0, urg: 0, imp: 0 };
-  rs.forEach(r => { const s = stOf(r.id); if (ABERTOS.includes(s)) { c.ab++; const p = get(r.id).prio; if (p === "urg") c.urg++; if (p === "imp") c.imp++; if (atrasada(r)) c.late++; } if (s === "and") c.and++; if (AGUARD.includes(s)) c.ag++; if (s === "exec") c.exec++; });
+  const c = { ab: 0, os: 0, and: 0, ag: 0, exec: 0, late: 0, urg: 0, imp: 0 };
+  rs.forEach(r => { const s = stOf(r.id); if (s === "aos") c.os++; if (ABERTOS.includes(s)) { c.ab++; const p = get(r.id).prio; if (p === "urg") c.urg++; if (p === "imp") c.imp++; if (atrasada(r)) c.late++; } if (s === "and") c.and++; if (AGUARD.includes(s)) c.ag++; if (s === "exec") c.exec++; });
   return c;
 }
 
@@ -351,6 +352,7 @@ function previa(id, acao, x) {
   if (acao === "status") d.status = x.valor;
   if (acao === "designar") { const u = USERS.find(y => y.id === x.uid); d.exec = u ? { id: u.id, nome: u.nome } : null; }
   if (acao === "programar") { d.prog = x.dia; if (x.uid !== undefined) { const u = USERS.find(y => y.id === x.uid); d.exec = u ? { id: u.id, nome: u.nome } : null; } }
+  if (acao === "os") { d.os = { n: x.n || "", por: ME.nome }; if (d.status === "aos") d.status = x.status || "pen"; }
   if (acao === "check" && d.chk && d.chk[x.i]) d.chk[x.i] = { ...d.chk[x.i], ok: !!x.ok, por: ME.nome };
   const c = {}; Object.values(d.votos).forEach(v => { if (v && PESO[v.p]) c[v.p] = (c[v.p] || 0) + 1; });
   let w = ""; Object.keys(c).forEach(p => { if (!w || c[p] > c[w] || (c[p] === c[w] && PESO[p] > PESO[w])) w = p; });
@@ -360,7 +362,7 @@ function previa(id, acao, x) {
 async function acaoSS(id, acao, extra) {
   busy++;
   const antes = state[id];
-  if (["voto", "oficial", "obs", "area", "status", "designar", "programar", "check"].includes(acao)) { state[id] = previa(id, acao, extra || {}); render(); }
+  if (["voto", "oficial", "obs", "area", "status", "designar", "programar", "check", "os"].includes(acao)) { state[id] = previa(id, acao, extra || {}); render(); }
   try {
     const j = await post("/api/ss", { id, acao, ...extra });
     state[id] = j.doc; REV = "";
@@ -369,9 +371,27 @@ async function acaoSS(id, acao, extra) {
   finally { busy--; }
 }
 function mudarStatus(id, v) {
+  if (stOf(id) === "aos" && v !== "aos") return abrirOS(id, v);
+  if (v === "aos") return toast(pode("designar") ? "Para voltar a Aguardando O.S., use “Desfazer O.S.” no painel da SS." : "Só o responsável pode voltar a SS para Aguardando O.S.", 5000);
   if (v === "exec") return abrirFechamento(id);
   toast("Status: " + esc(ST_N[v]));
   acaoSS(id, "status", { valor: v }).catch(() => {});
+}
+// a SS virou O.S.: número opcional e o status com que ela começa
+function abrirOS(id, depois) {
+  const r = rowById(id); if (!r) return;
+  if (!podeStatus(r)) return toast("Seu perfil não pode registrar a O.S. desta SS.");
+  const d = get(id), ini = depois && !["aos", "exec", "nn"].includes(depois) ? depois : d.stPrev && !["aos", "exec", "nn"].includes(d.stPrev) ? d.stPrev : "pen";
+  abrirModal(`<div class="mhead"><div><h2>SS ${esc(r.ss)} virou O.S.?</h2><span class="mut small">${esc(String(r.desc).slice(0, 140))}</span></div><button class="x" data-fechar aria-label="Fechar">×</button></div>
+<form class="mbody" id="fos"><div class="grid2"><label class="fld"><span>Nº da O.S. (se tiver)</span><input name="n" maxlength="20" inputmode="numeric" placeholder="Ex.: 45871" value="${esc((d.os && d.os.n) || "")}"></label>
+<label class="fld"><span>Começa como</span><select name="st">${opts(ST.filter(x => ABERTOS.includes(x[0]) && x[0] !== "aos"), ini)}</select></label></div>
+${depois === "exec" ? `<p class="mut small" style="margin:0">Depois de confirmar, abre o fechamento para registrar o serviço feito.</p>` : ""}
+<p class="mut small" style="margin:0">Se ainda não virou O.S., é só fechar: a SS continua em “Aguardando O.S.”.</p>
+<div class="acts"><button class="btn pri" type="submit">Sim, virou O.S.</button><button class="btn" type="button" data-fechar>Ainda não</button></div></form>`, true);
+  $("fos").addEventListener("submit", async e => {
+    e.preventDefault(); const f = e.target; fecharModal(true);
+    try { await acaoSS(id, "os", { n: f.n.value, status: f.st.value }); toast("SS " + esc(r.ss) + " virou O.S." + (f.n.value.trim() ? " nº " + esc(f.n.value.trim()) : "") + "."); if (depois === "exec") abrirFechamento(id); } catch (err) {}
+  });
 }
 function abrirFechamento(id) {
   const r = rowById(id);
@@ -416,8 +436,9 @@ function ordenar(rs) {
 }
 function linhaHTML(r) {
   const d = get(r.id), st = d.status || "pen", p = d.prio || "";
-  const tags = slaTag(r) + (d.prog && ABERTOS.includes(st) ? `<span class="tag${d.prog < hojeISO() ? " bad" : d.prog === hojeISO() ? " good" : ""}">📅 ${d.prog === hojeISO() ? "hoje" : esc(brISO(d.prog))}</span>` : "") + (d.exec ? `<span class="tag info">${esc(d.exec.nome)}</span>` : "") + (d.prioOf ? `<span class="tag good">Prioridade oficial</span>` : "") + (d.div && !d.prioOf ? `<span class="tag warn">Votos divergentes</span>` : "") + (r.extra ? `<span class="tag">Pelo painel</span>` : "") + (d.ncom ? `<span class="tag">${d.ncom} coment.</span>` : "") + ((d.fotos || []).length ? `<span class="tag">${d.fotos.length} foto(s)</span>` : "");
-  const sel = podeStatus(r) ? `<select class="sts s-${st}" data-st="${esc(r.id)}" aria-label="Status">${opts(ST, st)}</select>` : `<span class="tag">${esc(ST_N[st])}</span>`;
+  const tags = (d.os && d.os.n ? `<span class="tag">O.S. ${esc(d.os.n)}</span>` : "") + slaTag(r) + (d.prog && ABERTOS.includes(st) ? `<span class="tag${d.prog < hojeISO() ? " bad" : d.prog === hojeISO() ? " good" : ""}">📅 ${d.prog === hojeISO() ? "hoje" : esc(brISO(d.prog))}</span>` : "") + (d.exec ? `<span class="tag info">${esc(d.exec.nome)}</span>` : "") + (d.prioOf ? `<span class="tag good">Prioridade oficial</span>` : "") + (d.div && !d.prioOf ? `<span class="tag warn">Votos divergentes</span>` : "") + (r.extra ? `<span class="tag">Pelo painel</span>` : "") + (d.ncom ? `<span class="tag">${d.ncom} coment.</span>` : "") + ((d.fotos || []).length ? `<span class="tag">${d.fotos.length} foto(s)</span>` : "");
+  const sel = st === "aos" ? (podeStatus(r) ? `<button type="button" class="btn sm osbtn" data-os="${esc(r.id)}">Virou O.S.?</button>` : `<span class="tag warn">Aguardando O.S.</span>`)
+    : podeStatus(r) ? `<select class="sts s-${st}" data-st="${esc(r.id)}" aria-label="Status">${opts(ST.filter(x => x[0] !== "aos"), st)}</select>` : `<span class="tag">${esc(ST_N[st])}</span>`;
   return `<article class="r${p === "urg" && ABERTOS.includes(st) ? " cu" : ""}" data-s="${st}" data-id="${esc(r.id)}">
 <div class="rm" data-open="${esc(r.id)}"><div class="no c-no">SS ${esc(r.ss)}<small>${esc(r.data)}</small></div>
 <div class="c-ds"><p class="d">${esc(r.desc)}</p><div class="meta"><span>${esc(r.sol)}</span><span class="sep">${esc(setorOf(r.of).join(" / "))}</span>${areaDe(r) ? `<span class="sep">${esc(areaTxt(areaDe(r)))}</span>` : ""}${tags}</div></div>
@@ -431,6 +452,7 @@ function listaHTML(rs, lim, vazio) {
 function ligarLista(el) {
   el.addEventListener("click", e => {
     if (e.target.closest("select")) return;
+    const o2 = e.target.closest("[data-os]"); if (o2) { abrirOS(o2.dataset.os); return; }
     if (e.target.closest("[data-mais]")) { F.lim += 60; render(); return; }
     const o = e.target.closest("[data-open]"); if (o) abrirPainel(o.dataset.open);
   });
@@ -482,7 +504,7 @@ function rQuadro() {
   $("far").innerHTML = opts([["", "Área: todas"], ...AREAS.filter(a => ars.has(a)).map(a => [a, areaTxt(a)]), ...[...ars].filter(a => !AREAS.includes(a)).map(a => [a, a])], F.ar);
   $("fo").innerHTML = opts([["", "Setor: todos"], ...[...SETORES, ...uniq([...sets].filter(s => !SETORES.includes(s) && s !== "Sem setor")), "Sem setor"].filter(s => sets.has(s)).map(s => [s, s])], F.set);
   const c = counts(rs), t = (cls, n, l, f) => `<button type="button" class="tile ${cls}" data-f="${f}" aria-pressed="${f === F.st + "|" + F.pr || (f === F.st + "|" && !F.pr)}"><b>${n}</b><span>${l}</span></button>`;
-  $("board").innerHTML = t("", c.ab, "Em aberto", "abertos|") + t("t-run", c.and, "Em andamento", "and|") + t("t-wait", c.ag, "Aguardando", "aguard|") + t("t-late", c.late, "Atrasadas", "late|") + t("t-urg", c.urg, "Urgentes em aberto", "abertos|urg") + t("t-imp", c.imp, "Importantes em aberto", "abertos|imp") + t("t-ok", c.exec, "Executadas", "exec|");
+  $("board").innerHTML = t("", c.ab, "Em aberto", "abertos|") + t("t-os", c.os, "Aguardando O.S.", "aos|") + t("t-run", c.and, "Em andamento", "and|") + t("t-wait", c.ag, "Aguardando", "aguard|") + t("t-late", c.late, "Atrasadas", "late|") + t("t-urg", c.urg, "Urgentes em aberto", "abertos|urg") + t("t-imp", c.imp, "Importantes em aberto", "abertos|imp") + t("t-ok", c.exec, "Executadas", "exec|");
   const tot = rs.length, nn = rs.filter(r => stOf(r.id) === "nn").length, pc = n => (n / tot * 100).toFixed(2) + "%";
   $("bar").innerHTML = `<i style="width:${pc(c.exec)};background:#4caf2f"></i><i style="width:${pc(c.and)};background:#3b82f6"></i><i style="width:${pc(c.ag)};background:#8b5cf6"></i><i style="width:${pc(nn)};background:#9aa0a6"></i>`;
   $("barlbl").textContent = `${Math.round((c.exec + nn) / tot * 100)}% resolvidas · ${tot} SS`;
@@ -496,8 +518,8 @@ function rQuadro() {
 
 function exportar(rs) {
   const cel = v => { v = String(v ?? ""); return /[;"\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
-  const L = [["SS", "Data", "Solicitante", "Descrição", "Equipamento", "Área", "Setor", "Status", "Prioridade", "Prioridade oficial", "Executante", "Prazo", "Atrasada", "Serviço realizado", "Horas", "Peças", "Concluída em", "Observação", "Atualizado por", "Atualizado em"]];
-  rs.forEach(r => { const d = get(r.id), f = d.fech || {}; L.push([r.ss, r.data, r.sol, r.desc, tagsOf(r).join(" "), areaTxt(areaDe(r)), setorOf(r.of).join(" / "), ST_N[d.status || "pen"], PR_N[d.prio || ""], d.prioOf ? "Sim" : "", d.exec ? d.exec.nome : "", ABERTOS.includes(d.status || "pen") ? when(prazoDe(r)) : "", atrasada(r) ? "Sim" : "", f.txt || "", f.horas || "", f.pecas || "", f.at ? when(f.at) : "", d.obs || "", d.by || "", d.at ? when(d.at) : ""]); });
+  const L = [["SS", "Data", "Solicitante", "Descrição", "Equipamento", "Área", "Setor", "Status", "Nº O.S.", "Prioridade", "Prioridade oficial", "Executante", "Prazo", "Atrasada", "Serviço realizado", "Horas", "Peças", "Concluída em", "Observação", "Atualizado por", "Atualizado em"]];
+  rs.forEach(r => { const d = get(r.id), f = d.fech || {}; L.push([r.ss, r.data, r.sol, r.desc, tagsOf(r).join(" "), areaTxt(areaDe(r)), setorOf(r.of).join(" / "), ST_N[stOf(r.id)], d.os ? (d.os.n || "Sim") : "", PR_N[d.prio || ""], d.prioOf ? "Sim" : "", d.exec ? d.exec.nome : "", ABERTOS.includes(stOf(r.id)) ? when(prazoDe(r)) : "", atrasada(r) ? "Sim" : "", f.txt || "", f.horas || "", f.pecas || "", f.at ? when(f.at) : "", d.obs || "", d.by || "", d.at ? when(d.at) : ""]); });
   const blob = new Blob(["\ufeff" + L.map(l => l.map(cel).join(";")).join("\r\n")], { type: "text/csv;charset=utf-8" });
   const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "quadro-ss-" + new Date().toLocaleDateString("pt-BR").replace(/\//g, "-") + ".csv";
   document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
@@ -555,7 +577,10 @@ ${tags.length ? `<div><span>Equipamento</span>${tags.map(t => `<a href="#equip/$
 <div><span>Programada para</span>${pode("designar") ? `<input type="date" id="pprog" data-ja value="${esc(d.prog || "")}" style="height:34px">` : esc(d.prog ? brISO(d.prog, 1) : "—")}</div>
 <div><span>Executante</span>${pode("designar") ? `<select id="pexec" data-ja style="height:34px">${opts([["", "— ninguém —"], ...execs.map(u => [u.id, u.nome + (u.setor ? " · " + u.setor : "")])], d.exec ? d.exec.id : "")}</select>` : esc(d.exec ? d.exec.nome : "—")}</div>
 </div>
-<div class="acts" style="margin-top:12px"><label class="fld" style="min-width:220px">Status${podeStatus(r) ? `<select class="sts s-${st}" id="pst" data-ja>${opts(ST, st)}</select>` : `<span class="tag" style="justify-self:start">${esc(ST_N[st])}</span>`}</label></div></div>
+<div class="acts" style="margin-top:12px;align-items:flex-end">${st === "aos"
+  ? `<div class="osbox"><b>Aguardando O.S.</b><span class="mut small">Os status (em andamento, executada…) liberam quando a SS virar O.S.</span>${podeStatus(r) ? `<button class="btn pri sm" id="posbtn" type="button">Virou O.S.</button>` : ""}</div>`
+  : `<label class="fld" style="min-width:220px">Status${podeStatus(r) ? `<select class="sts s-${st}" id="pst" data-ja>${opts(ST.filter(x => x[0] !== "aos"), st)}</select>` : `<span class="tag" style="justify-self:start">${esc(ST_N[st])}</span>`}</label>
+<div class="small"><span class="mut">O.S.</span> <b>${d.os && d.os.n ? esc(d.os.n) : d.os && d.os.auto ? "—" : "sem número"}</b>${podeStatus(r) ? ` <button class="link" id="posed" type="button">${d.os && d.os.n ? "corrigir nº" : "informar nº"}</button>` : ""}${pode("designar") && st !== "exec" ? ` · <button class="link" id="posdes" type="button">desfazer O.S.</button>` : ""}</div>`}</div></div>
 
 <div class="sec"><h4>Prioridade</h4><div class="grid2">
 <label class="fld"><span>Seu voto</span><select id="pvoto" data-ja>${opts(PRD.map(([v, t]) => [v, v ? t : "Não votei"]), meuVoto)}</select></label>
@@ -581,6 +606,9 @@ ${d.fech ? `<div class="sec"><h4>Fechamento</h4><p style="margin:0 0 8px">${esc(
   if (ativo && $(ativo)) $(ativo).focus();
   const on = (i, ev, fn) => { const x = $(i); if (x) x.addEventListener(ev, fn); };
   on("pst", "change", e => mudarStatus(id, e.target.value));
+  on("posbtn", "click", () => abrirOS(id));
+  on("posed", "click", () => { const n = prompt("Nº da O.S.:", (d.os && d.os.n) || ""); if (n !== null) acaoSS(id, "os", { n }).then(() => toast("Nº da O.S. salvo.")).catch(() => {}); });
+  on("posdes", "click", async () => { if (await confirmar("Desfazer O.S.?", "A SS volta para “Aguardando O.S.” e os status ficam bloqueados até marcar de novo.", "Sim, desfazer")) { abrirPainel(id); acaoSS(id, "os", { desfazer: 1 }).then(() => toast("SS voltou para Aguardando O.S.")).catch(() => {}); } });
   on("pvoto", "change", e => acaoSS(id, "voto", { valor: e.target.value }).then(() => toast("Voto registrado.")));
   on("pofi", "change", e => acaoSS(id, "oficial", { valor: e.target.value }).then(() => toast("Prioridade oficial atualizada.")));
   on("parea", "change", e => acaoSS(id, "area", { valor: e.target.value }).then(() => toast("Área atualizada.")));
@@ -853,7 +881,8 @@ function gPedidos() {
 <label class="fld"><span>Setor</span>${setorCampo("of", p.oficina || "")}</label>
 <label class="fld"><span>Área</span><select name="area">${areaOpts(p.area || "")}</select></label>
 <label class="fld"><span>Prioridade</span><select name="prio">${opts(PRD, p.prio || "")}</select></label>
-<label class="fld"><span>Executante</span><select name="exec">${opts([["", "— definir depois —"], ...execs.map(u => [u.id, u.nome])], "")}</select></label></div>
+<label class="fld"><span>Executante</span><select name="exec">${opts([["", "— definir depois —"], ...execs.map(u => [u.id, u.nome])], "")}</select></label>
+<label class="fld"><span>Já virou O.S.?</span><span class="setorbox"><select name="virouOS" data-osel="1">${opts([["", "Não, aguardando O.S."], ["1", "Sim, já é O.S."]], "")}</select><input name="os" maxlength="20" inputmode="numeric" placeholder="Nº da O.S. (opcional)" hidden></span></label></div>
 <label class="fld"><span>Recado para quem pediu (obrigatório para devolver)</span><input name="resp" maxlength="300" placeholder="Ex.: informe o TAG do equipamento"></label>
 <div class="acts"><button class="btn pri" type="submit" value="abrir">Registrar SS aberta</button><button class="btn" type="submit" value="devolver">Devolver</button><button class="btn dan" type="submit" value="cancelar">Cancelar</button></div></form></article>`).join("") : `<div class="card empty">Nenhum pedido aguardando.</div>`}</div>
 <h3>Abertas recentemente</h3><div class="stack">${ab.length ? ab.map(p => { const w = waLink(p, p.ss); return `<article class="card ped" data-s="aberta">${head(p)}<div class="hd" style="margin-top:6px"><span class="ssno">SS ${esc(p.ss)}</span><span class="mut small">aberta ${esc(when(p.aberto))} por ${esc(p.por || "")}</span></div><div class="acts" style="margin-top:8px">${w ? `<a class="btn wa sm" href="${esc(w)}" target="_blank" rel="noopener">Avisar quem pediu</a>` : `<span class="mut small">Sem celular cadastrado: a pessoa vê o número em "Meus pedidos".</span>`}<a class="btn sm" href="${esc(grupoLink(p))}" target="_blank" rel="noopener">Compartilhar no grupo</a></div></article>`; }).join("") : `<div class="card empty">Nenhuma ainda.</div>`}</div>
@@ -863,6 +892,7 @@ function gPedidos() {
 <label class="fld"><span>Quem pediu</span><span class="setorbox"><select name="solId" data-solsel="1">${opts([...USERS.filter(x => x.ativo !== false).sort((a, b) => a.nome.localeCompare(b.nome, "pt")).map(x => [x.id, x.nome + (x.setor ? " · " + x.setor : "")]), ["__outro", "Outra pessoa (digitar)…"]], ME.id)}</select><input name="sol" maxlength="40" placeholder="Nome de quem pediu" hidden></span></label><label class="fld"><span>Área</span><select name="area">${areaOpts("")}</select></label></div>
 <label class="fld"><span>Descrição *</span><textarea name="desc" maxlength="600"></textarea></label>
 <div class="grid3"><label class="fld"><span>Setor</span>${setorCampo("of", "")}</label><label class="fld"><span>Prioridade</span><select name="prio">${opts(PRD, "")}</select></label><label class="fld"><span>Executante</span><select name="exec">${opts([["", "— definir depois —"], ...execs.map(u => [u.id, u.nome])], "")}</select></label></div>
+<label class="fld" style="max-width:420px"><span>Já virou O.S.?</span><span class="setorbox"><select name="virouOS" data-osel="1">${opts([["", "Não, aguardando O.S."], ["1", "Sim, já é O.S."]], "")}</select><input name="os" maxlength="20" inputmode="numeric" placeholder="Nº da O.S. (opcional)" hidden></span></label>
 <div class="acts"><button class="btn pri" type="submit">Cadastrar no quadro</button></div></form><datalist id="dl-tags2">${tagsConhecidas().map(t => `<option value="${esc(t)}">`).join("")}</datalist>`;
   carregarFotos(B);
   B.addEventListener("click", e => { const o = e.target.closest(".dupbox [data-open]"); if (o) abrirPainel(o.dataset.open); });
@@ -874,7 +904,7 @@ function gPedidos() {
     if (a === "cancelar" && !(await confirmar("Cancelar este pedido?", "Ele sai da fila de abertura e quem pediu vê o pedido como cancelado" + (f.resp.value.trim() ? ", com o seu recado." : ". Se quiser explicar o motivo, escreva no campo de recado antes."), "Sim, cancelar pedido", true))) return;
     f.querySelectorAll("button").forEach(b => (b.disabled = true));
     try {
-      const j = await post("/api/pedidos", { acao: a, id, ss: f.ss.value, oficina: setorVal(f, "of"), area: f.area.value, prio: f.prio.value, exec: f.exec.value, resp: f.resp.value });
+      const j = await post("/api/pedidos", { acao: a, id, ss: f.ss.value, oficina: setorVal(f, "of"), area: f.area.value, prio: f.prio.value, exec: f.exec.value, resp: f.resp.value, virouOS: f.virouOS.value, os: f.os.value });
       REV = ""; loadQuadro(); esquecer(f.id); sincronizarPedido(j.pedido);
       if (a === "abrir") { const w = waLink(j.pedido, j.pedido.ss); toast(`SS ${esc(j.pedido.ss)} registrada.${w ? ` <a href="${esc(w)}" target="_blank" rel="noopener" style="color:inherit;font-weight:700">Avisar no WhatsApp</a>` : ""}`, 9000); }
       else toast(a === "devolver" ? "Pedido devolvido." : "Pedido cancelado.");
@@ -885,9 +915,9 @@ function gPedidos() {
     if (!f.ss.value.trim() || !f.desc.value.trim()) return toast("Preencha o número e a descrição.");
     const outro = f.solId.value === "__outro";
     if (outro && !f.sol.value.trim()) { f.sol.focus(); return toast("Digite o nome de quem pediu."); }
-    try { const j = await post("/api/pedidos", { acao: "nova_ss", ss: f.ss.value, tag: f.tag.value, solId: outro ? "" : f.solId.value, sol: outro ? f.sol.value : "", area: f.area.value, oficina: setorVal(f, "of"), desc: f.desc.value, prio: f.prio.value, exec: f.exec.value });
+    try { const j = await post("/api/pedidos", { acao: "nova_ss", ss: f.ss.value, tag: f.tag.value, solId: outro ? "" : f.solId.value, sol: outro ? f.sol.value : "", area: f.area.value, oficina: setorVal(f, "of"), desc: f.desc.value, prio: f.prio.value, exec: f.exec.value, virouOS: f.virouOS.value, os: f.os.value });
       const av = j.avisoSolicitante === "enviado" ? " Quem pediu foi avisado por e-mail." : j.avisoSolicitante === "sem e-mail" ? " Quem pediu não tem e-mail cadastrado (só vê em Meus pedidos)." : j.avisoSolicitante ? " Não foi possível enviar o e-mail para quem pediu." : "";
-      toast("SS " + esc(f.ss.value) + " cadastrada no quadro." + av, 7000); esquecer("fnova"); if (j.pedido) sincronizarPedido(j.pedido); if ($("fnova")) { $("fnova").solId.value = ME.id; $("fnova").sol.hidden = true; } REV = ""; loadQuadro(); }
+      toast("SS " + esc(f.ss.value) + " cadastrada no quadro." + av, 7000); esquecer("fnova"); if (j.pedido) sincronizarPedido(j.pedido); if ($("fnova")) { $("fnova").solId.value = ME.id; $("fnova").sol.hidden = true; $("fnova").os.hidden = true; } REV = ""; loadQuadro(); }
     catch (err) { toast(esc(err.message)); }
   });
 }
@@ -1145,7 +1175,7 @@ function rTv() {
   const col = (t, cls, lista, vazio, n) => `<section class="tvc ${cls}"><h3>${t}<span>${lista.length}</span></h3>${lista.length ? lista.slice(0, n || 7).map(item).join("") + (lista.length > (n || 7) ? `<p class="tvmais">+ ${lista.length - (n || 7)} no quadro</p>` : "") : `<p class="tvvazio">${vazio}</p>`}</section>`;
   const agora = new Date();
   el.innerHTML = `<header class="tvtop"><div class="brand"><span class="mk"><i></i></span><div><b>Quadro de SS</b><small>Manutenção · Biodiesel</small></div></div>
-<div class="tvk">${[[ab.length, "Em aberto", ""], [crit.filter(r => get(r.id).prio === "urg").length, "Urgentes", "u"], [ab.filter(atrasada).length, "Atrasadas", "u"], [andam.length, "Em andamento", "r"], [par.length, "Paradas aguardando", "w"], [feitasHoje.length, "Concluídas hoje", "g"]].map(([n, l, c]) => `<div class="${c}"><b>${n}</b><span>${l}</span></div>`).join("")}</div>
+<div class="tvk">${[[ab.length, "Em aberto", ""], [ab.filter(r => stOf(r.id) === "aos").length, "Aguardando O.S.", "w"], [crit.filter(r => get(r.id).prio === "urg").length, "Urgentes", "u"], [ab.filter(atrasada).length, "Atrasadas", "u"], [andam.length, "Em andamento", "r"], [par.length, "Paradas aguardando", "w"], [feitasHoje.length, "Concluídas hoje", "g"]].map(([n, l, c]) => `<div class="${c}"><b>${n}</b><span>${l}</span></div>`).join("")}</div>
 <div class="tvclock"><b>${agora.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}</b><span>${agora.toLocaleDateString("pt-BR", { weekday: "long", day: "2-digit", month: "long" })}</span></div>
 <div class="tvbtn"><button type="button" class="btn sm" id="tvfull">Tela cheia</button><a class="btn sm" href="#quadro">Sair</a></div></header>
 <div class="tvgrid">${col("Urgentes e atrasadas", "c1", crit, "Nenhuma urgente ou atrasada 👍")}${col("Programação de hoje", "c2", prog, "Nada programado para hoje.", 8)}${col("Em andamento", "c3", andam, "Nenhuma em andamento.")}</div>

@@ -100,7 +100,8 @@ module.exports = async function handler(req, res) {
       const ent = { id, ss, tipo: "aberta", by: u.nome, uid: u.id, at: Date.now() };
       const doc = L.consenso({
         status: "pen", obs: "", by: u.nome, uid: u.id, at: Date.now(), votos, prioOf, area,
-        exec: alvo && alvo.ativo !== false ? { id: alvo.id, nome: alvo.nome } : null, fotos, stAt: Date.now(), ...(chk && chk.length ? { chk } : {}),
+        exec: alvo && alvo.ativo !== false ? { id: alvo.id, nome: alvo.nome } : null, fotos, stAt: Date.now(),
+        ...(b.virouOS ? { os: { n: L.txt(b.os, 20), por: u.nome, uid: u.id, at: Date.now() } } : { status: "aos" }), ...(chk && chk.length ? { chk } : {}),
         ref: { ss, desc: desc.slice(0, 300), sol, of: L.setorOf(of).join(" / "), area }, h: [ent],
       });
       const esc = [["HSET", "extras", id, JSON.stringify(extra)], ["HSET", "ss", id, JSON.stringify(doc)], ["LPUSH", "historico", JSON.stringify(ent)]];

@@ -163,3 +163,15 @@ NOVIDADES
 - Registro: Gestão > Registro (só administrador). Quem entrou, PIN errado,
   mudanças em SS, pedidos, usuários e configurações, com aparelho e IP.
   Filtros por pessoa, tipo e data, e botão Baixar Excel.
+
+ETAPA DE O.S. (v6.1)
+- Toda SS começa em "Aguardando O.S.". O botão "Virou O.S.?" (lista, painel ou
+  arrastando no Kanban) pede o nº da O.S. (opcional) e com qual status ela começa.
+  Só depois liberam Pendente, Em andamento, Aguardando…, Executada.
+- Quem marca: executante (as designadas a ele ou do setor dele), responsável e
+  administrador. O responsável pode "desfazer O.S." no painel.
+- SS que já estavam como Executada ou "Não é mais necessária" contam como O.S.
+  As demais antigas voltam para "Aguardando O.S."; ao marcar a O.S., elas
+  retomam a situação que tinham antes (ex.: Em andamento).
+- Na abertura (Gestão > Pedidos e SS direta) dá para marcar "Já virou O.S.".
+- A planilha ganha a coluna "Nº O.S." na aba Quadro (precisa do Apps Script v6).

@@ -7,14 +7,14 @@
  */
 const SEGREDO = 'TROQUE-ESTA-SENHA';
 
-const ST = { pen: 'Pendente', and: 'Em andamento', peca: 'Aguardando peça', parada: 'Aguardando parada', terc: 'Aguardando terceiro', exec: 'Executada', nn: 'Não é mais necessária' };
+const ST = { aos: 'Aguardando O.S.', pen: 'Pendente', and: 'Em andamento', peca: 'Aguardando peça', parada: 'Aguardando parada', terc: 'Aguardando terceiro', exec: 'Executada', nn: 'Não é mais necessária' };
 const PR = { '': '', urg: 'Urgente', imp: 'Importante', nor: 'Normal', bx: 'Baixa' };
 const PS = { aguardando: 'Aguardando abertura', aberta: 'SS aberta', devolvida: 'Devolvida', cancelada: 'Cancelada' };
 const PERFIS = { solicitante: 'Solicitante', executante: 'Executante', responsavel: 'Responsável', gestor: 'Gestor', admin: 'Administrador' };
 
 // Abas criadas automaticamente. Colunas A e B são do sistema (B fica oculta); as demais são só para leitura.
 const ABAS = {
-  ss: { nome: 'Quadro', cols: ['Chave', 'Dados (não editar)', 'Nº SS', 'Descrição', 'Solicitante', 'Setor', 'Área', 'Status', 'Prioridade', 'Prioridade oficial?', 'Votos', 'Executante', 'Serviço realizado', 'Horas', 'Peças', 'Observação', 'Atualizado por', 'Atualizado em'] },
+  ss: { nome: 'Quadro', cols: ['Chave', 'Dados (não editar)', 'Nº SS', 'Descrição', 'Solicitante', 'Setor', 'Área', 'Status', 'Prioridade', 'Prioridade oficial?', 'Votos', 'Executante', 'Serviço realizado', 'Horas', 'Peças', 'Observação', 'Atualizado por', 'Atualizado em', 'Nº O.S.'] },
   extras: { nome: 'SS novas', cols: ['Chave', 'Dados (não editar)', 'Nº SS', 'Data', 'Solicitante', 'Equipamento', 'Área', 'Descrição', 'Oficina'] },
   pedidos: { nome: 'Pedidos', cols: ['Chave', 'Dados (não editar)', 'Pedido em', 'Nome', 'Celular', 'Equipamento', 'Área', 'Local', 'Descrição', 'Oficina', 'Prioridade', 'Situação', 'Nº SS', 'Recado do responsável', 'Tratado por', 'Fotos'] },
   usuarios: { nome: 'Usuários', cols: ['Chave', 'Dados (não editar)', 'Nome', 'Login', 'Perfil', 'Setor', 'Celular', 'E-mail', 'Ativo'] },
@@ -73,7 +73,7 @@ function legivel(chave, o) {
   if (chave === 'ss') {
     const r = o.ref || {}, f = o.fech || {};
     const votos = Object.keys(o.votos || {}).map(k => o.votos[k].n + ': ' + (PR[o.votos[k].p] || '')).join(', ');
-    return [r.ss || '', r.desc || '', r.sol || '', r.of || '', o.area || r.area || '', ST[o.status] || '', PR[o.prio] || '', o.prioOf ? 'Sim' : '', votos, o.exec ? o.exec.nome : '', f.txt || '', f.horas || '', f.pecas || '', o.obs || '', o.by || '', data(o.at)];
+    return [r.ss || '', r.desc || '', r.sol || '', r.of || '', o.area || r.area || '', ST[o.status] || '', PR[o.prio] || '', o.prioOf ? 'Sim' : '', votos, o.exec ? o.exec.nome : '', f.txt || '', f.horas || '', f.pecas || '', o.obs || '', o.by || '', data(o.at), o.os ? (o.os.n || 'Sim') : ''];
   }
   if (chave === 'extras') return [o.ss || '', o.data || '', o.sol || '', o.tag || '', o.area || '', o.desc || '', o.of || ''];
   if (chave === 'pedidos') return [data(o.criado), o.nome || '', o.fone || '', o.tag || '', o.area || '', o.local || '', o.desc || '', o.oficina || '', PR[o.prio] || '', PS[o.status] || o.status || '', o.ss || '', o.resp || '', o.por || '', (o.fotos || []).length || ''];

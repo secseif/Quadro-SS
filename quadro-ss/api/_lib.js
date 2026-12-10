@@ -273,9 +273,9 @@ function aparelho(req) {
 }
 
 // ---------------------------------------------------------------- regras de SS
-const ST = ["pen", "and", "peca", "parada", "terc", "exec", "nn"];
-const ST_NOME = { pen: "Pendente", and: "Em andamento", peca: "Aguardando peça", parada: "Aguardando parada", terc: "Aguardando terceiro", exec: "Executada", nn: "Não é mais necessária" };
-const ABERTOS = ["pen", "and", "peca", "parada", "terc"];
+const ST = ["aos", "pen", "and", "peca", "parada", "terc", "exec", "nn"];
+const ST_NOME = { aos: "Aguardando O.S.", pen: "Pendente", and: "Em andamento", peca: "Aguardando peça", parada: "Aguardando parada", terc: "Aguardando terceiro", exec: "Executada", nn: "Não é mais necessária" };
+const ABERTOS = ["aos", "pen", "and", "peca", "parada", "terc"];
 const PR = ["", "urg", "imp", "nor", "bx"];
 const PR_NOME = { "": "Sem prioridade", urg: "Urgente", imp: "Importante", nor: "Normal", bx: "Baixa" };
 const PESO = { urg: 4, imp: 3, nor: 2, bx: 1 };
@@ -295,6 +295,12 @@ function migrar(cur) {
   const d = cur ? { ...cur } : { status: "pen", obs: "" };
   if (!d.votos) { d.votos = {}; if (d.prio && d.by) d.votos[chave(d.by)] = { n: d.by, p: d.prio, at: d.at || Date.now() }; }
   if (!ST.includes(d.status)) d.status = "pen";
+  // etapa de O.S.: a SS só ganha status de execução depois de virar O.S.
+  // (as já executadas ou "não é mais necessária" contam como resolvidas)
+  if (!d.os && d.status !== "aos") {
+    if (d.status === "exec" || d.status === "nn") d.os = { n: "", auto: true };
+    else { d.stPrev = d.status; d.status = "aos"; }
+  }
   d.prioOf = d.prioOf || "";
   return consenso(d);
 }
