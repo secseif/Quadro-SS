@@ -221,3 +221,12 @@ AVISOS POR E-MAIL PARA QUEM PEDIU (v7.1)
      e marca "quem pediu: já feito" na SS. Não = pergunta de novo depois de
      X dias (no máximo 3 vezes).
 - Cada aviso sai uma vez só por pedido/SS.
+
+IMPORTAÇÃO DO GATEC – COMO LIGA AS SS (v7.2)
+- A ligação é pelo NÚMERO DA SS (coluna "Número SS"). Descrição, nome do
+  solicitante e equipamento não precisam ser iguais.
+- SS de outros setores da usina (números que não estão no quadro) são ignoradas.
+- "Trazer para o quadro as SS que ainda não estão nele" usa a coluna C. Custo:
+  vem escolhido o 2130 (Biodiesel); o sistema lembra a última escolha.
+- A janela mostra as SS do quadro aguardando O.S. que não apareceram no
+  relatório (útil para achar número digitado errado).

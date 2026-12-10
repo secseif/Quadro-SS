@@ -1092,7 +1092,7 @@ function interpretarGatec(linhas) {
   const tam = +Object.entries(cont).sort((a, b) => b[1] - a[1])[0][0];
   const off = Math.max(0, tam - H.length); // o GATEC copia uma coluna de nº da linha sem título
   const col = rx => { const i = H.findIndex(c => rx.test(c)); return i < 0 ? -1 : i + off; };
-  const c = { ss: col(/n[úu]mero\s*ss|^ss$/i), stss: col(/status\s*ss/i), os: col(/^o\.?\s?s\.?$/i), stos: col(/status\s*os/i), desc: col(/desc\.?\s*ss/i), det: col(/desc\.?\s*detalhada/i), nome: col(/^nome$/i), data: col(/data\s*solic/i), dest: col(/desc\.?\s*equipe\s*dest/i), mot: col(/^motivo$/i), tag: col(/^tag$/i) };
+  const c = { ss: col(/n[úu]mero\s*ss|^ss$/i), stss: col(/status\s*ss/i), os: col(/^o\.?\s?s\.?$/i), stos: col(/status\s*os/i), desc: col(/desc\.?\s*ss/i), det: col(/desc\.?\s*detalhada/i), nome: col(/^nome$/i), data: col(/data\s*solic/i), dest: col(/desc\.?\s*equipe\s*dest/i), mot: col(/^motivo$/i), tag: col(/^tag$/i), cc: col(/^c\.?\s*custo/i), local: col(/desc\.?\s*local/i) };
   if (c.ss < 0) return { erro: "Não achei a coluna Número SS." };
   const v = (r, i) => i >= 0 ? (r[i] || "").trim() : "";
   const itens = dados.map(r => {
@@ -1102,7 +1102,7 @@ function interpretarGatec(linhas) {
     if (/CANCEL/i.test(stss)) st = "nn";
     else if (os) st = /CONCLU/i.test(stos) ? "exec" : /CANCEL/i.test(stos) ? "nn" : /ANDAMENTO/i.test(stos) ? "and" : "pen";
     const dest = v(r, c.dest), of = (SETOR_GATEC.find(([rx]) => rx.test(dest)) || [0, ""])[1];
-    return { ss, os, st, motivo: v(r, c.mot), novo: { desc: v(r, c.desc) || v(r, c.det), sol: v(r, c.nome).toLowerCase().replace(/(^|\s)\S/g, x => x.toUpperCase()), data: v(r, c.data), of, tag: v(r, c.tag) } };
+    return { ss, os, st, motivo: v(r, c.mot), cc: v(r, c.cc), local: v(r, c.local), novo: { desc: v(r, c.desc) || v(r, c.det), sol: v(r, c.nome).toLowerCase().replace(/(^|\s)\S/g, x => x.toUpperCase()), data: v(r, c.data), of, tag: v(r, c.tag) } };
   }).filter(Boolean);
   return { itens };
 }
@@ -1118,10 +1118,15 @@ function abrirImportacao() {
     if (r.erro) { $("impprev").innerHTML = `<div class="alert">${esc(r.erro)}</div>`; itens = []; return; }
     itens = r.itens;
     const idx = {}; allRows().forEach(x => { (idx[normSS(x.ss)] = idx[normSS(x.ss)] || []).push(x); });
-    let viraOS = 0, numero = 0, muda = 0, aguard = 0, fora = 0, foraAtivas = 0;
+    let viraOS = 0, numero = 0, muda = 0, aguard = 0, fora = 0;
+    const noRel = new Set(itens.map(it => normSS(it.ss)));
+    const faltando = allRows().filter(x => stOf(x.id) === "aos" && !noRel.has(normSS(x.ss)));
+    const foraL = itens.filter(it => !idx[normSS(it.ss)] && it.st !== "nn");
+    const ccs = {}; foraL.forEach(it => { if (it.cc) ccs[it.cc] = (ccs[it.cc] || 0) + 1; });
+    const ccPad = ls.get("qss_cc") || "2130", ccSel = ccs[ccPad] ? ccPad : (Object.keys(ccs)[0] || "");
     itens.forEach(it => {
       const rs = idx[normSS(it.ss)];
-      if (!rs) { fora++; if (it.st !== "nn") foraAtivas++; return; }
+      if (!rs) { fora++; return; }
       rs.forEach(x => { const d = get(x.id), s0 = stOf(x.id);
         if (it.os && s0 === "aos") viraOS++; else if (it.os && d.os && !d.os.n) numero++;
         if (it.st && !["exec", "nn"].includes(s0) && (it.st === "nn" || it.st === "exec" || (it.st === "and" && s0 !== "and" && (s0 !== "aos" || it.os)))) muda++;
@@ -1131,12 +1136,17 @@ function abrirImportacao() {
 <div>✅ <b>${viraOS}</b> vão virar O.S. (com o número)</div>${numero ? `<div>🔢 <b>${numero}</b> recebem o nº da O.S.</div>` : ""}
 <div>⏳ <b>${aguard}</b> continuam aguardando geração de O.S.</div></div>
 <label class="chk" style="align-items:flex-start"><input type="checkbox" id="impst" checked><span>Atualizar também a situação pelo GATEC (<b>${muda}</b> SS): concluída → Executada, andamento → Em andamento, cancelada → Não é mais necessária</span></label>
-${fora ? `<label class="chk" style="align-items:flex-start;margin-top:6px"><input type="checkbox" id="impnov"><span>Trazer para o quadro as <b>${foraAtivas}</b> SS do GATEC que não estão nele <span class="mut small">(o relatório tem a usina toda: deixe desmarcado se só quer as do quadro)</span></span></label>` : ""}
-<div class="acts" style="margin-top:10px"><button class="btn pri" id="impok" type="button"${viraOS + numero + muda || foraAtivas ? "" : " disabled"}>Importar</button><button class="btn" type="button" data-fechar>Cancelar</button></div>`;
+<p class="mut small" style="margin:8px 0 4px">A ligação é pelo <b>número da SS</b>. As ${fora} SS do relatório que não estão no quadro (outros setores da usina) são ignoradas.</p>
+${foraL.length && Object.keys(ccs).length ? `<label class="chk" style="align-items:flex-start;margin-top:6px"><input type="checkbox" id="impnov"><span>Trazer para o quadro as SS do centro de custo <select id="impcc" style="height:30px;width:auto;font-size:13px;padding:0 6px">${opts(Object.entries(ccs).sort((a, b) => b[1] - a[1]).map(([k, n]) => [k, k + (k === "2130" ? " – Biodiesel" : "") + " (" + n + ")"]), ccSel)}</select> que ainda não estão nele</span></label>` : ""}
+${faltando.length ? `<details style="margin-top:8px"><summary class="small"><b>${faltando.length}</b> SS do quadro aguardando O.S. não aparecem neste relatório</summary><p class="mut small" style="margin:6px 0">Pode ser número digitado errado no quadro ou relatório filtrado por outro período.</p><div class="small" style="max-height:140px;overflow:auto">${faltando.slice(0, 200).map(x => `SS ${esc(x.ss)} – ${esc(String(x.desc).slice(0, 70))}`).join("<br>")}</div></details>` : ""}
+<div class="acts" style="margin-top:10px"><button class="btn pri" id="impok" type="button"${viraOS + numero + muda || foraL.length ? "" : " disabled"}>Importar</button><button class="btn" type="button" data-fechar>Cancelar</button></div>`;
     $("impok").addEventListener("click", async ev => {
       ev.target.disabled = true; ev.target.textContent = "Importando…";
       try {
-        const j = await post("/api/ss", { acao: "os_lote", itens, status: $("impst").checked, novas: !!($("impnov") && $("impnov").checked) });
+        const novas = !!($("impnov") && $("impnov").checked), cc = $("impcc") ? $("impcc").value : "";
+        if (novas && cc) ls.set("qss_cc", cc);
+        const envio = itens.map(it => novas && cc && it.cc !== cc ? { ...it, novo: null } : it);
+        const j = await post("/api/ss", { acao: "os_lote", itens: envio, status: $("impst").checked, novas });
         fecharModal(true); REV = ""; await loadQuadro();
         abrirModal(`<div class="mhead"><h2>Importação concluída</h2><button class="x" data-fechar aria-label="Fechar">×</button></div><div class="mbody"><div class="impres">
 <div>✅ <b>${j.marcadas.length}</b> viraram O.S.</div><div>🔢 <b>${j.numero.length}</b> receberam o nº da O.S.</div><div>🔄 <b>${j.status.length}</b> tiveram a situação atualizada</div>${j.novas.length ? `<div>➕ <b>${j.novas.length}</b> SS novas no quadro</div>` : ""}<div>⏳ <b>${j.aguardando}</b> continuam aguardando O.S.</div></div>
