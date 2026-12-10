@@ -85,6 +85,7 @@ async function historico(n) {
 function exigePlanilha() { if (!PLANILHA) throw Object.assign(new Error("Fotos e e-mails precisam da Planilha Google configurada (PLANILHA_URL)."), { status: 400 }); }
 async function upload(b64, mime, nome) { exigePlanilha(); return gas(["UPLOAD", nome, mime, b64]); }
 async function foto(id) { exigePlanilha(); return gas(["FOTO", id]); }
+async function backup(manter) { exigePlanilha(); return gas(["BACKUP", { manter: manter || 8 }]); }
 async function email(to, assunto, html, pdf, nomePdf) { exigePlanilha(); return gas(["EMAIL", { to, assunto, html, pdf: !!pdf, nomePdf: nomePdf || "relatorio.pdf" }]); }
 
 // ---------------------------------------------------------------- utilidades
@@ -242,6 +243,35 @@ async function avisar({ cfg, users, assunto, titulo, linhas, link, zapTxt, tipo 
 }
 const siteDe = (req, cfg) => (cfg && cfg.site) || process.env.SITE_URL || (req.headers.host ? "https://" + req.headers.host : "");
 
+// ---------------------------------------------------------------- notificações push no celular
+const PUSH = require("./_push");
+const vapidPublica = () => PUSH.chaves(SESSAO).pubB64;
+// mapaPush: { uid: {subs:[...]} } já lido (evita viagem); se não vier, lê só os usuários necessários
+async function pushPara(uids, msg, mapaPush) {
+  uids = [...new Set((uids || []).filter(Boolean))];
+  if (!uids.length) return 0;
+  let m = mapaPush;
+  if (!m) { const r = await multi(uids.map(u => ["HGET", "push", u])); m = {}; uids.forEach((u, i) => { m[u] = js(r[i]); }); }
+  let n = 0; const mortos = [];
+  await Promise.all(uids.map(async uid => {
+    const reg = m[uid]; if (!reg || !Array.isArray(reg.subs) || !reg.subs.length) return;
+    const st = await Promise.all(reg.subs.map(sub => PUSH.enviar(sub, msg, SESSAO)));
+    n += st.filter(x => x >= 200 && x < 300).length;
+    const vivos = reg.subs.filter((_, i) => ![403, 404, 410].includes(st[i]));
+    if (vivos.length !== reg.subs.length) mortos.push(["HSET", "push", uid, JSON.stringify({ ...reg, subs: vivos })]);
+  }));
+  if (mortos.length) await multi(mortos).catch(() => {});
+  return n;
+}
+const quemAbre = users => Object.values(users || {}).filter(u => u && u.ativo !== false && ["responsavel", "admin"].includes(u.perfil)).map(u => u.id);
+function aparelho(req) {
+  const ua = String(req.headers["user-agent"] || "");
+  const so = /Android/i.test(ua) ? "Android" : /iPhone|iPad/i.test(ua) ? "iPhone" : /Windows/i.test(ua) ? "Windows" : /Mac OS/i.test(ua) ? "Mac" : /Linux/i.test(ua) ? "Linux" : "outro";
+  const nav = /Edg\//.test(ua) ? "Edge" : /OPR\//.test(ua) ? "Opera" : /Chrome\//.test(ua) ? "Chrome" : /Firefox\//.test(ua) ? "Firefox" : /Safari\//.test(ua) ? "Safari" : "navegador";
+  const ip = String(req.headers["x-forwarded-for"] || "").split(",")[0].trim() || (req.socket && req.socket.remoteAddress) || "";
+  return { disp: nav + " · " + so, ip: ip.slice(0, 45) };
+}
+
 // ---------------------------------------------------------------- regras de SS
 const ST = ["pen", "and", "peca", "parada", "terc", "exec", "nn"];
 const ST_NOME = { pen: "Pendente", and: "Em andamento", peca: "Aguardando peça", parada: "Aguardando parada", terc: "Aguardando terceiro", exec: "Executada", nn: "Não é mais necessária" };
@@ -320,8 +350,9 @@ function montar(ssDocs, extras, sla) {
 
 module.exports = {
   multi, hmset, snap, js, mapa, tokenDe, valido, contexto, SETORES, AREAS, areaDe, zap, temZap, avisar, destinatarios, siteDe,
-  CADERNO, PLANILHA, ADMIN, temBanco, cmd, hgetall, hgetallMany, hget, hset, hdel, rev, log, historico, upload, foto, email,
+  CADERNO, PLANILHA, ADMIN, temBanco, cmd, hgetall, hgetallMany, hget, hset, hdel, rev, log, historico, upload, foto, email, backup,
   txt, body, rid, hojeISO, hojeBR, dataBR, erro, semBanco, cabecalhos,
   assinar, verificar, hashPin, confere, pinValido, senhaAdminOk, PERFIS, PODE, pode, usuarios, limparCacheUsuarios, publico, autenticar, exigir,
+  vapidPublica, pushPara, quemAbre, aparelho, emailSimples,
   ST, ST_NOME, ABERTOS, PR, PR_NOME, PESO, SLA_PADRAO, consenso, migrar, setorOf, linha, montar, chave,
 };

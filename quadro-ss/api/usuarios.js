@@ -8,6 +8,11 @@ module.exports = async function handler(req, res) {
   try {
     if (req.method === "GET") {
       const u = await L.exigir(req, res, "ver"); if (!u) return;
+      if ((req.query || {}).log) { // registro de quem fez o quê (só administrador)
+        if (!L.pode(u, "usuarios")) return res.status(403).json({ error: "Somente o administrador." });
+        const n = Math.min(5000, Math.max(50, Number(req.query.n) || 1500));
+        return res.status(200).json({ itens: await L.historico(n - 1) });
+      }
       const lista = Object.values(await L.usuarios(true)).map(L.publico).sort((a, b) => a.nome.localeCompare(b.nome, "pt"));
       // quem não é admin só recebe o básico (para designar executante e mostrar nomes)
       if (!L.pode(u, "usuarios")) return res.status(200).json({ usuarios: lista.filter(x => x.ativo).map(x => ({ id: x.id, nome: x.nome, perfil: x.perfil, setor: x.setor })) });

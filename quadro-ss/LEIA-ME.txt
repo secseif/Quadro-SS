@@ -121,3 +121,45 @@ REDEFINIR PIN PELO E-MAIL (v5.1)
 - Para o link apontar para o endereço certo, preencha o endereço do site em
   Gestão > Configurações (ou a variável SITE_URL no Vercel).
 - Não precisa mexer no Apps Script: o envio usa o mesmo e-mail da v5.
+
+============================================================
+VERSÃO 6 – O QUE MUDOU E COMO INSTALAR
+============================================================
+1) Apps Script (obrigatório para o backup):
+   Cole o novo planilha-apps-script.gs (mantenha a mesma senha do SEGREDO),
+   Implantar > Gerenciar implantações > lápis > Versão: Nova versão > Implantar.
+   Abra o link /exec numa janela anônima: deve aparecer "(v6)".
+   Se pedir autorização nova, autorize (a cópia de segurança usa o Google Drive).
+2) Suba no GitHub todos os arquivos da pasta (inclusive api/_push.js).
+
+NOVIDADES
+- SS repetida: ao digitar o TAG em Solicitar, aparece a SS em aberto do mesmo
+  equipamento, com link para votar na prioridade/comentar. Na Gestão, o pedido
+  mostra "Possível duplicada".
+- Avisos no celular (push): menu do seu nome > Avisos no celular > Ativar.
+  Avisa: SS aberta e concluída (para quem pediu), SS designada (para o executante)
+  e nova solicitação (para responsável/administrador). Não precisa de serviço
+  pago nem de configuração. No iPhone só funciona com o app instalado na tela
+  de início (iOS 16.4 ou mais novo). Se trocar o SESSION_SECRET, cada pessoa
+  precisa ativar os avisos de novo.
+- Histórico do equipamento: total de SS, horas, intervalo médio entre SS, tempo
+  médio de atendimento, SS por mês e peças trocadas.
+- Checklist: na preventiva (um item por linha) vira caixinhas na SS. O
+  responsável também pode criar checklist em qualquer SS pelo painel.
+- SS paradas (aguardando peça/parada/terceiro): tabela em Indicadores com há
+  quanto tempo e quem é o responsável; também vai no resumo diário (> 3 dias).
+- Modo TV: link "Modo TV" no Quadro. Tela grande com urgentes/atrasadas,
+  programação do dia e em andamento; atualiza sozinha a cada 20 s e não deixa a
+  tela apagar. Entre com um usuário próprio para a TV (ex.: perfil Gestor).
+  A sessão vale 30 dias; depois é só entrar de novo.
+- Programação da semana: Gestão > Programação. Arraste as SS para os dias.
+  No celular, abra a SS e use "Programada para". O executante vê a agenda em
+  Minhas tarefas (hoje / próximos dias / sem data).
+- Backup: Gestão > Configurações > Cópia de segurança. Automático toda
+  segunda-feira (guarda as 8 últimas na pasta "Quadro de SS - Backups" do
+  Drive) e botão "Fazer backup agora".
+  Para recuperar: abra a cópia, clique com o botão direito na aba > Copiar para
+  > planilha existente > escolha a planilha do sistema; depois renomeie.
+- Registro: Gestão > Registro (só administrador). Quem entrou, PIN errado,
+  mudanças em SS, pedidos, usuários e configurações, com aparelho e IP.
+  Filtros por pessoa, tipo e data, e botão Baixar Excel.

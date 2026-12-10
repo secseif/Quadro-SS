@@ -42,7 +42,7 @@ module.exports = async function handler(req, res) {
     // viagem 1: usuário + documento da SS (+ dados extras e comentários quando precisa)
     const leit = [["HGET", "ss", id], ["HGET", "extras", ehExtra ? id : "-"]];
     if (acao === "comentar") leit.push(["HGET", "coment", id]);
-    if (acao === "designar") leit.push(["HGET", "usuarios", String(b.uid || "-")]);
+    if (acao === "designar" || (acao === "programar" && b.uid)) leit.push(["HGET", "usuarios", String(b.uid || "-")]);
     const c = await L.contexto(req, res, "ver", leit); if (!c) return;
     const u = c.u;
     const extras = ehExtra ? { [id]: L.js(c.r[1]) } : {};
@@ -58,14 +58,41 @@ module.exports = async function handler(req, res) {
       if (!L.ST.includes(v) || v === "exec") return neg("Status inválido. Para concluir use 'Executada' (pede o fechamento).", 400);
       if (!podeStatus(u, d, row)) return neg("Seu perfil não pode mudar o status desta SS.");
       if (d.status === "exec" && d.fech) d.fechAnt = [...(d.fechAnt || []), d.fech].slice(-5), d.fech = null;
+      if (d.status !== v) d.stAt = Date.now();
       d.status = v; ent.status = v;
+    } else if (acao === "check") { // marca item do checklist
+      if (!podeStatus(u, d, row) && !L.pode(u, "designar")) return neg("Seu perfil não pode marcar o checklist desta SS.");
+      const i = Number(b.i);
+      if (!Array.isArray(d.chk) || !d.chk[i]) return neg("Item não encontrado.", 400);
+      d.chk[i] = b.ok ? { ...d.chk[i], ok: true, por: u.nome, at: Date.now() } : { t: d.chk[i].t, ok: false };
+      ent.txt = (b.ok ? "Marcou " : "Desmarcou ") + "no checklist: " + d.chk[i].t;
+    } else if (acao === "chk_set") { // define/edita o checklist
+      if (!L.pode(u, "designar")) return neg("Só o responsável edita o checklist.");
+      const itens = String(b.itens || "").split(/\n/).map(t => L.txt(t, 120)).filter(Boolean).slice(0, 30);
+      const ant = {}; (d.chk || []).forEach(x => { ant[x.t] = x; });
+      d.chk = itens.map(t => ant[t] || { t, ok: false });
+      ent.txt = itens.length ? `Definiu checklist (${itens.length} itens)` : "Removeu o checklist";
+    } else if (acao === "programar") { // programação da semana
+      if (!L.pode(u, "designar")) return neg("Só o responsável programa as SS.");
+      const dia = String(b.dia || "");
+      if (dia && !/^\d{4}-\d{2}-\d{2}$/.test(dia)) return neg("Data inválida.", 400);
+      d.prog = dia;
+      ent.txt = dia ? "Programou para " + dia.split("-").reverse().join("/") : "Tirou da programação";
+      if (b.uid !== undefined) {
+        const alvo = b.uid ? L.js(c.r[c.r.length - 1]) : null;
+        if (b.uid && (!alvo || alvo.ativo === false)) return neg("Usuário não encontrado.", 400);
+        const antes = d.exec && d.exec.id;
+        d.exec = alvo ? { id: alvo.id, nome: alvo.nome } : null;
+        if ((d.exec && d.exec.id) !== antes) ent.txt += alvo ? " · executante " + alvo.nome : " · sem executante";
+      }
     } else if (acao === "fechar") {
       if (!L.pode(u, "fechar") || !podeStatus(u, d, row)) return neg("Seu perfil não pode concluir esta SS.");
       const t = L.txt(b.txt, 600);
       if (!t) return neg("Descreva o serviço realizado.", 400);
       const horas = Math.max(0, Math.min(999, Number(String(b.horas || "0").replace(",", ".")) || 0));
       d.fech = { txt: t, horas, pecas: L.txt(b.pecas, 300), por: u.nome, uid: u.id, at: Date.now() };
-      d.status = "exec";
+      if (Array.isArray(d.chk) && d.chk.length) d.fech.chkPend = d.chk.filter(x => !x.ok).length;
+      d.status = "exec"; d.stAt = Date.now();
       const fs = fotosOk(b.fotos);
       if (fs.length) d.fotos = [...(d.fotos || []), ...fs.map(f => ({ id: f, tipo: "depois", by: u.nome, at: Date.now() }))].slice(-20);
       ent.status = "exec"; ent.txt = "Concluiu: " + t + (horas ? ` (${horas} h)` : "");
@@ -113,8 +140,17 @@ module.exports = async function handler(req, res) {
     d.ref = { ss: row.ss, desc: (row.desc || "").slice(0, 300), sol: row.sol, of: L.setorOf(row.of).join(" / "), area: L.areaDe(row, d) };
     d.h = [ent, ...(d.h || [])].slice(0, 40); // histórico da SS dentro dela: abre na hora
     L.consenso(d);
+    // avisos no celular (em paralelo com a gravação)
+    const avisos = [];
+    const resumo = `SS ${row.ss} – ${String(row.desc || "").slice(0, 110)}`;
+    const execAntes = (L.migrar(L.js(c.r[0])).exec || {}).id;
+    if (d.exec && d.exec.id !== u.id && d.exec.id !== execAntes && (acao === "designar" || acao === "programar"))
+      avisos.push(L.pushPara([d.exec.id], { t: "SS designada para você", b: resumo + (d.prog ? " · programada " + d.prog.split("-").reverse().slice(0, 2).join("/") : ""), u: "/#tarefas", tag: "ss-" + id, urgente: d.prio === "urg" }));
+    const sid = ehExtra && extras[id] && extras[id].sid;
+    if (acao === "fechar" && sid && sid !== u.id)
+      avisos.push(L.pushPara([sid], { t: `SS ${row.ss} concluída`, b: (row.desc || "").slice(0, 100) + " · por " + u.nome, u: "/#meus", tag: "ss-" + id }));
     // viagem 2: grava tudo de uma vez
-    await L.multi([["HSET", "ss", id, JSON.stringify(d)], ...escritas, ["LPUSH", "historico", JSON.stringify(ent)]]);
+    await Promise.all([L.multi([["HSET", "ss", id, JSON.stringify(d)], ...escritas, ["LPUSH", "historico", JSON.stringify(ent)]]), ...avisos.map(a => a.catch(() => 0))]);
     return res.status(200).json({ ok: true, doc: d });
   } catch (e) { return L.erro(res, e); }
 };

@@ -22,6 +22,7 @@ function setorCampo(nome, valor, vazio) {
   return `<span class="setorbox"><select name="${nome}" data-setor="1">${opts([["", vazio || "—"], ...SETORES.map(s => [s, s]), ["__outro", "Outro (digitar)…"]], outro ? "__outro" : v)}</select><input name="${nome}_outro" maxlength="40" placeholder="Digite o setor" value="${esc(outro ? v : "")}"${outro ? "" : " hidden"}></span>`;
 }
 const setorVal = (f, nome) => f[nome].value === "__outro" ? f[nome + "_outro"].value.trim() : f[nome].value;
+document.addEventListener("change", e => { const s = e.target.closest("[data-solsel]"); if (!s) return; const i = s.parentNode.querySelector("input"); i.hidden = s.value !== "__outro"; if (!i.hidden) i.focus(); });
 document.addEventListener("change", e => { const s = e.target.closest("[data-setor]"); if (!s) return; const i = s.parentNode.querySelector("input"); i.hidden = s.value !== "__outro"; if (!i.hidden) i.focus(); });
 const PST = { aguardando: "Aguardando abertura", aberta: "SS aberta", devolvida: "Devolvida para você", cancelada: "Cancelada" };
 const TAGRX = /\b\d{3,4}[A-Z]{1,2}\d{1,3}[A-Z]?\b/g;
@@ -40,6 +41,11 @@ function when(t) { if (!t) return ""; const d = new Date(t); return d.toLocaleDa
 function dia(t) { return t ? new Date(t).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", year: "2-digit" }) : ""; }
 function parseBR(s) { const m = /^(\d{2})\/(\d{2})\/(\d{2,4})$/.exec(s || ""); if (!m) return 0; const y = m[3].length === 2 ? 2000 + +m[3] : +m[3]; return new Date(y, m[2] - 1, +m[1]).getTime(); }
 function dIn(v) { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v || ""); return m ? new Date(+m[1], m[2] - 1, +m[3]).getTime() : 0; }
+const hojeISO = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+const isoDe = t => { const d = new Date(t); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+const somaISO = (iso, n) => { const d = new Date(dIn(iso)); d.setDate(d.getDate() + n); return isoDe(d.getTime()); };
+const brISO = (iso, ano) => iso ? iso.split("-").reverse().slice(0, ano ? 3 : 2).join("/") : "";
+const DSEM = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
 function durTxt(ms) { const h = Math.abs(ms) / 36e5; return h < 24 ? Math.max(1, Math.round(h)) + " h" : Math.round(h / 24) + " d"; }
 const uniq = a => [...new Set(a.filter(Boolean))].sort((x, y) => x.localeCompare(y, "pt"));
 const opts = (arr, sel) => arr.map(([v, t]) => `<option value="${esc(v)}"${v === sel ? " selected" : ""}>${esc(t)}</option>`).join("");
@@ -123,8 +129,12 @@ const pend = {}; // arquivos escolhidos por campo
 document.addEventListener("change", e => {
   const inp = e.target.closest("[data-fotos]"); if (!inp) return;
   const k = inp.dataset.fotos; pend[k] = [...(pend[k] || []), ...inp.files].slice(0, 4); inp.value = "";
-  const pv = $(k + "-prev"); if (pv) pv.innerHTML = pend[k].map(f => `<img src="${URL.createObjectURL(f)}" alt="">`).join("") + (pend[k].length ? ` <button type="button" class="link" data-limpa="${k}">limpar</button>` : "");
+  mostrarFotosPend(k);
 });
+function mostrarFotosPend(k) {
+  const pv = $(k + "-prev"); if (!pv || !pend[k]) return;
+  pv.innerHTML = pend[k].map(f => `<img src="${URL.createObjectURL(f)}" alt="">`).join("") + (pend[k].length ? ` <button type="button" class="link" data-limpa="${k}">limpar</button>` : "");
+}
 document.addEventListener("click", e => {
   const l = e.target.closest("[data-limpa]"); if (l) { delete pend[l.dataset.limpa]; const pv = $(l.dataset.limpa + "-prev"); if (pv) pv.innerHTML = ""; return; }
   const z = e.target.closest("[data-zoom]"); if (z) { e.stopPropagation(); lightbox(z.dataset.zoom); }
@@ -142,6 +152,21 @@ function abrirModal(html, centro, fixo) {
   $("mcont").innerHTML = html; $("modal").classList.toggle("center", !!centro); $("modal").hidden = false; modalFixo = !!fixo;
   document.body.style.overflow = "hidden"; carregarFotos($("mcont"));
   const f = $("mcont").querySelector("input:not([type=file]),textarea,select"); if (f && centro) setTimeout(() => f.focus(), 50);
+}
+function confirmar(titulo, texto, botao, perigo) {
+  return new Promise(ok => {
+    abrirModal(`<div class="mhead"><h2>${esc(titulo)}</h2><button class="x" data-fechar aria-label="Fechar">×</button></div><div class="mbody"><p style="margin:0 0 14px">${esc(texto)}</p>
+<div class="acts"><button class="btn ${perigo ? "dan" : "pri"}" id="cfsim" type="button">${esc(botao)}</button><button class="btn" id="cfnao" type="button">Voltar</button></div></div>`, true);
+    let feito = false; const fim = v => { if (feito) return; feito = true; fecharModal(true); ok(v); };
+    $("cfsim").addEventListener("click", () => fim(true)); $("cfnao").addEventListener("click", () => fim(false));
+    $("mcont").querySelector("[data-fechar]").addEventListener("click", () => fim(false));
+  });
+}
+function sincronizarPedido(p) { // mantém "Meus pedidos" e a Gestão iguais logo após qualquer ação
+  if (!p) return;
+  const a = MEUS.find(x => x.id === p.id); if (a) Object.assign(a, p);
+  if (TODOS) { const i = TODOS.findIndex(x => x.id === p.id); if (i >= 0) TODOS[i] = p; else TODOS.unshift(p); }
+  if (view === "meus") rMeus(); if (view === "gestao") rGestao(); badges();
 }
 function fecharModal(forcar) { if (modalFixo && !forcar) return; $("modal").hidden = true; $("mcont").innerHTML = ""; document.body.style.overflow = ""; painelId = ""; modalFixo = false; }
 $("modal").addEventListener("click", e => { if (e.target === $("modal") || e.target.closest("[data-fechar]")) fecharModal(); });
@@ -182,7 +207,7 @@ $("fprimeiro").addEventListener("submit", async e => {
   try { entrar(await post("/api/auth", { acao: "primeiro", senha: $("p-senha").value, nome: $("p-nome").value, login: $("p-login").value, pin: $("p-pin").value, email: $("p-email").value })); }
   catch (err) { lerro(err.message); }
 });
-function sair(msg) { TOKEN = ""; ls.del("qss_tok"); ME = null; PODE = []; clearInterval(timers.a); clearInterval(timers.b); mostrarLogin(msg); }
+function sair(msg) { if (TOKEN && PUSH_OK) desativarPush(TOKEN); TOKEN = ""; ls.del("qss_tok"); ME = null; PODE = []; clearInterval(timers.a); clearInterval(timers.b); mostrarLogin(msg); }
 
 // ============================================================ app: abas e rotas
 const TABS = [
@@ -193,11 +218,20 @@ const TABS = [
   ["equip", "Equipamentos", () => true],
   ["gestao", "Gestão", () => pode("abrir") || pode("usuarios"), "b-gest"],
   ["indicadores", "Indicadores", () => pode("indicadores")],
+  ["tv", "Modo TV", () => true, "", true],
 ];
 const timers = {};
+let wake = null;
+function tvLigado(on) {
+  clearInterval(timers.tv);
+  if (on) {
+    timers.tv = setInterval(() => { if (view === "tv") { loadQuadro(); rTv(); } }, 20e3);
+    try { if (navigator.wakeLock && !wake) navigator.wakeLock.request("screen").then(w => { wake = w; w.addEventListener("release", () => { wake = null; }); }).catch(() => {}); } catch (e) {}
+  } else if (wake) { wake.release().catch(() => {}); wake = null; }
+}
 function iniciarApp() {
   $("login").hidden = true; $("app").hidden = false;
-  $("tabs").innerHTML = TABS.filter(t => t[2]()).map(t => `<a href="#${t[0]}" data-v="${t[0]}">${t[1]}${t[3] ? ` <span class="badge" id="${t[3]}"></span>` : ""}</a>`).join("");
+  $("tabs").innerHTML = TABS.filter(t => t[2]() && !t[4]).map(t => `<a href="#${t[0]}" data-v="${t[0]}">${t[1]}${t[3] ? ` <span class="badge" id="${t[3]}"></span>` : ""}</a>`).join("");
   $("views").innerHTML = TABS.filter(t => t[2]()).map(t => `<section class="view wrap" id="v-${t[0]}" hidden></section>`).join("");
   renderUser(); route();
   carregarTudo();
@@ -205,6 +239,7 @@ function iniciarApp() {
   timers.a = setInterval(() => { if (!document.hidden) loadQuadro(); }, 30e3);
   timers.b = setInterval(() => { if (!document.hidden) { loadMeus(); if (pode("abrir")) loadTodos(); } }, 60e3);
   if (ME.trocarPin) abrirTrocaPin(true);
+  setTimeout(() => { if (ME && view !== "tv") conviteAvisos(); }, 2500);
 }
 async function carregarTudo() {
   await Promise.all([loadQuadro(), loadMeus(), loadUsers(), loadEquip(), pode("abrir") ? loadTodos() : null]);
@@ -214,17 +249,43 @@ function route() {
   const ok = TABS.find(t => t[0] === v && t[2]());
   view = ok ? v : "quadro"; param = p.join("/");
   document.querySelectorAll(".view").forEach(s => (s.hidden = s.id !== "v-" + view));
+  document.body.classList.toggle("tvmode", view === "tv"); tvLigado(view === "tv");
   document.querySelectorAll("#tabs a").forEach(a => (a.dataset.v === view ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current")));
   if (noteKey === "nav") note("");
   render();
   if (view === "meus") setTimeout(() => { marcarVistos(); badges(); }, 3000);
 }
 addEventListener("hashchange", () => { if (location.hash.startsWith("#redefinir=")) return location.reload(); fecharModal(true); route(); scrollTo(0, 0); });
+// ---- guarda o que a pessoa está digitando quando a tela é redesenhada pelas atualizações automáticas
+document.addEventListener("input", e => { if (e.target.matches && e.target.matches("input,textarea,select")) e.target.dataset.sujo = "1"; }, true);
+document.addEventListener("change", e => { if (e.target.matches && e.target.matches("input,textarea,select")) e.target.dataset.sujo = "1"; }, true);
+function chaveCampo(el, i) { const f = el.form || el.closest("[id]"), d = el.closest("[data-pid]"); return (f ? f.id : "") + "|" + (d ? d.dataset.pid : "") + "|" + (el.name || el.id || "#" + i) + "|" + (el.type === "radio" ? el.value : ""); }
+function camposDe(root) { return root ? [...root.querySelectorAll("input,textarea,select")].filter(el => el.type !== "file" && el.type !== "hidden" && !el.matches("[data-ja],[data-st],[data-chk]")) : []; }
+function esquecer(id) { const f = $(id); if (!f) return; f.reset(); camposDe(f).forEach(el => delete el.dataset.sujo); }
+function preservar(fn) {
+  const roots = [$("views"), $("mcont")];
+  const salvo = new Map(); let foco = null;
+  roots.forEach(r => camposDe(r).forEach((el, i) => {
+    const k = chaveCampo(el, i);
+    if (el.dataset.sujo) salvo.set(k, { v: el.value, c: el.checked });
+    if (el === document.activeElement) foco = { k, a: el.selectionStart, b: el.selectionEnd };
+  }));
+  fn();
+  if (!salvo.size && !foco) return;
+  roots.forEach(r => camposDe(r).forEach((el, i) => {
+    const k = chaveCampo(el, i), x = salvo.get(k);
+    if (x) { if (el.type === "checkbox" || el.type === "radio") el.checked = x.c; else el.value = x.v; el.dataset.sujo = "1"; if (el.dataset.setor || el.dataset.solsel) { const i = el.parentNode.querySelector("input"); if (i) i.hidden = el.value !== "__outro"; } }
+    if (foco && foco.k === k && document.activeElement !== el) { el.focus({ preventScroll: true }); try { if (foco.a != null) el.setSelectionRange(foco.a, foco.b); } catch (e) {} }
+  }));
+  Object.keys(pend).forEach(mostrarFotosPend);
+}
 function render() {
   if (!ME) return;
-  ({ quadro: rQuadro, tarefas: rTarefas, solicitar: rSolicitar, meus: rMeus, equip: rEquip, gestao: rGestao, indicadores: rInd }[view] || rQuadro)();
-  badges();
-  if (painelId && !$("modal").hidden) renderPainel();
+  preservar(() => {
+    ({ quadro: rQuadro, tarefas: rTarefas, solicitar: rSolicitar, meus: rMeus, equip: rEquip, gestao: rGestao, indicadores: rInd, tv: rTv }[view] || rQuadro)();
+    badges();
+    if (painelId && !$("modal").hidden) renderPainel();
+  });
 }
 function renderUser() {
   const ini = ME.nome.split(/\s+/).map(s => s[0]).slice(0, 2).join("").toUpperCase();
@@ -243,8 +304,8 @@ async function loadQuadro() {
     render();
   } catch (e) { if (e.status !== 401) note(loaded ? "Sem conexão com o servidor no momento. Tentando de novo…" : "Não foi possível carregar o quadro: " + e.message, "load"); }
 }
-async function loadMeus() { try { MEUS = (await api("/api/pedidos")).pedidos || []; if (view === "meus") rMeus(); badges(); avisoNovidade(); } catch (e) {} }
-async function loadTodos() { try { TODOS = (await api("/api/pedidos?todos=1")).pedidos || []; if (view === "gestao") rGestao(); badges(); } catch (e) {} }
+async function loadMeus() { try { MEUS = (await api("/api/pedidos")).pedidos || []; if (view === "meus") preservar(rMeus); badges(); avisoNovidade(); } catch (e) {} }
+async function loadTodos() { try { TODOS = (await api("/api/pedidos?todos=1")).pedidos || []; if (view === "gestao") preservar(rGestao); badges(); } catch (e) {} }
 async function loadUsers() { try { USERS = (await api("/api/usuarios")).usuarios || []; } catch (e) {} }
 async function loadEquip() { try { const j = await api("/api/equip"); EQUIP = j.equip || []; EQUIP_PADRAO = j.padrao || 0; EQUIP_MAP = Object.fromEntries(EQUIP.map(e => [e.tag, e])); if (view === "equip" || view === "quadro") render(); } catch (e) {} }
 
@@ -289,6 +350,8 @@ function previa(id, acao, x) {
   if (acao === "area") d.area = x.valor;
   if (acao === "status") d.status = x.valor;
   if (acao === "designar") { const u = USERS.find(y => y.id === x.uid); d.exec = u ? { id: u.id, nome: u.nome } : null; }
+  if (acao === "programar") { d.prog = x.dia; if (x.uid !== undefined) { const u = USERS.find(y => y.id === x.uid); d.exec = u ? { id: u.id, nome: u.nome } : null; } }
+  if (acao === "check" && d.chk && d.chk[x.i]) d.chk[x.i] = { ...d.chk[x.i], ok: !!x.ok, por: ME.nome };
   const c = {}; Object.values(d.votos).forEach(v => { if (v && PESO[v.p]) c[v.p] = (c[v.p] || 0) + 1; });
   let w = ""; Object.keys(c).forEach(p => { if (!w || c[p] > c[w] || (c[p] === c[w] && PESO[p] > PESO[w])) w = p; });
   d.div = Object.keys(c).length > 1; d.prio = d.prioOf || w;
@@ -297,7 +360,7 @@ function previa(id, acao, x) {
 async function acaoSS(id, acao, extra) {
   busy++;
   const antes = state[id];
-  if (["voto", "oficial", "obs", "area", "status", "designar"].includes(acao)) { state[id] = previa(id, acao, extra || {}); render(); }
+  if (["voto", "oficial", "obs", "area", "status", "designar", "programar", "check"].includes(acao)) { state[id] = previa(id, acao, extra || {}); render(); }
   try {
     const j = await post("/api/ss", { id, acao, ...extra });
     state[id] = j.doc; REV = "";
@@ -313,7 +376,7 @@ function mudarStatus(id, v) {
 function abrirFechamento(id) {
   const r = rowById(id);
   abrirModal(`<div class="mhead"><div><h2>Concluir SS ${esc(r.ss)}</h2><span class="mut small">${esc(r.desc)}</span></div><button class="x" data-fechar aria-label="Fechar">×</button></div>
-<form class="mbody" id="ffech">
+<form class="mbody" id="ffech">${(() => { const pc = (get(id).chk || []).filter(x => !x.ok); return pc.length ? `<div class="alert" style="margin:0">Checklist com ${pc.length} item(ns) não marcado(s): ${esc(pc.slice(0, 4).map(x => x.t).join("; "))}${pc.length > 4 ? "…" : ""}. Marque no painel da SS ou explique no serviço realizado.</div>` : ""; })()}
 <label class="fld"><span>Serviço realizado *</span><textarea name="txt" maxlength="600" required placeholder="Ex.: Trocado rolamento do lado acoplado, alinhado e testado."></textarea></label>
 <div class="grid2"><label class="fld"><span>Horas trabalhadas</span><input name="horas" inputmode="decimal" placeholder="Ex.: 2,5"></label>
 <label class="fld"><span>Peças / materiais usados</span><input name="pecas" maxlength="300" placeholder="Ex.: Rolamento 6205"></label></div>
@@ -353,7 +416,7 @@ function ordenar(rs) {
 }
 function linhaHTML(r) {
   const d = get(r.id), st = d.status || "pen", p = d.prio || "";
-  const tags = slaTag(r) + (d.exec ? `<span class="tag info">${esc(d.exec.nome)}</span>` : "") + (d.prioOf ? `<span class="tag good">Prioridade oficial</span>` : "") + (d.div && !d.prioOf ? `<span class="tag warn">Votos divergentes</span>` : "") + (r.extra ? `<span class="tag">Pelo painel</span>` : "") + (d.ncom ? `<span class="tag">${d.ncom} coment.</span>` : "") + ((d.fotos || []).length ? `<span class="tag">${d.fotos.length} foto(s)</span>` : "");
+  const tags = slaTag(r) + (d.prog && ABERTOS.includes(st) ? `<span class="tag${d.prog < hojeISO() ? " bad" : d.prog === hojeISO() ? " good" : ""}">📅 ${d.prog === hojeISO() ? "hoje" : esc(brISO(d.prog))}</span>` : "") + (d.exec ? `<span class="tag info">${esc(d.exec.nome)}</span>` : "") + (d.prioOf ? `<span class="tag good">Prioridade oficial</span>` : "") + (d.div && !d.prioOf ? `<span class="tag warn">Votos divergentes</span>` : "") + (r.extra ? `<span class="tag">Pelo painel</span>` : "") + (d.ncom ? `<span class="tag">${d.ncom} coment.</span>` : "") + ((d.fotos || []).length ? `<span class="tag">${d.fotos.length} foto(s)</span>` : "");
   const sel = podeStatus(r) ? `<select class="sts s-${st}" data-st="${esc(r.id)}" aria-label="Status">${opts(ST, st)}</select>` : `<span class="tag">${esc(ST_N[st])}</span>`;
   return `<article class="r${p === "urg" && ABERTOS.includes(st) ? " cu" : ""}" data-s="${st}" data-id="${esc(r.id)}">
 <div class="rm" data-open="${esc(r.id)}"><div class="no c-no">SS ${esc(r.ss)}<small>${esc(r.data)}</small></div>
@@ -398,7 +461,7 @@ function rQuadro() {
 <select id="fs" aria-label="Status"></select><select id="fp" aria-label="Prioridade"></select><select id="fo" aria-label="Setor"></select><select id="far" aria-label="Área"></select><select id="fsol" aria-label="Solicitante"></select></div>
 <div class="fl2"><label class="dt">De <input id="fd1" type="date"></label><label class="dt">até <input id="fd2" type="date"></label>
 <label class="dt">Ordenar <select id="ford" style="height:34px;font-size:14px;width:auto">${opts([["rec", "Mais recentes"], ["ant", "Mais antigas"], ["prio", "Prioridade"], ["prazo", "Prazo mais próximo"]], F.ord)}</select></label>
-<span class="sp"></span><span id="cnt"></span><button class="link" id="clr" type="button">Limpar filtros</button><button class="link" id="xls" type="button">Baixar Excel</button>
+<span class="sp"></span><span id="cnt"></span><button class="link" id="clr" type="button">Limpar filtros</button><button class="link" id="xls" type="button">Baixar Excel</button><a class="link" href="#tv">Modo TV</a>
 <span class="seg" role="group" aria-label="Visualização"><button type="button" data-modo="lista">Lista</button><button type="button" data-modo="kanban">Kanban</button></span></div></div>
 <div id="qbody"></div>`;
     const bind = (id, k, ev) => $(id).addEventListener(ev || "change", () => { F[k] = $(id).value; F.lim = 60; if (k === "ord") ls.set("qss_ord", F.ord); rQuadro(); });
@@ -460,6 +523,17 @@ function histTxt(e) {
   if (e.obs) return "observação: “" + esc(e.obs) + "”";
   return "";
 }
+let chkEdit = "";
+function chkHTML(id, d, r) {
+  const chk = d.chk || [], podeM = podeStatus(r) || pode("designar");
+  if (!chk.length && !pode("designar")) return "";
+  if (chkEdit === id) return `<div class="sec"><h4>Checklist</h4><textarea id="pchkt" rows="6" placeholder="Um item por linha&#10;Ex.: Verificar vibração&#10;Reapertar base&#10;Lubrificar rolamentos">${esc(chk.map(x => x.t).join("\n"))}</textarea>
+<div class="acts" style="margin-top:8px"><button class="btn sm pri" id="pchksalva" type="button">Salvar checklist</button><button class="btn sm" id="pchkcanc" type="button">Cancelar</button></div></div>`;
+  const feitos = chk.filter(x => x.ok).length;
+  return `<div class="sec"><h4>Checklist ${chk.length ? `<span class="tag ${feitos === chk.length ? "good" : ""}">${feitos}/${chk.length}</span>` : ""}</h4>
+${chk.length ? `<div class="chklist">${chk.map((x, i) => `<label class="chk"><input type="checkbox" data-chk="${i}"${x.ok ? " checked" : ""}${podeM ? "" : " disabled"}><span>${esc(x.t)}${x.ok && x.por ? ` <small class="mut">· ${esc(x.por)}</small>` : ""}</span></label>`).join("")}</div>` : `<p class="mut small" style="margin:0 0 6px">Sem checklist. Útil para padronizar inspeções e preventivas.</p>`}
+${pode("designar") ? `<button class="link" id="pchked" type="button">${chk.length ? "Editar itens" : "Criar checklist"}</button>` : ""}</div>`;
+}
 function renderPainel(novo) {
   const id = painelId, r = rowById(id); if (!r) return;
   const d = get(id), st = d.status || "pen";
@@ -477,17 +551,19 @@ function renderPainel(novo) {
 <div class="kv"><div><span>Solicitante</span>${esc(r.sol)}</div><div><span>Data</span>${esc(r.data)}</div><div><span>Setor</span>${esc(setorOf(r.of).join(" / "))}${SETORES.includes(r.of) || r.of === "(em branco)" ? "" : ` <span class="mut small">(${esc(r.of)})</span>`}</div>
 <div><span>Prazo (${esc(PR_N[d.prio || "nor"] || "Normal")})</span>${ABERTOS.includes(st) ? esc(when(prazo)) : "—"}</div>
 ${tags.length ? `<div><span>Equipamento</span>${tags.map(t => `<a href="#equip/${encodeURIComponent(t)}">${esc(t)}</a>`).join(", ")}</div>` : ""}
-<div><span>Área</span>${pode("status") ? `<select id="parea" style="height:34px">${areaOpts(areaDe(r), "— definir —")}</select>` : esc(areaTxt(areaDe(r)) || "—")}</div>
-<div><span>Executante</span>${pode("designar") ? `<select id="pexec" style="height:34px">${opts([["", "— ninguém —"], ...execs.map(u => [u.id, u.nome + (u.setor ? " · " + u.setor : "")])], d.exec ? d.exec.id : "")}</select>` : esc(d.exec ? d.exec.nome : "—")}</div>
+<div><span>Área</span>${pode("status") ? `<select id="parea" data-ja style="height:34px">${areaOpts(areaDe(r), "— definir —")}</select>` : esc(areaTxt(areaDe(r)) || "—")}</div>
+<div><span>Programada para</span>${pode("designar") ? `<input type="date" id="pprog" data-ja value="${esc(d.prog || "")}" style="height:34px">` : esc(d.prog ? brISO(d.prog, 1) : "—")}</div>
+<div><span>Executante</span>${pode("designar") ? `<select id="pexec" data-ja style="height:34px">${opts([["", "— ninguém —"], ...execs.map(u => [u.id, u.nome + (u.setor ? " · " + u.setor : "")])], d.exec ? d.exec.id : "")}</select>` : esc(d.exec ? d.exec.nome : "—")}</div>
 </div>
-<div class="acts" style="margin-top:12px"><label class="fld" style="min-width:220px">Status${podeStatus(r) ? `<select class="sts s-${st}" id="pst">${opts(ST, st)}</select>` : `<span class="tag" style="justify-self:start">${esc(ST_N[st])}</span>`}</label></div></div>
+<div class="acts" style="margin-top:12px"><label class="fld" style="min-width:220px">Status${podeStatus(r) ? `<select class="sts s-${st}" id="pst" data-ja>${opts(ST, st)}</select>` : `<span class="tag" style="justify-self:start">${esc(ST_N[st])}</span>`}</label></div></div>
 
 <div class="sec"><h4>Prioridade</h4><div class="grid2">
-<label class="fld"><span>Seu voto</span><select id="pvoto">${opts(PRD.map(([v, t]) => [v, v ? t : "Não votei"]), meuVoto)}</select></label>
-${pode("oficial") ? `<label class="fld"><span>Prioridade oficial (responsável)</span><select id="pofi">${opts(PRD.map(([v, t]) => [v, v ? t : "Seguir os votos"]), d.prioOf || "")}</select></label>` : ""}</div>
+<label class="fld"><span>Seu voto</span><select id="pvoto" data-ja>${opts(PRD.map(([v, t]) => [v, v ? t : "Não votei"]), meuVoto)}</select></label>
+${pode("oficial") ? `<label class="fld"><span>Prioridade oficial (responsável)</span><select id="pofi" data-ja>${opts(PRD.map(([v, t]) => [v, v ? t : "Seguir os votos"]), d.prioOf || "")}</select></label>` : ""}</div>
 <div class="vlist" style="margin-top:10px">${d.prioOf ? `<span class="tag good" style="justify-self:start">Prioridade oficial definida pelo responsável</span>` : ""}${d.div && !d.prioOf ? `<span class="tag warn" style="justify-self:start">Votos divergentes</span>` : ""}
 ${vs.length ? Object.keys(g).sort((a, b) => PESO[b] - PESO[a]).map(p => `<div>${pill(p)} <span class="mut">— ${esc(g[p].join(", "))}</span></div>`).join("") : `<span class="mut">Ninguém votou ainda. Vale a prioridade mais votada; no empate, a mais grave.</span>`}</div></div>
 
+${chkHTML(id, d, r)}
 ${d.fech ? `<div class="sec"><h4>Fechamento</h4><p style="margin:0 0 8px">${esc(d.fech.txt)}</p><div class="kv"><div><span>Horas</span>${esc(String(d.fech.horas || "—").replace(".", ","))}</div><div><span>Peças</span>${esc(d.fech.pecas || "—")}</div><div><span>Concluída por</span>${esc(d.fech.por)}</div><div><span>Em</span>${esc(when(d.fech.at))}</div></div></div>` : ""}
 
 <div class="sec"><h4>Fotos</h4>${thumbs(d.fotos) || `<p class="mut small" style="margin:0 0 8px">Nenhuma foto.</p>`}
@@ -509,6 +585,11 @@ ${d.fech ? `<div class="sec"><h4>Fechamento</h4><p style="margin:0 0 8px">${esc(
   on("pofi", "change", e => acaoSS(id, "oficial", { valor: e.target.value }).then(() => toast("Prioridade oficial atualizada.")));
   on("parea", "change", e => acaoSS(id, "area", { valor: e.target.value }).then(() => toast("Área atualizada.")));
   on("pexec", "change", e => acaoSS(id, "designar", { uid: e.target.value }).then(() => toast("Executante atualizado.")));
+  on("pprog", "change", e => acaoSS(id, "programar", { dia: e.target.value }).then(() => toast(e.target.value ? "Programada para " + esc(brISO(e.target.value, 1)) + "." : "Tirada da programação.")).catch(() => {}));
+  $("mcont").querySelectorAll("[data-chk]").forEach(c => c.addEventListener("change", () => acaoSS(id, "check", { i: +c.dataset.chk, ok: c.checked }).catch(() => {})));
+  on("pchked", "click", () => { chkEdit = id; renderPainel(); const t = $("pchkt"); if (t) t.focus(); });
+  on("pchkcanc", "click", () => { chkEdit = ""; renderPainel(); });
+  on("pchksalva", "click", () => { const v = $("pchkt").value; chkEdit = ""; acaoSS(id, "chk_set", { itens: v }).then(() => toast("Checklist salvo.")).catch(() => {}); });
   on("pobsbtn", "click", () => acaoSS(id, "obs", { valor: $("pobs").value }).then(() => toast("Observação salva.")));
   on("pfotobtn", "click", async e => {
     if (!(pend.pfoto || []).length) return toast("Escolha as fotos primeiro.");
@@ -535,13 +616,31 @@ function rTarefas() {
   const feitas = rs.filter(r => (get(r.id).exec || {}).id === ME.id && stOf(r.id) === "exec").sort((a, b) => fimDe(b) - fimDe(a)).slice(0, 10);
   const byPrio = a => a.sort((x, y) => (PESO[get(y.id).prio] || 0) - (PESO[get(x.id).prio] || 0) || prazoDe(x) - prazoDe(y));
   el.innerHTML = `<div class="head"><div><h2>Minhas tarefas</h2><p class="mut">SS designadas para você, das mais urgentes para as menos.</p></div></div>
-<div class="list" id="tl1">${listaHTML(byPrio(minhas), 0, "Nenhuma SS em aberto designada para você.")}</div>
+${(() => { const h = hojeISO(), hoje = byPrio(minhas.filter(r => get(r.id).prog && get(r.id).prog <= h)), fut = minhas.filter(r => get(r.id).prog > h).sort((a, b) => get(a.id).prog.localeCompare(get(b.id).prog)), sem = byPrio(minhas.filter(r => !get(r.id).prog));
+  if (!minhas.length) return `<div class="list" id="tl1">${listaHTML([], 0, "Nenhuma SS em aberto designada para você.")}</div>`;
+  return `${hoje.length ? `<h3 style="margin-top:0">Programadas para hoje <span class="tag good">${hoje.length}</span></h3><div class="list" id="tl1">${listaHTML(hoje)}</div>` : ""}
+${fut.length ? `<h3>Próximos dias <span class="tag">${fut.length}</span></h3><div class="list" id="tl4">${listaHTML(fut)}</div>` : ""}
+${sem.length ? `<h3>Sem data programada <span class="tag">${sem.length}</span></h3><div class="list" id="tl5">${listaHTML(sem)}</div>` : ""}`; })()}
 ${ME.setor ? `<h3>Do setor ${esc(ME.setor)} sem executante <span class="tag">${setor.length}</span></h3><div class="list" id="tl2">${listaHTML(byPrio(setor), 40)}</div>` : ""}
 <h3>Concluídas recentemente por você</h3><div class="list" id="tl3">${listaHTML(feitas, 0, "Nenhuma ainda.")}</div>`;
-  ["tl1", "tl2", "tl3"].forEach(i => $(i) && ligarLista($(i)));
+  ["tl1", "tl2", "tl3", "tl4", "tl5"].forEach(i => $(i) && ligarLista($(i)));
 }
 
 // ============================================================ SOLICITAR
+// SS em aberto e pedidos aguardando para os mesmos equipamentos (evita SS repetida)
+function duplicadas(tags, ignorarPid) {
+  const T = new Set(tags.map(t => t.toUpperCase()).filter(Boolean)); if (!T.size) return { ss: [], ped: [] };
+  const ss = allRows().filter(r => ABERTOS.includes(stOf(r.id)) && tagsOf(r).some(t => T.has(t)));
+  const fonte = [...(TODOS || []), ...MEUS.filter(m => !(TODOS || []).some(t => t.id === m.id))];
+  const ped = fonte.filter(p => p.status === "aguardando" && p.id !== ignorarPid && (T.has(String(p.tag || "").toUpperCase()) || (String(p.desc || "").toUpperCase().match(TAGRX) || []).some(t => T.has(t))));
+  return { ss, ped };
+}
+function dupHTML(dp, compacto) {
+  if (!dp.ss.length && !dp.ped.length) return "";
+  const it = [...dp.ss.map(r => { const d = get(r.id); return `<li><button type="button" class="link" data-open="${esc(r.id)}"><b>SS ${esc(r.ss)}</b></button> ${pill(d.prio)} <span class="tag">${esc(ST_N[stOf(r.id)])}</span> <span class="mut">${esc(String(r.desc).slice(0, 90))}</span></li>`; }),
+    ...dp.ped.map(p => `<li><b>Pedido de ${esc(p.nome)}</b> <span class="tag warn">Aguardando abertura</span> <span class="mut">${esc(String(p.desc).slice(0, 90))}</span></li>`)];
+  return `<div class="dupbox"><b>⚠ ${compacto ? "Possível duplicada" : "Já existe SS em aberto para este equipamento"}</b>${compacto ? "" : `<span class="mut small"> — se for o mesmo problema, abra a SS e <b>vote na prioridade</b> ou comente em vez de pedir de novo.</span>`}<ul>${it.slice(0, 6).join("")}</ul>${it.length > 6 ? `<span class="mut small">… e mais ${it.length - 6}</span>` : ""}</div>`;
+}
 function tagsConhecidas() { return uniq([...EQUIP.map(e => e.tag), ...allRows().flatMap(tagsOf)]); }
 function rSolicitar() {
   const el = $("v-solicitar"); if (!el) return;
@@ -551,12 +650,18 @@ function rSolicitar() {
 <div class="grid3"><label class="fld"><span>Equipamento (TAG)</span><input name="tag" id="ftag" list="dl-tags" maxlength="30" value="${esc(tag)}" placeholder="Ex.: 163P6A" autocapitalize="characters"></label>
 <label class="fld"><span>Área *</span><select name="area" required>${areaOpts(eq ? eq.area : "", "Escolha a área")}</select></label>
 <label class="fld"><span>Local / referência</span><input name="local" maxlength="80" value="${esc(eq ? eq.nome : "")}" placeholder="Ex.: perto da bomba de glicerina"></label></div>
+<div id="dup"></div>
 <label class="fld"><span>O que precisa ser feito *</span><textarea name="desc" maxlength="600" required placeholder="Descreva o problema: o que está acontecendo, desde quando, se há risco."></textarea></label>
 <div class="grid2"><label class="fld"><span>Setor (oficina)</span>${setorCampo("oficina", eq ? eq.setor : "", "Não sei")}</label>
 <label class="fld"><span>Prioridade sugerida</span><select name="prio">${opts(PRD, "")}</select></label></div>
 <div class="fld"><span>Fotos do problema (até 4)</span>${fotoInput("fped-f", "Tirar ou escolher fotos")}</div>
 <div class="acts"><button class="btn pri" type="submit">Enviar solicitação</button></div></form>
 <datalist id="dl-tags">${tagsConhecidas().map(t => `<option value="${esc(t)}">${esc((EQUIP_MAP[t] || {}).nome || "")}</option>`).join("")}</datalist>`;
+  let tdup = 0;
+  const verDup = () => { const f = $("fped"); if (!f) return; const tg = [f.tag.value.trim(), ...(f.desc.value.toUpperCase().match(TAGRX) || [])]; $("dup").innerHTML = dupHTML(duplicadas(tg)); };
+  $("fped").addEventListener("input", e => { if (e.target.name === "tag" || e.target.name === "desc") { clearTimeout(tdup); tdup = setTimeout(verDup, 350); } });
+  $("dup").addEventListener("click", e => { const o = e.target.closest("[data-open]"); if (o) abrirPainel(o.dataset.open); });
+  verDup();
   $("ftag").addEventListener("change", e => { const q = EQUIP_MAP[e.target.value.trim().toUpperCase()]; if (!q) return; const f = $("fped"); if (q.area && !f.area.value) f.area.value = q.area; if (!f.local.value) f.local.value = q.nome || ""; if (q.setor && !f.oficina.value && SETORES.includes(q.setor)) f.oficina.value = q.setor; });
   $("fped").addEventListener("submit", async e => {
     e.preventDefault(); const f = e.target, b = f.querySelector("button[type=submit]");
@@ -567,7 +672,7 @@ function rSolicitar() {
       const fotos = await enviarFotos(pend["fped-f"] || []); delete pend["fped-f"];
       const j = await post("/api/pedidos", { acao: "criar", tag: f.tag.value, area: f.area.value, local: f.local.value, desc: f.desc.value, oficina: setorVal(f, "oficina"), prio: f.prio.value, fotos });
       visto[j.pedido.id] = j.pedido.atualizado; ls.set("qss_visto", JSON.stringify(visto));
-      MEUS.unshift(j.pedido); location.hash = "#meus"; toast("Pedido enviado! Você verá aqui quando a SS for aberta.", 5000);
+      MEUS.unshift(j.pedido); esquecer("fped"); location.hash = "#meus"; toast("Pedido enviado! Você verá aqui quando a SS for aberta.", 5000);
     } catch (err) { toast("Não enviou: " + esc(err.message), 5000); b.disabled = false; b.textContent = "Enviar solicitação"; }
   });
 }
@@ -597,9 +702,9 @@ ${["aguardando", "devolvida"].includes(p.status) ? `<div class="acts" style="mar
   L.addEventListener("click", async e => {
     const v = e.target.closest("[data-verss]"); if (v) { if (rowById(v.dataset.verss)) abrirPainel(v.dataset.verss); else toast("A SS ainda está sendo carregada. Tente em instantes."); return; }
     const b = e.target.closest("[data-cancel]"); if (!b) return;
-    if (b.dataset.ok !== "1") { b.dataset.ok = "1"; b.textContent = "Toque de novo para confirmar"; return; }
     const id = b.closest("[data-pid]").dataset.pid;
-    try { const j = await post("/api/pedidos", { acao: "cancelar_meu", id }); Object.assign(MEUS.find(x => x.id === id), j.pedido); visto[id] = j.pedido.atualizado; ls.set("qss_visto", JSON.stringify(visto)); rMeus(); } catch (err) { toast(esc(err.message)); }
+    if (!(await confirmar("Cancelar pedido?", "O pedido sai da fila de abertura e não poderá ser reaberto. Se precisar depois, faça uma nova solicitação.", "Sim, cancelar pedido", true))) return;
+    try { const j = await post("/api/pedidos", { acao: "cancelar_meu", id }); visto[id] = j.pedido.atualizado; ls.set("qss_visto", JSON.stringify(visto)); sincronizarPedido(j.pedido); toast("Pedido cancelado."); } catch (err) { toast(esc(err.message), 5000); }
   });
   L.addEventListener("submit", async e => {
     e.preventDefault(); const f = e.target.closest("[data-re]"); const id = f.closest("[data-pid]").dataset.pid, p = MEUS.find(x => x.id === id);
@@ -657,6 +762,29 @@ ${novos.length ? `<h3>TAGs citadas nas SS sem cadastro</h3><div class="acts">${n
     try { const j = await post("/api/equip", { acao: "importar", lista: lista2 }); toast(j.criados + " equipamentos cadastrados. Complete os nomes depois."); await loadEquip(); } catch (err) { toast(esc(err.message)); e.target.disabled = false; }
   });
 }
+function eqStats(rs) {
+  if (!rs.length) return `<div class="card empty" style="margin-top:14px">Nenhuma SS registrada para este equipamento.</div>`;
+  const fe = rs.filter(r => stOf(r.id) === "exec"), horas = fe.reduce((s, r) => s + ((get(r.id).fech || {}).horas || 0), 0);
+  const ini = rs.map(inicioDe).filter(Boolean).sort((a, b) => a - b);
+  const mtbf = ini.length > 1 ? (ini[ini.length - 1] - ini[0]) / (ini.length - 1) : 0;
+  const mttr = fe.length ? fe.reduce((s, r) => s + Math.max(0, fimDe(r) - inicioDe(r)), 0) / fe.length : 0;
+  const nf = n => n.toLocaleString("pt-BR", { maximumFractionDigits: 1 });
+  const ult = ini.length ? ini[ini.length - 1] : 0;
+  const meses = []; const m0 = new Date(); m0.setDate(1); m0.setHours(0, 0, 0, 0);
+  for (let i = 11; i >= 0; i--) { const a = new Date(m0); a.setMonth(a.getMonth() - i); const b = new Date(a); b.setMonth(b.getMonth() + 1); meses.push({ l: a.toLocaleDateString("pt-BR", { month: "short" }).replace(".", ""), n: rs.filter(r => inicioDe(r) >= a && inicioDe(r) < b).length }); }
+  const mx = Math.max(1, ...meses.map(m => m.n));
+  const pecas = fe.filter(r => (get(r.id).fech || {}).pecas).sort((a, b) => fimDe(b) - fimDe(a));
+  return `<div class="kpis" style="margin-top:14px">
+<div class="kpi"><b>${rs.length}</b><span>SS no total</span></div>
+<div class="kpi"><b>${fe.length}</b><span>Concluídas</span></div>
+<div class="kpi"><b>${nf(horas)} h</b><span>Horas de manutenção</span></div>
+<div class="kpi"><b>${mtbf ? nf(mtbf / 864e5) + " d" : "—"}</b><span>Intervalo médio entre SS</span></div>
+<div class="kpi"><b>${mttr ? (mttr < 864e5 ? Math.max(1, Math.round(mttr / 36e5)) + " h" : nf(mttr / 864e5) + " d") : "—"}</b><span>Tempo médio de atendimento</span></div>
+<div class="kpi"><b>${ult ? esc(dia(ult)) : "—"}</b><span>Última SS</span></div></div>
+<div class="charts"><div class="card chart"><h4>SS por mês (12 meses)</h4><p>Muitas SS seguidas indicam falha que volta: avalie trocar em vez de consertar.</p>
+<div class="vb" style="height:110px">${meses.map(m => `<div class="g"><i style="height:${m.n / mx * 100}%;background:#e8a200"><b>${m.n || ""}</b></i></div>`).join("")}</div><div class="vbl">${meses.map(m => `<span>${esc(m.l)}</span>`).join("")}</div></div>
+<div class="card chart"><h4>Peças trocadas</h4><p>Registradas no fechamento das SS.</p>${pecas.length ? `<div class="hb">${pecas.slice(0, 10).map(r => `<div><em>SS ${esc(r.ss)}</em><span class="small">${esc(get(r.id).fech.pecas)}</span><b class="mut" style="font-weight:400">${esc(dia(fimDe(r)))}</b></div>`).join("")}</div>` : `<p class="mut small">Nenhuma peça registrada ainda.</p>`}</div></div>`;
+}
 function rEquipDet(tag) {
   const el = $("v-equip"), e = EQUIP.find(x => x.tag === tag) || { tag }, rs = ordenar(ssDoEquip(tag)), ab = rs.filter(r => ABERTOS.includes(stOf(r.id)));
   el.innerHTML = `<p class="noprint"><a href="#equip">← Equipamentos</a></p>
@@ -666,6 +794,7 @@ function rEquipDet(tag) {
 ${e.obs ? `<p class="small" style="margin-top:10px">${esc(e.obs)}</p>` : ""}
 <div class="acts" style="margin-top:14px"><a class="btn pri" href="#solicitar/${encodeURIComponent(tag)}">Solicitar serviço neste equipamento</a>${pode("equip") ? `<button class="btn" id="eqed" type="button">${e.criado ? "Editar" : "Cadastrar"}</button>` : ""}<button class="btn" id="eqlab" type="button">Imprimir etiqueta</button></div></div>
 <div style="text-align:center"><div class="qr">${qrSVG(urlEquip(tag))}</div><div class="mut small" style="margin-top:4px">QR para colar no equipamento</div></div></div>
+${eqStats(rs)}
 <h3>Histórico de SS deste equipamento</h3><div class="list" id="eql">${listaHTML(rs)}</div>`;
   ligarLista($("eql"));
   $("eqlab").addEventListener("click", () => imprimirEtiquetas([e]));
@@ -701,12 +830,12 @@ function grupoLink(p) { return "https://wa.me/?text=" + encodeURIComponent(`✅ 
 function rGestao() {
   const el = $("v-gestao"); if (!el) return;
   if (param) gsec = param;
-  const secs = [["pedidos", "Pedidos", pode("abrir")], ["preventivas", "Preventivas", pode("prev")], ["config", "Configurações", pode("config")], ["usuarios", "Usuários", pode("usuarios")]].filter(s => s[2]);
+  const secs = [["pedidos", "Pedidos", pode("abrir")], ["programacao", "Programação", pode("designar")], ["preventivas", "Preventivas", pode("prev")], ["config", "Configurações", pode("config")], ["usuarios", "Usuários", pode("usuarios")], ["registro", "Registro", pode("usuarios")]].filter(s => s[2]);
   if (!secs.some(s => s[0] === gsec)) gsec = secs[0][0];
-  el.innerHTML = `<div class="head"><div><h2>Gestão</h2><p class="mut">Abertura de SS, preventivas, prazos e acessos.</p></div>
+  el.innerHTML = `<div class="head"><div><h2>Gestão</h2><p class="mut">Abertura de SS, programação, preventivas, prazos e acessos.</p></div>
 <span class="seg">${secs.map(s => `<button type="button" data-g="${s[0]}" aria-pressed="${s[0] === gsec}">${s[1]}${s[0] === "pedidos" ? ` <span class="badge">${(TODOS || []).filter(p => p.status === "aguardando").length || ""}</span>` : ""}</button>`).join("")}</span></div><div id="gbody"></div>`;
   el.querySelector(".seg").addEventListener("click", e => { const b = e.target.closest("[data-g]"); if (b) location.hash = "#gestao/" + b.dataset.g; });
-  ({ pedidos: gPedidos, preventivas: gPrev, config: gConfig, usuarios: gUsuarios }[gsec])();
+  ({ pedidos: gPedidos, programacao: gProg, preventivas: gPrev, config: gConfig, usuarios: gUsuarios, registro: gRegistro }[gsec])();
 }
 function gPedidos() {
   const B = $("gbody");
@@ -719,7 +848,7 @@ function gPedidos() {
   const head = p => `<div class="hd"><b>${esc(p.nome)}</b><span class="mut small">${esc(when(p.criado))}${p.fone ? " · " + esc(p.fone) : ""}</span>${p.prio ? pill(p.prio) : ""}${p.reenviado ? `<span class="tag warn">Reenviado</span>` : ""}${p.prev ? `<span class="tag info">Preventiva</span>` : ""}</div><p class="d" style="margin:6px 0 2px">${p.tag ? `<a href="#equip/${encodeURIComponent(p.tag)}"><b>${esc(p.tag)}</b></a> – ` : ""}${esc((p.local && !p.tag ? p.local + " – " : "") + p.desc)}</p>${p.oficina || p.area ? `<span class="mut small">${p.area ? esc(areaTxt(p.area)) : ""}${p.area && p.oficina ? " · " : ""}${p.oficina ? "Setor sugerido: " + esc(p.oficina) : ""}</span>` : ""}${thumbs((p.fotos || []).map(f => ({ id: f })))}`;
   B.innerHTML = `${div ? `<div class="card" style="margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><span><b>${div}</b> SS em aberto têm votos de prioridade divergentes. Defina a prioridade oficial no painel de cada uma.</span><button class="btn sm" id="vdiv" type="button">Ver no quadro</button></div>` : ""}
 <h3 style="margin-top:0">Aguardando abertura <span class="tag">${ag.length}</span></h3>
-<div class="stack" id="gag">${ag.length ? ag.map(p => `<article class="card ped" data-s="aguardando" data-pid="${esc(p.id)}">${head(p)}
+<div class="stack" id="gag">${ag.length ? ag.map(p => `<article class="card ped" data-s="aguardando" data-pid="${esc(p.id)}">${head(p)}${dupHTML(duplicadas([p.tag, ...(String(p.desc).toUpperCase().match(TAGRX) || [])], p.id), true)}
 <form class="stack" style="margin-top:12px"><div class="grid4"><label class="fld"><span>Nº da SS aberta *</span><input name="ss" maxlength="20" inputmode="numeric" placeholder="Ex.: 115230"></label>
 <label class="fld"><span>Setor</span>${setorCampo("of", p.oficina || "")}</label>
 <label class="fld"><span>Área</span><select name="area">${areaOpts(p.area || "")}</select></label>
@@ -731,20 +860,22 @@ function gPedidos() {
 <h3>Devolvidas (aguardando quem pediu) <span class="tag">${dv.length}</span></h3><div class="stack">${dv.length ? dv.map(p => `<article class="card ped" data-s="devolvida">${head(p)}<div class="resp"><b>Recado:</b> ${esc(p.resp)}</div></article>`).join("") : `<div class="card empty">Nenhuma.</div>`}</div>
 <h3>Cadastrar SS direto (sem pedido)</h3>
 <form class="card stack" id="fnova"><div class="grid4"><label class="fld"><span>Nº da SS *</span><input name="ss" maxlength="20" inputmode="numeric"></label><label class="fld"><span>Equipamento (TAG)</span><input name="tag" maxlength="30" list="dl-tags2"></label>
-<label class="fld"><span>Solicitante</span><input name="sol" maxlength="40" value="${esc(ME.nome)}"></label><label class="fld"><span>Área</span><select name="area">${areaOpts("")}</select></label></div>
+<label class="fld"><span>Quem pediu</span><span class="setorbox"><select name="solId" data-solsel="1">${opts([...USERS.filter(x => x.ativo !== false).sort((a, b) => a.nome.localeCompare(b.nome, "pt")).map(x => [x.id, x.nome + (x.setor ? " · " + x.setor : "")]), ["__outro", "Outra pessoa (digitar)…"]], ME.id)}</select><input name="sol" maxlength="40" placeholder="Nome de quem pediu" hidden></span></label><label class="fld"><span>Área</span><select name="area">${areaOpts("")}</select></label></div>
 <label class="fld"><span>Descrição *</span><textarea name="desc" maxlength="600"></textarea></label>
 <div class="grid3"><label class="fld"><span>Setor</span>${setorCampo("of", "")}</label><label class="fld"><span>Prioridade</span><select name="prio">${opts(PRD, "")}</select></label><label class="fld"><span>Executante</span><select name="exec">${opts([["", "— definir depois —"], ...execs.map(u => [u.id, u.nome])], "")}</select></label></div>
 <div class="acts"><button class="btn pri" type="submit">Cadastrar no quadro</button></div></form><datalist id="dl-tags2">${tagsConhecidas().map(t => `<option value="${esc(t)}">`).join("")}</datalist>`;
   carregarFotos(B);
+  B.addEventListener("click", e => { const o = e.target.closest(".dupbox [data-open]"); if (o) abrirPainel(o.dataset.open); });
   if ($("vdiv")) $("vdiv").addEventListener("click", () => { Object.assign(F, { st: "div", pr: "" }); location.hash = "#quadro"; });
   $("gag").addEventListener("submit", async e => {
     e.preventDefault(); const f = e.target, a = (e.submitter && e.submitter.value) || "abrir", id = f.closest("[data-pid]").dataset.pid;
     if (a === "abrir" && !f.ss.value.trim()) { f.ss.focus(); return toast("Digite o número da SS aberta no sistema."); }
     if (a === "devolver" && !f.resp.value.trim()) { f.resp.focus(); return toast("Escreva no recado o que falta."); }
+    if (a === "cancelar" && !(await confirmar("Cancelar este pedido?", "Ele sai da fila de abertura e quem pediu vê o pedido como cancelado" + (f.resp.value.trim() ? ", com o seu recado." : ". Se quiser explicar o motivo, escreva no campo de recado antes."), "Sim, cancelar pedido", true))) return;
     f.querySelectorAll("button").forEach(b => (b.disabled = true));
     try {
       const j = await post("/api/pedidos", { acao: a, id, ss: f.ss.value, oficina: setorVal(f, "of"), area: f.area.value, prio: f.prio.value, exec: f.exec.value, resp: f.resp.value });
-      TODOS[TODOS.findIndex(p => p.id === id)] = j.pedido; REV = ""; loadQuadro(); rGestao();
+      REV = ""; loadQuadro(); esquecer(f.id); sincronizarPedido(j.pedido);
       if (a === "abrir") { const w = waLink(j.pedido, j.pedido.ss); toast(`SS ${esc(j.pedido.ss)} registrada.${w ? ` <a href="${esc(w)}" target="_blank" rel="noopener" style="color:inherit;font-weight:700">Avisar no WhatsApp</a>` : ""}`, 9000); }
       else toast(a === "devolver" ? "Pedido devolvido." : "Pedido cancelado.");
     } catch (err) { toast(esc(err.message)); f.querySelectorAll("button").forEach(b => (b.disabled = false)); }
@@ -752,8 +883,50 @@ function gPedidos() {
   $("fnova").addEventListener("submit", async e => {
     e.preventDefault(); const f = e.target;
     if (!f.ss.value.trim() || !f.desc.value.trim()) return toast("Preencha o número e a descrição.");
-    try { await post("/api/pedidos", { acao: "nova_ss", ss: f.ss.value, tag: f.tag.value, sol: f.sol.value, area: f.area.value, oficina: setorVal(f, "of"), desc: f.desc.value, prio: f.prio.value, exec: f.exec.value }); toast("SS " + esc(f.ss.value) + " cadastrada no quadro."); f.reset(); f.sol.value = ME.nome; REV = ""; loadQuadro(); }
+    const outro = f.solId.value === "__outro";
+    if (outro && !f.sol.value.trim()) { f.sol.focus(); return toast("Digite o nome de quem pediu."); }
+    try { const j = await post("/api/pedidos", { acao: "nova_ss", ss: f.ss.value, tag: f.tag.value, solId: outro ? "" : f.solId.value, sol: outro ? f.sol.value : "", area: f.area.value, oficina: setorVal(f, "of"), desc: f.desc.value, prio: f.prio.value, exec: f.exec.value });
+      const av = j.avisoSolicitante === "enviado" ? " Quem pediu foi avisado por e-mail." : j.avisoSolicitante === "sem e-mail" ? " Quem pediu não tem e-mail cadastrado (só vê em Meus pedidos)." : j.avisoSolicitante ? " Não foi possível enviar o e-mail para quem pediu." : "";
+      toast("SS " + esc(f.ss.value) + " cadastrada no quadro." + av, 7000); esquecer("fnova"); if (j.pedido) sincronizarPedido(j.pedido); if ($("fnova")) { $("fnova").solId.value = ME.id; $("fnova").sol.hidden = true; } REV = ""; loadQuadro(); }
     catch (err) { toast(esc(err.message)); }
+  });
+}
+// ---------- programação da semana (arrastar SS para os dias)
+const PG = { ini: "", set: "", ex: "", q: "" };
+function segundaDe(iso) { const d = new Date(dIn(iso)); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return isoDe(d.getTime()); }
+function gProg() {
+  const B = $("gbody"), h = hojeISO();
+  if (!PG.ini) PG.ini = segundaDe(h);
+  const dias = Array.from({ length: 7 }, (_, i) => somaISO(PG.ini, i)), fimS = dias[6];
+  const ok = r => { const d = get(r.id); return (!PG.set || setorOf(r.of).includes(PG.set)) && (!PG.ex || (PG.ex === "-" ? !d.exec : (d.exec || {}).id === PG.ex)) && (!PG.q || (r.ss + " " + r.desc + " " + (d.exec ? d.exec.nome : "")).toLowerCase().includes(PG.q.toLowerCase())); };
+  const rs = allRows().filter(ok);
+  const ab = rs.filter(r => ABERTOS.includes(stOf(r.id)));
+  const peso = r => (PESO[get(r.id).prio] || 0);
+  const semData = ab.filter(r => { const p = get(r.id).prog; return !p || p < h; }).sort((a, b) => (get(b.id).prog ? 1 : 0) - (get(a.id).prog ? 1 : 0) || peso(b) - peso(a) || prazoDe(a) - prazoDe(b));
+  const noDia = iso => rs.filter(r => get(r.id).prog === iso && (ABERTOS.includes(stOf(r.id)) || iso <= h || stOf(r.id) === "exec")).sort((a, b) => (stOf(a.id) === "exec") - (stOf(b.id) === "exec") || peso(b) - peso(a));
+  const card = r => { const d = get(r.id), st = stOf(r.id); return `<div class="pgc${st === "exec" ? " ok" : ""}" draggable="${st !== "exec"}" data-k="${esc(r.id)}"><div><b>SS ${esc(r.ss)}</b> ${pill(d.prio)}${d.prog && d.prog < h && st !== "exec" ? `<span class="tag bad">era ${esc(brISO(d.prog))}</span>` : ""}</div><p>${esc(String(r.desc).slice(0, 90))}</p><div class="meta">${d.exec ? `<span class="tag info">${esc(d.exec.nome)}</span>` : `<span class="tag warn">sem executante</span>`}<span>${esc(setorOf(r.of)[0])}</span>${st === "exec" ? `<span class="tag good">feita</span>` : AGUARD.includes(st) ? `<span class="tag">${esc(ST_N[st])}</span>` : ""}</div></div>`; };
+  const execs = USERS.filter(u => ["executante", "responsavel", "admin"].includes(u.perfil));
+  const sets = uniq(allRows().filter(r => ABERTOS.includes(stOf(r.id))).flatMap(r => setorOf(r.of)));
+  B.innerHTML = `<div class="head"><p class="mut" style="margin:0">Arraste as SS para o dia em que serão feitas. No celular, toque na SS e escolha a data em <b>Programada para</b>. O executante vê a agenda em <b>Minhas tarefas</b> e a TV mostra a programação do dia.</p></div>
+<div class="filters" style="margin:0 0 12px"><div class="pgbar"><button class="btn sm" type="button" id="pgant" aria-label="Semana anterior">‹</button><b>${esc(brISO(dias[0]))} a ${esc(brISO(fimS, 1))}</b><button class="btn sm" type="button" id="pgprox" aria-label="Próxima semana">›</button><button class="link" type="button" id="pghoje">Esta semana</button>
+<span class="sp"></span><input id="pgq" type="search" placeholder="Buscar SS" value="${esc(PG.q)}" style="max-width:180px"><select id="pgset">${opts([["", "Setor: todos"], ...sets.map(x => [x, x])], PG.set)}</select><select id="pgex">${opts([["", "Executante: todos"], ["-", "Sem executante"], ...execs.map(u => [u.id, u.nome])], PG.ex)}</select></div></div>
+<div class="pg" id="pg"><div class="pgcol pgsem" data-dia=""><h4><span>Sem data / reprogramar</span><span>${semData.length}</span></h4>${semData.slice(0, 80).map(card).join("") || `<p class="mut small">Tudo programado.</p>`}${semData.length > 80 ? `<p class="mut small">… mais ${semData.length - 80} (use a busca ou o filtro)</p>` : ""}</div>
+${dias.map(iso => { const l = noDia(iso), dd = new Date(dIn(iso)); return `<div class="pgcol${iso === h ? " hoje" : ""}${iso < h ? " passado" : ""}" data-dia="${iso}"><h4><span>${DSEM[dd.getDay()]} ${esc(brISO(iso))}${iso === h ? " · hoje" : ""}</span><span>${l.length}</span></h4>${l.map(card).join("")}</div>`; }).join("")}</div>`;
+  const ir = n => { PG.ini = somaISO(PG.ini, n); gProg(); };
+  $("pgant").addEventListener("click", () => ir(-7)); $("pgprox").addEventListener("click", () => ir(7)); $("pghoje").addEventListener("click", () => { PG.ini = segundaDe(h); gProg(); });
+  $("pgset").addEventListener("change", e => { PG.set = e.target.value; gProg(); }); $("pgex").addEventListener("change", e => { PG.ex = e.target.value; gProg(); });
+  $("pgq").addEventListener("input", e => { PG.q = e.target.value; const pos = e.target.selectionStart; gProg(); const n = $("pgq"); n.focus(); n.setSelectionRange(pos, pos); });
+  const G = $("pg"); let arr = "";
+  G.addEventListener("click", e => { const c = e.target.closest("[data-k]"); if (c) abrirPainel(c.dataset.k); });
+  G.addEventListener("dragstart", e => { const c = e.target.closest("[data-k]"); if (!c) return; arr = c.dataset.k; e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", arr); c.classList.add("drag"); });
+  G.addEventListener("dragend", e => { const c = e.target.closest("[data-k]"); if (c) c.classList.remove("drag"); });
+  G.addEventListener("dragover", e => { const c = e.target.closest(".pgcol"); if (!c || !arr) return; e.preventDefault(); G.querySelectorAll(".over").forEach(x => x !== c && x.classList.remove("over")); c.classList.add("over"); });
+  G.addEventListener("dragleave", e => { const c = e.target.closest(".pgcol"); if (c && !c.contains(e.relatedTarget)) c.classList.remove("over"); });
+  G.addEventListener("drop", e => {
+    const c = e.target.closest(".pgcol"); G.querySelectorAll(".over").forEach(x => x.classList.remove("over")); if (!c || !arr) return; e.preventDefault();
+    const id = arr, dia = c.dataset.dia; arr = "";
+    if ((get(id).prog || "") === dia) return;
+    acaoSS(id, "programar", { dia }).then(() => toast(dia ? "Programada para " + esc(DSEM[new Date(dIn(dia)).getDay()]) + " " + esc(brISO(dia)) + "." : "Tirada da programação.")).catch(() => {});
   });
 }
 async function gPrev() {
@@ -761,7 +934,7 @@ async function gPrev() {
   if (!PREVS) { B.innerHTML = `<div class="card empty">Carregando…</div>`; try { PREVS = (await api("/api/prev")).prev || []; } catch (e) { B.innerHTML = `<div class="card empty">${esc(e.message)}</div>`; return; } return gsec === "preventivas" && $("gbody") ? gPrev() : undefined; }
   B.innerHTML = `<div class="head"><p class="mut">Cada preventiva vira um pedido em "Aguardando abertura" na data programada (o sistema confere todo dia).</p><div class="acts"><button class="btn" id="pvger" type="button">Gerar vencidas agora</button><button class="btn pri" id="pvnovo" type="button">Nova preventiva</button></div></div>
 <div class="tablebox scroll"><table class="t"><thead><tr><th>Preventiva</th><th>Equipamento</th><th>Área</th><th>Setor</th><th class="n">A cada</th><th>Próxima</th><th>Última</th><th>Situação</th></tr></thead><tbody>
-${PREVS.length ? PREVS.map(p => `<tr class="click" data-pv="${esc(p.id)}"><td><b>${esc(p.titulo)}</b>${p.desc ? `<div class="mut small">${esc(p.desc)}</div>` : ""}</td><td>${esc(p.tag)}</td><td>${esc(areaTxt(p.area))}</td><td>${esc(p.setor)}</td><td class="n">${esc(p.freq)} dias</td><td>${esc(p.proxima.split("-").reverse().join("/"))}</td><td>${esc((p.ultima || "").split("-").reverse().join("/") || "—")}</td><td>${p.ativo ? `<span class="tag good">Ativa</span>` : `<span class="tag">Pausada</span>`}</td></tr>`).join("") : `<tr><td colspan="8" class="empty">Nenhuma preventiva cadastrada.</td></tr>`}</tbody></table></div>`;
+${PREVS.length ? PREVS.map(p => `<tr class="click" data-pv="${esc(p.id)}"><td><b>${esc(p.titulo)}</b>${p.desc ? `<div class="mut small">${esc(p.desc)}</div>` : ""}${(p.itens || []).length ? `<div class="mut small">☑ checklist com ${p.itens.length} itens</div>` : ""}</td><td>${esc(p.tag)}</td><td>${esc(areaTxt(p.area))}</td><td>${esc(p.setor)}</td><td class="n">${esc(p.freq)} dias</td><td>${esc(p.proxima.split("-").reverse().join("/"))}</td><td>${esc((p.ultima || "").split("-").reverse().join("/") || "—")}</td><td>${p.ativo ? `<span class="tag good">Ativa</span>` : `<span class="tag">Pausada</span>`}</td></tr>`).join("") : `<tr><td colspan="8" class="empty">Nenhuma preventiva cadastrada.</td></tr>`}</tbody></table></div>`;
   $("pvnovo").addEventListener("click", () => formPrev({}));
   B.querySelector("tbody").addEventListener("click", e => { const tr = e.target.closest("[data-pv]"); if (tr) formPrev(PREVS.find(p => p.id === tr.dataset.pv)); });
   $("pvger").addEventListener("click", async e => { e.target.disabled = true; try { const j = await post("/api/prev", { acao: "gerar" }); toast(j.gerados ? j.gerados + " pedido(s) gerado(s) em Pedidos." : "Nenhuma preventiva vencida hoje."); PREVS = null; loadTodos(); gPrev(); } catch (err) { toast(esc(err.message)); e.target.disabled = false; } });
@@ -775,10 +948,11 @@ function formPrev(p) {
 <label class="fld"><span>Repetir a cada (dias) *</span><input name="freq" type="number" min="1" max="3650" value="${esc(p.freq || 30)}" required></label><label class="fld"><span>Próxima execução *</span><input name="proxima" type="date" value="${esc(p.proxima || hoje)}" required></label>
 <label class="fld"><span>Prioridade</span><select name="prio">${opts(PRD.slice(1), p.prio || "nor")}</select></label><label class="chk" style="align-self:end"><input type="checkbox" name="ativo"${p.ativo === false ? "" : " checked"}> Ativa</label></div>
 <label class="fld"><span>Instruções</span><textarea name="desc" maxlength="400">${esc(p.desc || "")}</textarea></label>
+<label class="fld"><span>Checklist (um item por linha – vira caixinhas para marcar na SS)</span><textarea name="itens" rows="5" placeholder="Verificar vibração&#10;Medir temperatura do mancal&#10;Reapertar base&#10;Lubrificar rolamentos">${esc((p.itens || []).join("\n"))}</textarea></label>
 <div class="acts"><button class="btn pri" type="submit">Salvar</button>${p.id ? `<button class="btn dan" type="button" id="fpvdel">Excluir</button>` : ""}</div></form><datalist id="dl-tags3">${tagsConhecidas().map(t => `<option value="${esc(t)}">`).join("")}</datalist>`, true);
   $("fpv").addEventListener("submit", async e => {
     e.preventDefault(); const f = e.target;
-    try { await post("/api/prev", { acao: "salvar", id: p.id, titulo: f.titulo.value, tag: f.tag.value, area: f.area.value, setor: setorVal(f, "setor"), freq: f.freq.value, proxima: f.proxima.value, prio: f.prio.value, ativo: f.ativo.checked, desc: f.desc.value }); fecharModal(true); PREVS = null; gPrev(); toast("Preventiva salva."); }
+    try { await post("/api/prev", { acao: "salvar", id: p.id, titulo: f.titulo.value, tag: f.tag.value, area: f.area.value, setor: setorVal(f, "setor"), freq: f.freq.value, proxima: f.proxima.value, prio: f.prio.value, ativo: f.ativo.checked, desc: f.desc.value, itens: f.itens.value }); fecharModal(true); PREVS = null; gPrev(); toast("Preventiva salva."); }
     catch (err) { toast(esc(err.message)); }
   });
   if ($("fpvdel")) $("fpvdel").addEventListener("click", async e => { if (e.target.dataset.ok !== "1") { e.target.dataset.ok = "1"; e.target.textContent = "Confirmar exclusão"; return; } try { await post("/api/prev", { acao: "excluir", id: p.id }); fecharModal(true); PREVS = null; gPrev(); } catch (err) { toast(esc(err.message)); } });
@@ -794,19 +968,29 @@ async function gConfig() {
 <div class="grid2"><label class="chk"><input type="checkbox" name="avisoPedidoEmail"${c.avisoPedidoEmail ? " checked" : ""}> E-mail quando alguém <b>solicitar</b> uma SS</label>
 <label class="chk"><input type="checkbox" name="avisoAberturaEmail"${c.avisoAberturaEmail ? " checked" : ""}> E-mail quando uma SS for <b>aberta</b></label>
 <label class="chk"><input type="checkbox" name="avisoPedidoZap"${c.avisoPedidoZap ? " checked" : ""}> Grupo do WhatsApp quando alguém <b>solicitar</b></label>
-<label class="chk"><input type="checkbox" name="avisoAberturaZap"${c.avisoAberturaZap ? " checked" : ""}> Grupo do WhatsApp quando uma SS for <b>aberta</b></label></div>
+<label class="chk"><input type="checkbox" name="avisoAberturaZap"${c.avisoAberturaZap ? " checked" : ""}> Grupo do WhatsApp quando uma SS for <b>aberta</b></label>
+<label class="chk"><input type="checkbox" name="avisoSolicitanteEmail"${c.avisoSolicitanteEmail ? " checked" : ""}> E-mail para <b>quem pediu</b> quando a SS dele for aberta</label></div>
 <div class="acts">${c.temZap ? `<span class="tag good">WhatsApp conectado</span><button class="btn sm" type="button" id="tzap">Enviar mensagem de teste ao grupo</button>` : `<span class="tag warn">WhatsApp automático não configurado</span><span class="mut small">Configure as variáveis WHATSAPP_ no Vercel (veja o LEIA-ME). Enquanto isso, use o botão “Compartilhar no grupo” em Pedidos.</span>`}</div>
 <h3>E-mails automáticos</h3>
 <label class="fld"><span>Destinatários extras (um por linha)</span><textarea name="emails" placeholder="eliton@empresa.com.br&#10;gerente@empresa.com.br">${esc(c.emails.join("\n"))}</textarea></label>
 <label class="chk"><input type="checkbox" name="resumo"${c.resumo ? " checked" : ""}> Resumo diário às 7h (urgentes, atrasadas, pedidos aguardando)</label>
 <label class="chk"><input type="checkbox" name="relatorio"${c.relatorio ? " checked" : ""}> Relatório mensal em PDF no dia 1º</label>
+<h3>Cópia de segurança (backup)</h3>
+<p class="mut small" style="margin:0">Uma cópia inteira da planilha vai para a pasta <b>Quadro de SS - Backups</b> no Google Drive. Ficam guardadas as 8 últimas. Para recuperar algo, abra a cópia e copie a aba de volta.</p>
+<div class="acts">${c.backup ? `<span class="tag good">Último backup: ${esc(when(c.backup.at))}</span>${c.backup.url ? `<a class="link" href="${esc(c.backup.url)}" target="_blank" rel="noopener">Abrir a cópia</a>` : ""}` : `<span class="tag warn">Nenhum backup feito ainda</span>`}<button class="btn sm" type="button" id="bkagora">Fazer backup agora</button></div>
+<label class="chk"><input type="checkbox" name="backupAuto"${c.backupAuto ? " checked" : ""}> Backup automático toda segunda-feira</label>
 <label class="fld"><span>Endereço do sistema (para o link nos e-mails)</span><input name="site" maxlength="120" value="${esc(c.site || location.origin)}"></label>
 <div class="acts"><button class="btn pri" type="submit">Salvar configurações</button><button class="btn" type="button" data-cron="resumo">Enviar resumo agora (teste)</button><button class="btn" type="button" data-cron="relatorio">Enviar relatório do mês anterior (teste)</button></div>
 <p class="mut small" style="margin:0">Os envios automáticos dependem da variável <b>CRON_SECRET</b> no Vercel (veja o LEIA-ME). Os e-mails saem da conta Google dona da planilha.</p></form>`;
   $("fcfg").addEventListener("submit", async e => {
     e.preventDefault(); const f = e.target;
-    try { await post("/api/config", { sla: { urg: f.urg.value, imp: f.imp.value, nor: f.nor.value, bx: f.bx.value }, emails: f.emails.value, resumo: f.resumo.checked, relatorio: f.relatorio.checked, site: f.site.value, avisoPedidoEmail: f.avisoPedidoEmail.checked, avisoAberturaEmail: f.avisoAberturaEmail.checked, avisoPedidoZap: f.avisoPedidoZap.checked, avisoAberturaZap: f.avisoAberturaZap.checked }); CONFIG = null; REV = ""; loadQuadro(); gConfig(); toast("Configurações salvas."); }
+    try { await post("/api/config", { sla: { urg: f.urg.value, imp: f.imp.value, nor: f.nor.value, bx: f.bx.value }, emails: f.emails.value, resumo: f.resumo.checked, relatorio: f.relatorio.checked, site: f.site.value, avisoPedidoEmail: f.avisoPedidoEmail.checked, avisoAberturaEmail: f.avisoAberturaEmail.checked, avisoPedidoZap: f.avisoPedidoZap.checked, avisoAberturaZap: f.avisoAberturaZap.checked, avisoSolicitanteEmail: f.avisoSolicitanteEmail.checked, backupAuto: f.backupAuto.checked }); CONFIG = null; REV = ""; loadQuadro(); gConfig(); toast("Configurações salvas."); }
     catch (err) { toast(esc(err.message), 5000); }
+  });
+  $("bkagora").addEventListener("click", async e => {
+    e.target.disabled = true; e.target.textContent = "Copiando a planilha… (até 1 min)";
+    try { const j = await api("/api/cron?acao=backup"); if (j.backup === "feito") { toast("Backup feito: " + esc(j.backupInfo.nome), 6000); CONFIG = null; gConfig(); } else toast("Backup não feito: " + esc(j.backup) + (/desconhecido/i.test(j.backup) ? " – atualize o Apps Script para a v6 (veja o LEIA-ME)." : ""), 9000); }
+    catch (err) { toast(esc(err.message), 6000); } finally { if (e.target.isConnected) { e.target.disabled = false; e.target.textContent = "Fazer backup agora"; } }
   });
   if ($("tzap")) $("tzap").addEventListener("click", async e => { e.target.disabled = true; try { const j = await api("/api/config?testezap=1"); toast(j.zap === "enviado" ? "Mensagem enviada ao grupo." : "Não enviou: " + esc(j.zap), 6000); } catch (err) { toast(esc(err.message)); } finally { e.target.disabled = false; } });
   B.querySelectorAll("[data-cron]").forEach(b => b.addEventListener("click", async () => {
@@ -858,8 +1042,41 @@ ${u.id ? `<div class="sec"><h4>Redefinir PIN</h4><div class="acts"><input id="np
   });
 }
 
+// ---------- registro de quem fez o quê (somente administrador)
+let LOG = null; const LG = { q: "", who: "", tp: "", d1: "", d2: "", lim: 200 };
+const TIPO_LOG = { acesso: "Acesso", ss: "SS", aberta: "SS aberta", pedido: "Pedido", usuario: "Usuário", config: "Configuração", preventiva: "Preventiva", backup: "Backup", equip: "Equipamento" };
+const tipoLog = e => e.tipo || (e.id ? "ss" : "outro");
+async function gRegistro(forcar) {
+  const B = $("gbody");
+  if (!LOG || forcar) { B.innerHTML = `<div class="card empty">Carregando o registro…</div>`; try { LOG = (await api("/api/usuarios?log=1&n=3000")).itens || []; } catch (e) { B.innerHTML = `<div class="card empty">${esc(e.message)}</div>`; return; } if (gsec !== "registro" || !$("gbody")) return; }
+  const q = LG.q.trim().toLowerCase(), a = dIn(LG.d1), b = LG.d2 ? dIn(LG.d2) + 864e5 : 0;
+  const fl = LOG.filter(e => (!LG.who || e.by === LG.who) && (!LG.tp || tipoLog(e) === LG.tp) && (!a || e.at >= a) && (!b || e.at < b) && (!q || ((e.by || "") + " " + (e.ss || "") + " " + histTxt(e) + " " + (e.disp || "") + " " + (e.ip || "")).toLowerCase().includes(q)));
+  const vis = fl.slice(0, LG.lim), erros = LOG.filter(e => tipoLog(e) === "acesso" && /errado|inativo/i.test(e.txt || "") && Date.now() - e.at < 7 * 864e5).length;
+  B.innerHTML = `<div class="head"><p class="mut" style="margin:0">Tudo o que foi feito no sistema: entradas, tentativas de PIN errado, mudanças em SS, pedidos, usuários e configurações. Últimos ${LOG.length} registros.${erros ? ` <span class="tag warn">${erros} tentativa(s) de PIN errado em 7 dias</span>` : ""}</p><div class="acts"><button class="btn sm" id="lgatu" type="button">Atualizar</button><button class="btn sm" id="lgxls" type="button">Baixar Excel</button></div></div>
+<div class="filters" style="margin:0 0 12px"><div class="fl" style="grid-template-columns:minmax(0,2fr) repeat(4,minmax(0,1fr))"><input id="lgq" type="search" placeholder="Buscar texto, SS, aparelho ou IP" value="${esc(LG.q)}">
+<select id="lgwho">${opts([["", "Pessoa: todas"], ...uniq(LOG.map(e => e.by)).map(x => [x, x])], LG.who)}</select>
+<select id="lgtp">${opts([["", "Tipo: todos"], ...Object.entries(TIPO_LOG).filter(([k]) => LOG.some(e => tipoLog(e) === k))], LG.tp)}</select>
+<input id="lgd1" type="date" value="${esc(LG.d1)}" aria-label="De"><input id="lgd2" type="date" value="${esc(LG.d2)}" aria-label="Até"></div></div>
+<div class="tablebox scroll"><table class="t"><thead><tr><th>Quando</th><th>Quem</th><th>Tipo</th><th>SS</th><th>O que fez</th><th>Aparelho / IP</th></tr></thead><tbody>
+${vis.length ? vis.map(e => `<tr${e.tipo === "acesso" && /errado|inativo/i.test(e.txt || "") ? ` class="lgbad"` : ""}><td style="white-space:nowrap">${esc(when(e.at))}</td><td>${esc(e.by || "—")}</td><td><span class="tag">${esc(TIPO_LOG[tipoLog(e)] || "Outro")}</span></td><td>${esc(e.ss || "")}</td><td>${histTxt(e)}</td><td class="mut small">${esc([e.disp, e.ip].filter(Boolean).join(" · "))}</td></tr>`).join("") : `<tr><td colspan="6" class="empty">Nada encontrado com esses filtros.</td></tr>`}</tbody></table>${fl.length > vis.length ? `<button class="more" id="lgmais" type="button">Mostrar mais (${fl.length - vis.length} restantes)</button>` : ""}</div>`;
+  const re = () => { LG.lim = 200; gRegistro(); };
+  $("lgq").addEventListener("input", e => { LG.q = e.target.value; const pos = e.target.selectionStart; re(); const n = $("lgq"); n.focus(); n.setSelectionRange(pos, pos); });
+  [["lgwho", "who"], ["lgtp", "tp"], ["lgd1", "d1"], ["lgd2", "d2"]].forEach(([i, k]) => $(i).addEventListener("change", e => { LG[k] = e.target.value; re(); }));
+  if ($("lgmais")) $("lgmais").addEventListener("click", () => { LG.lim += 300; gRegistro(); });
+  $("lgatu").addEventListener("click", () => gRegistro(true));
+  $("lgxls").addEventListener("click", () => {
+    const cel = v => { v = String(v ?? ""); return /[;"\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+    const tmp = document.createElement("div");
+    const linhas = [["Quando", "Quem", "Tipo", "SS", "O que fez", "Aparelho", "IP"], ...fl.map(e => { tmp.innerHTML = histTxt(e); return [when(e.at), e.by || "", TIPO_LOG[tipoLog(e)] || "Outro", e.ss || "", tmp.textContent, e.disp || "", e.ip || ""]; })];
+    const blob = new Blob(["\ufeff" + linhas.map(l => l.map(cel).join(";")).join("\r\n")], { type: "text/csv;charset=utf-8" });
+    const a2 = document.createElement("a"); a2.href = URL.createObjectURL(blob); a2.download = "registro-quadro-ss-" + hojeISO() + ".csv"; a2.click(); setTimeout(() => URL.revokeObjectURL(a2.href), 2000);
+  });
+}
+
 // ============================================================ INDICADORES
 let periodo = 90;
+function paradoDesde(r) { const d = get(r.id); if (d.stAt) return d.stAt; const h = (d.h || []).find(e => e.status === d.status); return (h && h.at) || d.at || inicioDe(r); }
+function paradas() { return allRows().filter(r => AGUARD.includes(stOf(r.id))).map(r => ({ r, t: paradoDesde(r) })).sort((a, b) => a.t - b.t); }
 function rInd() {
   const el = $("v-indicadores"); if (!el) return;
   const fim = Date.now(), ini = fim - periodo * 864e5, rs = allRows();
@@ -883,6 +1100,8 @@ function rInd() {
   const porSol = {}; abertas.forEach(r => (porSol[r.sol] = (porSol[r.sol] || 0) + 1));
   const porEx = {}; fech.forEach(r => { const n = ((get(r.id).fech || {}).por) || "—"; porEx[n] = (porEx[n] || 0) + 1; });
   const top = (o, n) => Object.entries(o).sort((a, b) => b[1] - a[1]).slice(0, n || 10);
+  const par = paradas();
+  const porResp = {}; par.forEach(x => { const n = (get(x.r.id).exec || {}).nome || "Sem executante"; porResp[n] = (porResp[n] || 0) + 1; });
   el.innerHTML = `<div class="head"><div><h2>Indicadores de manutenção</h2><p class="mut">Últimos ${periodo} dias · atualizado ${esc(when(Date.now()))}</p></div>
 <div class="acts noprint"><span class="seg">${[30, 90, 180, 365].map(p => `<button type="button" data-p="${p}" aria-pressed="${p === periodo}">${p} dias</button>`).join("")}</span><button class="btn" id="indpr" type="button">Imprimir / PDF</button></div></div>
 <div class="kpis">
@@ -890,12 +1109,16 @@ function rInd() {
 <div class="kpi"><b>${fech.length}</b><span>SS concluídas no período</span></div>
 <div class="kpi"><b>${backlog.length}</b><span>Backlog atual (em aberto)</span></div>
 <div class="kpi"><b style="color:var(--urg)">${late.length}</b><span>Atrasadas agora</span></div>
+<div class="kpi"><b style="color:var(--imp)">${par.filter(x => Date.now() - x.t > 7 * 864e5).length}</b><span>Paradas há mais de 7 dias</span></div>
 <div class="kpi"><b>${fech.length ? Math.round(noPrazo / fech.length * 100) + "%" : "—"}</b><span>Concluídas no prazo</span></div>
 <div class="kpi"><b>${fech.length ? (mttr < 864e5 ? Math.max(1, Math.round(mttr / 36e5)) + " h" : nf(mttr / 864e5) + " d") : "—"}</b><span>Tempo médio de atendimento</span></div></div>
 <div class="charts">
 <div class="card chart" style="grid-column:1/-1"><h4>Abertas × concluídas por semana</h4><p>Se as concluídas ficam abaixo das abertas, o backlog cresce. Horas registradas no período: ${nf(horas)} h.</p>
 <div class="vb">${sem.map(s => `<div class="g"><i style="height:${s.ab / mx * 100}%;background:#e8a200"><b>${s.ab || ""}</b></i><i style="height:${s.fe / mx * 100}%;background:#1d6b38"><b>${s.fe || ""}</b></i></div>`).join("")}</div>
 <div class="vbl">${sem.map(s => `<span>${s.l}</span>`).join("")}</div><div class="legend"><span><i style="background:#e8a200"></i>Abertas</span><span><i style="background:#1d6b38"></i>Concluídas</span></div></div>
+<div class="card chart" style="grid-column:1/-1"><h4>SS paradas aguardando peça, parada ou terceiro</h4><p>Há quanto tempo estão na mesma situação e quem é o responsável. Cobre as mais antigas primeiro.</p>
+${par.length ? `<div class="tablebox scroll"><table class="t"><thead><tr><th>SS</th><th>Descrição</th><th>Aguardando</th><th class="n">Há</th><th>Responsável</th></tr></thead><tbody>${par.slice(0, 30).map(x => { const d = get(x.r.id), dd = (Date.now() - x.t) / 864e5; return `<tr class="click" data-open="${esc(x.r.id)}"><td><b>SS ${esc(x.r.ss)}</b></td><td>${esc(String(x.r.desc).slice(0, 90))}</td><td>${esc(ST_N[d.status])}</td><td class="n"><b style="color:${dd > 7 ? "var(--urg)" : dd > 3 ? "var(--imp)" : "inherit"}">${durTxt(Date.now() - x.t)}</b></td><td>${d.exec ? esc(d.exec.nome) : `<span class="mut">sem executante</span>`}</td></tr>`; }).join("")}</tbody></table></div>${par.length > 30 ? `<p class="mut small">… e mais ${par.length - 30}.</p>` : ""}
+<div style="margin-top:12px"><h4 style="margin:0 0 6px;font-size:14px">Paradas por responsável</h4>${hbar(top(porResp), "w")}</div>` : `<p class="mut small">Nenhuma SS parada aguardando.</p>`}</div>
 <div class="card chart"><h4>Backlog por setor</h4><p>SS em aberto hoje.</p>${hbar(top(porSetor))}</div>
 <div class="card chart"><h4>Backlog por situação</h4><p>Onde as SS estão paradas.</p>${hbar(top(porSt), "w")}</div>
 <div class="card chart"><h4>Pareto de equipamentos</h4><p>Equipamentos com mais SS abertas no período.</p>${hbar(pareto)}</div>
@@ -904,7 +1127,31 @@ function rInd() {
 <div class="card chart"><h4>Atrasadas mais antigas</h4><p>Prioridade de cobrança.</p>${late.length ? `<div class="hb">${late.sort((a, b) => prazoDe(a) - prazoDe(b)).slice(0, 8).map(r => `<div><em>SS ${esc(r.ss)}</em><span class="small" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(r.desc)}</span><b style="color:var(--urg)">${durTxt(prazoDe(r) - Date.now())}</b></div>`).join("")}</div>` : `<p class="mut small">Nenhuma SS atrasada.</p>`}</div>
 </div>`;
   el.querySelector(".seg").addEventListener("click", e => { const b = e.target.closest("[data-p]"); if (b) { periodo = +b.dataset.p; rInd(); } });
+  el.querySelectorAll("tr[data-open]").forEach(t => t.addEventListener("click", () => abrirPainel(t.dataset.open)));
   $("indpr").addEventListener("click", () => { document.body.classList.add("printing-rep"); setTimeout(() => { window.print(); document.body.classList.remove("printing-rep"); }, 50); });
+}
+
+// ============================================================ MODO TV (tela da oficina)
+function rTv() {
+  const el = $("v-tv"); if (!el) return;
+  const rs = allRows(), h = hojeISO(), ab = rs.filter(r => ABERTOS.includes(stOf(r.id)));
+  const peso = r => (PESO[get(r.id).prio] || 0) * 10 + (atrasada(r) ? 5 : 0);
+  const crit = ab.filter(r => get(r.id).prio === "urg" || atrasada(r)).sort((a, b) => peso(b) - peso(a) || prazoDe(a) - prazoDe(b));
+  const prog = rs.filter(r => { const d = get(r.id); return d.prog === h || (d.prog && d.prog < h && ABERTOS.includes(stOf(r.id))); }).sort((a, b) => (stOf(a.id) === "exec") - (stOf(b.id) === "exec") || peso(b) - peso(a));
+  const andam = ab.filter(r => stOf(r.id) === "and").sort((a, b) => peso(b) - peso(a));
+  const feitasHoje = rs.filter(r => stOf(r.id) === "exec" && fimDe(r) && isoDe(fimDe(r)) === h).sort((a, b) => fimDe(b) - fimDe(a));
+  const par = paradas();
+  const item = r => { const d = get(r.id), st = stOf(r.id); return `<div class="tvi${st === "exec" ? " ok" : ""}" data-open="${esc(r.id)}"><div class="tvh"><b>SS ${esc(r.ss)}</b>${pill(d.prio)}${st === "exec" ? `<span class="tag good">Concluída</span>` : slaTag(r)}${d.prog && d.prog < h && st !== "exec" ? `<span class="tag bad">era p/ ${esc(brISO(d.prog))}</span>` : ""}</div><p>${esc(String(r.desc).slice(0, 120))}</p><div class="tvm">${d.exec ? `<span>👷 ${esc(d.exec.nome)}</span>` : `<span class="mut">sem executante</span>`}${areaDe(r) ? `<span>${esc(areaTxt(areaDe(r)))}</span>` : ""}<span>${esc(setorOf(r.of)[0])}</span>${st !== "exec" && st !== "pen" ? `<span>${esc(ST_N[st])}</span>` : ""}</div></div>`; };
+  const col = (t, cls, lista, vazio, n) => `<section class="tvc ${cls}"><h3>${t}<span>${lista.length}</span></h3>${lista.length ? lista.slice(0, n || 7).map(item).join("") + (lista.length > (n || 7) ? `<p class="tvmais">+ ${lista.length - (n || 7)} no quadro</p>` : "") : `<p class="tvvazio">${vazio}</p>`}</section>`;
+  const agora = new Date();
+  el.innerHTML = `<header class="tvtop"><div class="brand"><span class="mk"><i></i></span><div><b>Quadro de SS</b><small>Manutenção · Biodiesel</small></div></div>
+<div class="tvk">${[[ab.length, "Em aberto", ""], [crit.filter(r => get(r.id).prio === "urg").length, "Urgentes", "u"], [ab.filter(atrasada).length, "Atrasadas", "u"], [andam.length, "Em andamento", "r"], [par.length, "Paradas aguardando", "w"], [feitasHoje.length, "Concluídas hoje", "g"]].map(([n, l, c]) => `<div class="${c}"><b>${n}</b><span>${l}</span></div>`).join("")}</div>
+<div class="tvclock"><b>${agora.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}</b><span>${agora.toLocaleDateString("pt-BR", { weekday: "long", day: "2-digit", month: "long" })}</span></div>
+<div class="tvbtn"><button type="button" class="btn sm" id="tvfull">Tela cheia</button><a class="btn sm" href="#quadro">Sair</a></div></header>
+<div class="tvgrid">${col("Urgentes e atrasadas", "c1", crit, "Nenhuma urgente ou atrasada 👍")}${col("Programação de hoje", "c2", prog, "Nada programado para hoje.", 8)}${col("Em andamento", "c3", andam, "Nenhuma em andamento.")}</div>
+${feitasHoje.length ? `<footer class="tvfoot"><b>Concluídas hoje:</b> ${feitasHoje.slice(0, 12).map(r => `SS ${esc(r.ss)}${(get(r.id).fech || {}).por ? " (" + esc(get(r.id).fech.por.split(" ")[0]) + ")" : ""}`).join(" · ")}</footer>` : ""}`;
+  $("tvfull").addEventListener("click", () => { try { const d = document.documentElement; const p = document.fullscreenElement ? document.exitFullscreen() : d.requestFullscreen(); if (p && p.catch) p.catch(() => {}); } catch (e) {} });
+  el.querySelectorAll("[data-open]").forEach(x => x.addEventListener("click", () => abrirPainel(x.dataset.open)));
 }
 
 // ============================================================ badges e usuário
@@ -915,16 +1162,65 @@ function badges() {
   set("b-tar", allRows().filter(r => (get(r.id).exec || {}).id === ME.id && ABERTOS.includes(stOf(r.id))).length);
   document.title = (nNovo ? `(${nNovo}) ` : "") + "Quadro de SS";
 }
+// ---------- avisos no celular (push)
+const PUSH_OK = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+const ehIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+const b64bytes = s => { const p = "=".repeat((4 - s.length % 4) % 4), b = atob((s + p).replace(/-/g, "+").replace(/_/g, "/")); return Uint8Array.from(b, c => c.charCodeAt(0)); };
+async function pushEstado() {
+  if (!PUSH_OK) return "sem";
+  if (Notification.permission === "denied") return "bloq";
+  try { const r = await navigator.serviceWorker.ready; const sb = await r.pushManager.getSubscription(); return sb && Notification.permission === "granted" ? "on" : "off"; } catch (e) { return "sem"; }
+}
+async function ativarPush(silencioso) {
+  if (!PUSH_OK) throw new Error(ehIOS ? "No iPhone, primeiro instale o app na tela de início (Compartilhar → Adicionar à Tela de Início) e abra por ele." : "Este navegador não aceita avisos.");
+  const perm = silencioso ? Notification.permission : await Notification.requestPermission();
+  if (perm !== "granted") throw new Error("Permissão negada. Libere as notificações deste site nas configurações do navegador.");
+  const { chave } = await api("/api/auth?vapid=1");
+  const r = await navigator.serviceWorker.ready;
+  let sb = await r.pushManager.getSubscription();
+  if (sb && ls.get("qss_vapid") && ls.get("qss_vapid") !== chave) { await sb.unsubscribe(); sb = null; }
+  if (!sb) sb = await r.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64bytes(chave) });
+  ls.set("qss_vapid", chave);
+  return post("/api/auth", { acao: "push_sub", sub: sb.toJSON() });
+}
+async function desativarPush(tok) {
+  try {
+    const r = await navigator.serviceWorker.ready, sb = await r.pushManager.getSubscription(); if (!sb) return;
+    await fetch("/api/auth", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + (tok || TOKEN) }, body: JSON.stringify({ acao: "push_off", endpoint: sb.endpoint }) }).catch(() => {});
+    await sb.unsubscribe();
+  } catch (e) {}
+}
+async function conviteAvisos() { // depois do login: renova o aparelho ou convida a ativar
+  const st = await pushEstado();
+  if (st === "on") return ativarPush(true).catch(() => {});
+  if (st !== "off" || Notification.permission !== "default" || ls.get("qss_push_nao") || noteKey) return;
+  note(`<b>Receber avisos no celular?</b> Você é avisado quando sua SS for aberta ou concluída e quando uma SS for designada para você. <button class="btn sm pri" id="pushsim" type="button">Ativar avisos</button> <button class="link" id="pushnao" type="button">Agora não</button>`, "push", true);
+  $("pushsim").addEventListener("click", async () => { try { await ativarPush(); note(""); toast("Avisos ativados neste aparelho."); } catch (e) { note(""); toast(esc(e.message), 7000); } });
+  $("pushnao").addEventListener("click", () => { ls.set("qss_push_nao", "1"); note(""); });
+}
 let instalar = null;
 addEventListener("beforeinstallprompt", e => { e.preventDefault(); instalar = e; });
 function abrirMenuUsuario() {
   const ios = /iphone|ipad|ipod/i.test(navigator.userAgent), standalone = matchMedia("(display-mode: standalone)").matches;
   abrirModal(`<div class="mhead"><div><h2>${esc(ME.nome)}</h2><span class="mut small">${esc(PERFIS[ME.perfil])}${ME.setor ? " · " + esc(ME.setor) : ""} · usuário ${esc(ME.login)}</span></div><button class="x" data-fechar aria-label="Fechar">×</button></div>
 <div class="mbody"><form class="sec stack" id="fperf"><h4>Contato</h4><div class="grid2"><label class="fld"><span>Celular (WhatsApp)</span><input name="fone" inputmode="tel" maxlength="20" value="${esc(ME.fone || "")}"></label><label class="fld"><span>E-mail</span><input name="email" type="email" maxlength="80" value="${esc(ME.email || "")}"></label></div><div class="acts"><button class="btn sm pri" type="submit">Salvar contato</button></div></form>
+<div class="sec"><h4>Avisos no celular</h4><div id="mpush" class="small">Verificando…</div></div>
 <div class="sec"><h4>Segurança</h4><div class="acts"><button class="btn" id="mtpin" type="button">Trocar PIN</button><button class="btn dan" id="msair" type="button">Sair</button></div></div>
 ${standalone ? "" : `<div class="sec"><h4>Instalar como aplicativo</h4>${instalar ? `<button class="btn pri" id="minst" type="button">Instalar Quadro de SS</button>` : ios ? `<p class="small" style="margin:0">No iPhone: toque em <b>Compartilhar</b> (quadrado com seta) e depois em <b>Adicionar à Tela de Início</b>.</p>` : `<p class="small" style="margin:0">No Android/Chrome: menu <b>⋮</b> → <b>Instalar app</b> (ou <b>Adicionar à tela inicial</b>).</p>`}</div>`}</div>`, true);
   $("fperf").addEventListener("submit", async e => { e.preventDefault(); try { const j = await post("/api/auth", { acao: "perfil", fone: e.target.fone.value, email: e.target.email.value }); ME = j.user; toast("Contato salvo."); } catch (err) { toast(esc(err.message)); } });
   $("mtpin").addEventListener("click", () => abrirTrocaPin(false));
+  const desenhaPush = async () => {
+    const st = await pushEstado(), el = $("mpush"); if (!el) return;
+    el.innerHTML = st === "on" ? `<p style="margin:0 0 8px"><span class="tag good">Ativados neste aparelho</span> Você recebe aviso de SS aberta, concluída e designada para você${pode("abrir") ? ", e de novas solicitações" : ""}.</p><div class="acts"><button class="btn sm" id="pteste" type="button">Enviar aviso de teste</button><button class="btn sm" id="pdes" type="button">Desativar</button></div>`
+      : st === "bloq" ? `<p style="margin:0">As notificações deste site estão <b>bloqueadas</b> no navegador. Libere em Configurações do navegador → Notificações → este site, e volte aqui.</p>`
+      : st === "sem" ? `<p style="margin:0">${ehIOS ? "No iPhone, os avisos só funcionam com o app instalado: toque em <b>Compartilhar</b> → <b>Adicionar à Tela de Início</b> e abra pelo ícone." : "Este navegador não aceita avisos. Use o Chrome, Edge ou Firefox."}</p>`
+      : `<p style="margin:0 0 8px">Receba no celular quando sua SS for aberta ou concluída e quando uma SS for designada para você.</p><button class="btn sm pri" id="patv" type="button">Ativar avisos neste aparelho</button>`;
+    const on = (i, fn) => { const b = $(i); if (b) b.addEventListener("click", async () => { b.disabled = true; try { await fn(); } catch (e) { toast(esc(e.message), 7000); } desenhaPush(); }); };
+    on("patv", async () => { await ativarPush(); toast("Avisos ativados."); });
+    on("pdes", async () => { await desativarPush(); toast("Avisos desativados neste aparelho."); });
+    on("pteste", async () => { const j = await post("/api/auth", { acao: "push_teste" }); toast(j.enviados ? "Aviso enviado. Deve chegar em alguns segundos." : "Não foi possível entregar. Desative e ative de novo.", 6000); });
+  };
+  desenhaPush();
   $("msair").addEventListener("click", () => { fecharModal(true); sair(""); });
   if ($("minst")) $("minst").addEventListener("click", async () => { instalar.prompt(); await instalar.userChoice; instalar = null; fecharModal(true); });
 }

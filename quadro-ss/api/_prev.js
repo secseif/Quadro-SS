@@ -19,7 +19,7 @@ async function gerarPreventivas(forcar) {
     await L.hset("pedidos", pid, {
       id: pid, uid: "sistema", nome: "Preventiva automática", fone: "", tag: p.tag || "", area: p.area || "", local: p.tag || "",
       desc: "[Preventiva] " + p.titulo + (p.desc ? ": " + p.desc : ""), oficina: p.setor || "", prio: p.prio || "nor",
-      status: "aguardando", criado: Date.now(), atualizado: Date.now(), ss: "", resp: "", fotos: [], prev: p.id,
+      status: "aguardando", criado: Date.now(), atualizado: Date.now(), ss: "", resp: "", fotos: [], prev: p.id, ...(Array.isArray(p.itens) && p.itens.length ? { chk: p.itens } : {}),
     });
     let prox = p.proxima;
     while (prox <= hoje) prox = somaDias(prox, Math.max(1, Number(p.freq) || 30));

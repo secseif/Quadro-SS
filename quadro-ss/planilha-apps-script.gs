@@ -1,5 +1,5 @@
 /**
- * QUADRO DE SS – script da Planilha Google (versão 5)
+ * QUADRO DE SS – script da Planilha Google (versão 6)
  * Cole este código em: Planilha > Extensões > Apps Script (substitua TODO o conteúdo).
  * Use a MESMA senha abaixo na variável PLANILHA_SEGREDO do Vercel.
  * Depois: Implantar > Gerenciar implantações > lápis > Versão: Nova versão > Implantar
@@ -23,9 +23,10 @@ const ABAS = {
   coment: { nome: 'Comentários', cols: ['Chave', 'Dados (não editar)', 'Nº SS', 'Qtd.', 'Último comentário', 'Por', 'Em'] },
   config: { nome: 'Config', cols: ['Chave', 'Dados (não editar)'] },
   tentativas: { nome: 'Acessos', cols: ['Chave', 'Dados (não editar)', 'Tentativas erradas', 'Bloqueado até'] },
-  historico: { nome: 'Histórico', cols: ['Quando', 'Dados (não editar)', 'Quem', 'SS', 'O que fez'] },
+  historico: { nome: 'Histórico', cols: ['Quando', 'Dados (não editar)', 'Quem', 'SS', 'O que fez', 'Tipo', 'Aparelho', 'IP'] },
+  push: { nome: 'Celulares (avisos)', cols: ['Chave', 'Dados (não editar)', 'Aparelhos'] },
 };
-const SEM_REV = { tentativas: 1, historico: 1 };
+const SEM_REV = { tentativas: 1, historico: 1, push: 1 };
 
 function doPost(e) {
   let req;
@@ -40,7 +41,7 @@ function doPost(e) {
   catch (err) { return saida({ error: String(err && err.message || err) }); }
   finally { if (lock) lock.releaseLock(); }
 }
-function doGet() { return saida({ ok: true, msg: 'Script do Quadro de SS funcionando (v5).' }); }
+function doGet() { return saida({ ok: true, msg: 'Script do Quadro de SS funcionando (v6).' }); }
 function saida(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
 
 function aba(chave) {
@@ -81,6 +82,7 @@ function legivel(chave, o) {
   if (chave === 'prev') return [o.titulo || '', o.tag || '', o.setor || '', o.freq || '', o.proxima || '', o.ultima || '', o.ativo === false ? 'Não' : 'Sim'];
   if (chave === 'coment') { const it = o.itens || [], u = it[it.length - 1] || {}; return [(o.ref || {}).ss || '', it.length, u.txt || '', u.by || '', data(u.at)]; }
   if (chave === 'tentativas') return [o.n || 0, o.ate ? data(o.ate) : ''];
+  if (chave === 'push') return [(o.subs || []).map(function (x) { return x.disp || 'aparelho'; }).join(', ')];
   return [];
 }
 function textoHist(o) {
@@ -98,6 +100,15 @@ function pastaFotos() {
   if (id) { try { return DriveApp.getFolderById(id); } catch (e) {} }
   const f = DriveApp.createFolder('Quadro de SS - Fotos');
   p.setProperty('pasta', f.getId());
+  return f;
+}
+
+function pastaBackup() {
+  const p = PropertiesService.getScriptProperties();
+  const id = p.getProperty('pastaBackup');
+  if (id) { try { return DriveApp.getFolderById(id); } catch (e) {} }
+  const f = DriveApp.createFolder('Quadro de SS - Backups');
+  p.setProperty('pastaBackup', f.getId());
   return f;
 }
 
@@ -152,7 +163,7 @@ function executar(cmd) {
   if (op === 'LPUSH') {
     const sh = aba(chave);
     let o = {}; try { o = JSON.parse(cmd[2]); } catch (e) {}
-    sh.appendRow([data(o.at || Date.now()), cmd[2], o.by || '', o.ss || o.id || '', textoHist(o)]);
+    sh.appendRow([data(o.at || Date.now()), cmd[2], o.by || '', o.ss || o.id || '', textoHist(o), o.tipo || (o.id ? 'ss' : ''), o.disp || '', o.ip || '']);
     return sh.getLastRow() - 1;
   }
   if (op === 'LRANGE') {
@@ -181,8 +192,19 @@ function executar(cmd) {
     MailApp.sendEmail({ to: m.to, subject: m.assunto, htmlBody: m.html, attachments: anexos, name: 'Quadro de SS' });
     return 'OK';
   }
+  if (op === 'BACKUP') { // [BACKUP, {manter}] copia a planilha inteira para a pasta de backups e apaga as mais antigas
+    const pl = SpreadsheetApp.getActiveSpreadsheet(), pasta = pastaBackup();
+    const nome = 'Quadro de SS - backup ' + Utilities.formatDate(new Date(), 'America/Cuiaba', 'yyyy-MM-dd HH-mm');
+    const copia = DriveApp.getFileById(pl.getId()).makeCopy(nome, pasta);
+    const lista = [], it = pasta.getFiles();
+    while (it.hasNext()) { const f = it.next(); lista.push({ f: f, t: f.getDateCreated().getTime() }); }
+    lista.sort(function (a, b) { return b.t - a.t; });
+    const manter = Math.max(2, Math.min(52, Number(chave && chave.manter) || 8));
+    lista.slice(manter).forEach(function (x) { x.f.setTrashed(true); });
+    return { nome: nome, url: copia.getUrl(), pasta: pasta.getUrl(), total: Math.min(lista.length, manter) };
+  }
   throw new Error('Comando desconhecido: ' + op);
 }
 
 // Rode esta função uma vez pelo editor (botão Executar) para autorizar Drive e Gmail.
-function autorizar() { pastaFotos(); MailApp.getRemainingDailyQuota(); Logger.log('Autorizado. Pasta de fotos: ' + pastaFotos().getUrl()); }
+function autorizar() { pastaFotos(); pastaBackup(); MailApp.getRemainingDailyQuota(); Logger.log('Autorizado. Pasta de fotos: ' + pastaFotos().getUrl()); }

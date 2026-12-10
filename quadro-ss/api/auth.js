@@ -16,6 +16,7 @@ module.exports = async function handler(req, res) {
         if (!u) return res.status(401).json({ error: "Sessão expirada." });
         return res.status(200).json({ user: L.publico(u), pode: L.PODE[u.perfil] || [] });
       }
+      if (q.vapid) return res.status(200).json({ chave: L.vapidPublica() });
       const us = await L.usuarios(true);
       return res.status(200).json({ temUsuarios: Object.keys(us).length > 0, temAdminSenha: !!L.ADMIN });
     }
@@ -51,12 +52,16 @@ module.exports = async function handler(req, res) {
         return res.status(429).json({ error: `Muitas tentativas erradas. Tente de novo em ${min} min.` });
       }
       const u = Object.values(todosU).find(x => x && x.login === login);
+      const ap = L.aparelho(req);
       if (!u || u.ativo === false || !L.confere(pin, u)) {
         const n = (tent.ate && tent.ate <= Date.now() ? 0 : tent.n) + 1;
-        await L.hset("tentativas", k, { n, ate: n >= 5 ? Date.now() + 15 * 60e3 : 0, em: Date.now() });
+        await L.multi([["HSET", "tentativas", k, JSON.stringify({ n, ate: n >= 5 ? Date.now() + 15 * 60e3 : 0, em: Date.now() })],
+          ["LPUSH", "historico", JSON.stringify({ tipo: "acesso", by: u ? u.nome : login, uid: u ? u.id : "", at: Date.now(), txt: (u && u.ativo === false ? "Tentou entrar (usuário inativo)" : "PIN errado no login \"" + login + "\"") + (n >= 5 ? " – bloqueado 15 min" : ""), ...ap })]]);
         return res.status(401).json({ error: n >= 5 ? "Usuário bloqueado por 15 minutos após 5 tentativas erradas." : "Usuário ou PIN incorretos." });
       }
-      if (tent.n) await L.hset("tentativas", k, { n: 0, ate: 0, em: Date.now() });
+      const esc = [["LPUSH", "historico", JSON.stringify({ tipo: "acesso", by: u.nome, uid: u.id, at: Date.now(), txt: "Entrou no sistema", ...ap })]];
+      if (tent.n) esc.push(["HSET", "tentativas", k, JSON.stringify({ n: 0, ate: 0, em: Date.now() })]);
+      await L.multi(esc);
       return res.status(200).json({ token: L.assinar({ u: u.id, v: u.ver || 0 }), user: L.publico(u), pode: L.PODE[u.perfil] || [] });
     }
 
@@ -110,6 +115,33 @@ module.exports = async function handler(req, res) {
       await L.hset("usuarios", u.id, nu);
       L.limparCacheUsuarios();
       return res.status(200).json({ token: L.assinar({ u: nu.id, v: nu.ver }), user: L.publico(nu), pode: L.PODE[nu.perfil] || [] });
+    }
+
+    if (acao === "push_sub" || acao === "push_off" || acao === "push_teste") { // avisos no celular deste aparelho
+      const sub = b.sub || {}, endpoint = String(sub.endpoint || b.endpoint || "");
+      const c = await L.contexto(req, res, "ver", [["HGETALL", "push"]]); if (!c) return;
+      const u = c.u, todosP = L.mapa(c.r[0]);
+      if (acao === "push_teste") {
+        const n = await L.pushPara([u.id], { t: "Teste do Quadro de SS", b: "Os avisos estão funcionando neste aparelho.", u: "/#quadro", tag: "teste" }, todosP);
+        return res.status(200).json({ ok: true, enviados: n, aparelhos: ((todosP[u.id] || {}).subs || []).length });
+      }
+      if (!/^https:\/\/[^\s]{10,900}$/.test(endpoint)) return res.status(400).json({ error: "Aparelho inválido." });
+      const esc = [];
+      for (const [uid, reg] of Object.entries(todosP)) { // o mesmo aparelho só avisa a pessoa que está usando
+        if (!reg || !Array.isArray(reg.subs)) continue;
+        const f = reg.subs.filter(x => x.endpoint !== endpoint);
+        if (uid !== u.id && f.length !== reg.subs.length) esc.push(["HSET", "push", uid, JSON.stringify({ ...reg, subs: f })]);
+      }
+      const meu = todosP[u.id] || { subs: [] };
+      let subs = (meu.subs || []).filter(x => x.endpoint !== endpoint);
+      if (acao === "push_sub") {
+        const k = sub.keys || {};
+        if (!/^[A-Za-z0-9_-]{80,100}$/.test(String(k.p256dh || "")) || !/^[A-Za-z0-9_-]{16,30}$/.test(String(k.auth || ""))) return res.status(400).json({ error: "Aparelho inválido." });
+        subs = [...subs, { endpoint, keys: { p256dh: k.p256dh, auth: k.auth }, at: Date.now(), disp: L.aparelho(req).disp }].slice(-6);
+      }
+      esc.push(["HSET", "push", u.id, JSON.stringify({ subs })]);
+      await L.multi(esc);
+      return res.status(200).json({ ok: true, aparelhos: subs.length });
     }
 
     if (acao === "perfil") { // a própria pessoa atualiza celular/e-mail

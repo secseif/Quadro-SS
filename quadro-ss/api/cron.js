@@ -25,6 +25,11 @@ function kpis(itens) {
   return `<table style="border-collapse:collapse;width:100%;margin-bottom:14px"><tr>${itens.map(([v, l, c]) => `<td style="border:1px solid #e2e8df;padding:10px;text-align:center"><div style="font-size:22px;font-weight:bold;color:${c || "#18201a"}">${esc(v)}</div><div style="font-size:11px;color:#66706a">${esc(l)}</div></td>`).join("")}</tr></table>`;
 }
 
+// desde quando a SS está na situação atual (campo novo stAt; nas antigas, pelo histórico da SS)
+function paradoDesde(r) {
+  const d = r.d; if (d.stAt) return d.stAt;
+  const h = (d.h || []).find(e => e.status === d.status); return (h && h.at) || d.at || r.inicio || Date.now();
+}
 async function dados() {
   const m = await L.hgetallMany(["ss", "extras", "config", "pedidos"]);
   const g = m.config.geral || {};
@@ -37,12 +42,14 @@ function resumoDiario(D, site) {
   const atr = ab.filter(r => r.atrasada).sort((a, b) => a.prazo - b.prazo);
   const ag = D.pedidos.filter(p => p.status === "aguardando").sort((a, b) => a.criado - b.criado);
   const div = ab.filter(r => r.d.div && !r.d.prioOf);
+  const par = ab.filter(r => ["peca", "parada", "terc"].includes(r.d.status)).map(r => ({ ...r, parado: paradoDesde(r) })).filter(r => Date.now() - r.parado > 3 * 864e5).sort((a, b) => a.parado - b.parado);
   const linhaSS = r => [`<b>SS ${esc(r.ss)}</b>`, esc(r.desc), esc(r.setores.join(" / ")), esc(L.ST_NOME[r.d.status]), r.d.exec ? esc(r.d.exec.nome) : "—", r.atrasada ? `<span style="color:#d7261e">${dias(Date.now() - r.prazo)} d</span>` : ""];
   const corpo = kpis([[ab.length, "Em aberto"], [urg.length, "Urgentes", "#d7261e"], [atr.length, "Atrasadas", "#d7261e"], [ag.length, "Pedidos aguardando", "#c46a00"], [div.length, "Prioridade divergente"]]) +
     `<h3 style="margin:10px 0 4px">Pedidos aguardando abertura</h3>` + tabela(["Pedido em", "Quem", "Equipamento", "Descrição"], ag.slice(0, 30).map(p => [fmt(p.criado), esc(p.nome), esc(p.tag || p.local || ""), esc(p.desc)])) +
     `<h3 style="margin:10px 0 4px">Urgentes em aberto</h3>` + tabela(["SS", "Descrição", "Setor", "Status", "Executante", "Atraso"], urg.slice(0, 30).map(linhaSS)) +
     `<h3 style="margin:10px 0 4px">Atrasadas (mais antigas primeiro)</h3>` + tabela(["SS", "Descrição", "Setor", "Status", "Executante", "Atraso"], atr.slice(0, 25).map(linhaSS)) +
-    (atr.length > 25 ? `<p style="color:#66706a;font-size:12px">… e mais ${atr.length - 25} atrasadas no quadro.</p>` : "");
+    (atr.length > 25 ? `<p style="color:#66706a;font-size:12px">… e mais ${atr.length - 25} atrasadas no quadro.</p>` : "") +
+    (par.length ? `<h3 style="margin:10px 0 4px">Paradas aguardando há mais de 3 dias</h3>` + tabela(["SS", "Descrição", "Aguardando", "Há", "Responsável"], par.slice(0, 25).map(r => [`<b>SS ${esc(r.ss)}</b>`, esc(r.desc), esc(L.ST_NOME[r.d.status]), `<span style="color:#c46a00">${dias(Date.now() - r.parado)} d</span>`, r.d.exec ? esc(r.d.exec.nome) : "<i>sem executante</i>"])) : "");
   return moldura("Resumo diário das SS", "Situação em " + fmt(Date.now()), corpo, site);
 }
 
@@ -97,6 +104,17 @@ module.exports = async function handler(req, res) {
       const rot = new Date(ini).toLocaleDateString("pt-BR", { month: "long", year: "numeric", timeZone: "UTC" });
       if (!para) out.relatorio = "sem e-mails cadastrados";
       else { await L.email(para, "Relatório mensal de manutenção – " + rot, relatorioMensal(D2, ini, fim, rot, site), true, "relatorio-ss-" + hoje.slice(0, 7) + ".pdf"); out.relatorio = "enviado"; }
+    }
+    // cópia de segurança semanal da planilha (segunda-feira) ou na hora pelo botão
+    const ult = (D.g.backup && D.g.backup.at) || 0;
+    if (acao === "backup" || (acao === "tudo" && D.g.backupAuto !== false && (new Date(Date.now() - 4 * 3600e3).getUTCDay() === 1 || Date.now() - ult > 8 * 864e5))) {
+      try {
+        const r = await L.backup(8);
+        const g2 = (await L.hget("config", "geral")) || {};
+        await L.hset("config", "geral", { ...g2, backup: { at: Date.now(), nome: r.nome, url: r.url, total: r.total } });
+        await L.log({ tipo: "backup", by: manual ? manual.nome : "Sistema", uid: manual ? manual.id : "", txt: "Cópia de segurança da planilha: " + r.nome });
+        out.backup = "feito"; out.backupInfo = r;
+      } catch (e) { out.backup = "erro: " + e.message; }
     }
     return res.status(200).json({ ok: true, ...out });
   } catch (e) { return L.erro(res, e); }
