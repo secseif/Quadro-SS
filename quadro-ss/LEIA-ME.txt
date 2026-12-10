@@ -106,3 +106,18 @@ DÚVIDAS RÁPIDAS
   NOVA VERSÃO (passo 1.4).
 - Variáveis no Vercel: só letras sem acento e números nos segredos.
 - Depois de mudar variável no Vercel, sempre Redeploy.
+
+------------------------------------------------------------
+REDEFINIR PIN PELO E-MAIL (v5.1)
+------------------------------------------------------------
+- Na tela de entrada, "Esqueci meu PIN": a pessoa digita o usuário ou o e-mail
+  e recebe um link. O link vale 30 minutos e só funciona uma vez.
+- Ao criar o novo PIN, todas as sessões antigas daquela pessoa são encerradas.
+- Limite: 3 pedidos por hora para o mesmo usuário (evita abuso).
+- Só funciona para quem tem e-mail cadastrado (Gestão > Usuários, ou o próprio
+  usuário no menu do nome dele). Sem e-mail, o administrador redefine como antes.
+- O administrador também tem o botão "Enviar link de redefinição por e-mail"
+  na ficha de cada usuário.
+- Para o link apontar para o endereço certo, preencha o endereço do site em
+  Gestão > Configurações (ou a variável SITE_URL no Vercel).
+- Não precisa mexer no Apps Script: o envio usa o mesmo e-mail da v5.

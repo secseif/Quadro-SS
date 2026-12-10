@@ -28,6 +28,7 @@ a{color:var(--gr)}
 .lcard{width:min(420px,100%);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:26px;box-shadow:0 10px 30px light-dark(#1d6b3814,#0006)}
 .lcard h1{font-size:20px;margin:22px 0 12px}
 .lcard form{display:grid;gap:12px}
+.okbox{margin-top:12px;padding:10px 12px;border-radius:8px;background:light-dark(#e6f4ea,#14301d);color:light-dark(#1d6b38,#8fe0a8)}
 .alert{margin-top:12px;padding:10px 12px;border-radius:8px;background:light-dark(#fdecea,#3a1816);color:light-dark(#9a1a12,#ff9b91);font-size:14px}
 
 /* topo */

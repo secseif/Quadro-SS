@@ -22,7 +22,23 @@
       <label class="fld"><span>Usuário</span><input id="l-login" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
       <label class="fld"><span>PIN</span><input id="l-pin" type="password" inputmode="numeric" autocomplete="current-password" required></label>
       <button class="btn pri wide" type="submit">Entrar</button>
-      <p class="mut small">Esqueceu o PIN? Peça ao administrador para redefinir.</p>
+      <p class="small" style="text-align:center;margin:10px 0 0"><a href="#" id="l-esqueci">Esqueci meu PIN</a></p>
+    </form>
+    <form id="fesqueci" hidden autocomplete="on">
+      <h1>Redefinir PIN</h1>
+      <p class="mut small">Digite seu usuário ou o e-mail cadastrado. Vamos enviar um link para você criar um novo PIN.</p>
+      <label class="fld"><span>Usuário ou e-mail</span><input id="e-ident" maxlength="80" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
+      <button class="btn pri wide" type="submit">Enviar link por e-mail</button>
+      <div id="e-ok" class="okbox small" hidden></div>
+      <p class="mut small">Não tem e-mail cadastrado? Peça ao administrador para redefinir o PIN.</p>
+      <p class="small" style="text-align:center;margin:10px 0 0"><a href="#" class="l-voltar">Voltar para o login</a></p>
+    </form>
+    <form id="fredef" hidden autocomplete="off">
+      <h1>Criar novo PIN</h1>
+      <label class="fld"><span>Novo PIN (4 a 8 números)</span><input id="r-pin" type="password" inputmode="numeric" maxlength="8" autocomplete="new-password" required></label>
+      <label class="fld"><span>Repita o novo PIN</span><input id="r-pin2" type="password" inputmode="numeric" maxlength="8" autocomplete="new-password" required></label>
+      <button class="btn pri wide" type="submit">Salvar PIN e entrar</button>
+      <p class="small" style="text-align:center;margin:10px 0 0"><a href="#" class="l-voltar">Voltar para o login</a></p>
     </form>
     <form id="fprimeiro" hidden autocomplete="off">
       <h1>Configuração inicial</h1>

@@ -2,6 +2,9 @@
 const L = require("./_lib");
 const crypto = require("crypto");
 
+// marca do PIN atual (não expõe o hash): o link deixa de valer assim que o PIN muda
+const marca = u => crypto.createHash("sha256").update("rp|" + (u.salt || "") + "|" + (u.hash || "")).digest("base64url").slice(0, 16);
+
 module.exports = async function handler(req, res) {
   L.cabecalhos(res);
   if (L.semBanco(res)) return;
@@ -55,6 +58,46 @@ module.exports = async function handler(req, res) {
       }
       if (tent.n) await L.hset("tentativas", k, { n: 0, ate: 0, em: Date.now() });
       return res.status(200).json({ token: L.assinar({ u: u.id, v: u.ver || 0 }), user: L.publico(u), pode: L.PODE[u.perfil] || [] });
+    }
+
+    if (acao === "esqueci") { // envia por e-mail um link de redefinição (vale 30 min e só uma vez)
+      const ident = L.txt(b.ident, 80).toLowerCase();
+      const OK = { ok: true, msg: "Se esse usuário tiver e-mail cadastrado, o link foi enviado. Confira a caixa de entrada e o spam. O link vale por 30 minutos." };
+      if (!ident) return res.status(400).json({ error: "Informe seu usuário ou e-mail." });
+      const k = "r:" + ident;
+      const [tr, ur, cr] = await L.multi([["HGET", "tentativas", k], ["HGETALL", "usuarios"], ["HGET", "config", "geral"]]);
+      const tent = L.js(tr) || { n: 0, ate: 0 };
+      if (tent.ate > Date.now()) return res.status(429).json({ error: "Muitos pedidos de redefinição. Tente de novo em alguns minutos." });
+      const n = (tent.em && Date.now() - tent.em > 60 * 60e3 ? 0 : tent.n || 0) + 1; // máx. 3 pedidos por hora
+      await L.hset("tentativas", k, { n, ate: n >= 3 ? Date.now() + 60 * 60e3 : 0, em: tent.n && n > 1 ? tent.em : Date.now() });
+      const u = Object.values(L.mapa(ur)).find(x => x && x.ativo !== false && (x.login === ident || String(x.email || "").toLowerCase() === ident));
+      if (!u || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(u.email || "")) return res.status(200).json(OK); // não revela se o usuário existe
+      const tok = L.assinar({ rp: u.id, v: u.ver || 0, h: marca(u) }, 30 / 1440);
+      const link = L.siteDe(req, L.js(cr)) + "/#redefinir=" + tok;
+      const html = `<div style="font-family:Arial,sans-serif;color:#18201a;max-width:560px"><div style="height:4px;background:#1d6b38"></div>
+<h2 style="color:#1d6b38;margin:14px 0 10px">Redefinir PIN</h2>
+<p>Olá, ${L.txt(u.nome, 40).replace(/[<>&"]/g, "")}. Recebemos um pedido para redefinir o PIN do usuário <b>${u.login}</b> no Quadro de SS.</p>
+<p style="margin:18px 0"><a href="${link}" style="background:#1d6b38;color:#fff;padding:10px 16px;border-radius:6px;text-decoration:none">Criar novo PIN</a></p>
+<p style="font-size:13px;color:#66706a">O link vale por 30 minutos e só pode ser usado uma vez. Se você não pediu, ignore este e-mail: seu PIN atual continua valendo.</p>
+<p style="color:#9aa59d;font-size:11px">Aviso automático do Quadro de SS</p></div>`;
+      await L.email(u.email, "Quadro de SS - redefinir PIN", html);
+      await L.log({ tipo: "usuario", by: u.nome, uid: u.id, txt: "Pediu link de redefinição de PIN por e-mail" });
+      return res.status(200).json(OK);
+    }
+
+    if (acao === "redefinir") { // usa o link do e-mail
+      const d = L.verificar(b.token);
+      const INV = "Link inválido ou expirado. Peça um novo em \"Esqueci meu PIN\".";
+      if (!d || !d.rp) return res.status(400).json({ error: INV });
+      if (!L.pinValido(b.pin)) return res.status(400).json({ error: "O PIN deve ter de 4 a 8 números." });
+      const cur = await L.hget("usuarios", d.rp);
+      if (!cur || cur.ativo === false || (cur.ver || 0) !== (d.v || 0) || marca(cur) !== d.h) return res.status(400).json({ error: INV });
+      const salt = crypto.randomBytes(16).toString("hex");
+      const nu = { ...cur, salt, hash: L.hashPin(b.pin, salt), ver: (cur.ver || 0) + 1, trocarPin: false }; // novo ver: link usado e sessões antigas encerradas
+      await L.multi([["HSET", "usuarios", nu.id, JSON.stringify(nu)], ["HSET", "tentativas", "l:" + nu.login, JSON.stringify({ n: 0, ate: 0, em: Date.now() })]]);
+      L.limparCacheUsuarios();
+      await L.log({ tipo: "usuario", by: nu.nome, uid: nu.id, txt: "Redefiniu o PIN pelo link do e-mail" });
+      return res.status(200).json({ token: L.assinar({ u: nu.id, v: nu.ver }), user: L.publico(nu), pode: L.PODE[nu.perfil] || [] });
     }
 
     if (acao === "trocar_pin") {

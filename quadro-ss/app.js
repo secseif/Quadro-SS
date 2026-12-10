@@ -150,10 +150,26 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("modal"
 // ============================================================ login
 async function mostrarLogin(msg) {
   $("app").hidden = true; $("login").hidden = false; fecharModal(true);
-  lerro(msg || "");
-  try { const j = await api("/api/auth"); $("fprimeiro").hidden = j.temUsuarios; $("flogin").hidden = !j.temUsuarios; (j.temUsuarios ? $("l-login") : $("p-senha")).focus(); }
+  lerro(msg || ""); $("fesqueci").hidden = $("fredef").hidden = true;
+  try { const j = await api("/api/auth"); if (!$("fesqueci").hidden || !$("fredef").hidden) return; $("fprimeiro").hidden = j.temUsuarios; $("flogin").hidden = !j.temUsuarios; (j.temUsuarios ? $("l-login") : $("p-senha")).focus(); }
   catch (e) { lerro(e.message); $("flogin").hidden = false; }
 }
+function telaLogin(qual) { ["flogin", "fesqueci", "fredef", "fprimeiro"].forEach(id => ($(id).hidden = id !== qual)); lerro(""); $("e-ok").hidden = true; }
+let TOK_REDEF = "";
+$("l-esqueci").addEventListener("click", e => { e.preventDefault(); telaLogin("fesqueci"); $("e-ident").value = $("l-login").value; $("e-ident").focus(); });
+document.querySelectorAll(".l-voltar").forEach(a => a.addEventListener("click", e => { e.preventDefault(); TOK_REDEF = ""; telaLogin("flogin"); $("l-login").focus(); }));
+$("fesqueci").addEventListener("submit", async e => {
+  e.preventDefault(); const b = $("fesqueci").querySelector("button"); b.disabled = true; lerro(""); $("e-ok").hidden = true;
+  try { const j = await post("/api/auth", { acao: "esqueci", ident: $("e-ident").value }); $("e-ok").textContent = j.msg; $("e-ok").hidden = false; }
+  catch (err) { lerro(err.message); } finally { b.disabled = false; }
+});
+$("fredef").addEventListener("submit", async e => {
+  e.preventDefault(); lerro("");
+  if ($("r-pin").value !== $("r-pin2").value) return lerro("Os dois PINs não são iguais.");
+  const b = $("fredef").querySelector("button"); b.disabled = true;
+  try { const j = await post("/api/auth", { acao: "redefinir", token: TOK_REDEF, pin: $("r-pin").value }); TOK_REDEF = ""; $("r-pin").value = $("r-pin2").value = ""; telaLogin("flogin"); entrar(j); toast("PIN redefinido. Você já está conectado."); }
+  catch (err) { lerro(err.message); } finally { b.disabled = false; }
+});
 function lerro(t) { $("lerro").textContent = t; $("lerro").hidden = !t; }
 function entrar(j) { TOKEN = j.token; ls.set("qss_tok", TOKEN); ME = j.user; PODE = j.pode || []; iniciarApp(); }
 $("flogin").addEventListener("submit", async e => {
@@ -203,7 +219,7 @@ function route() {
   render();
   if (view === "meus") setTimeout(() => { marcarVistos(); badges(); }, 3000);
 }
-addEventListener("hashchange", () => { fecharModal(true); route(); scrollTo(0, 0); });
+addEventListener("hashchange", () => { if (location.hash.startsWith("#redefinir=")) return location.reload(); fecharModal(true); route(); scrollTo(0, 0); });
 function render() {
   if (!ME) return;
   ({ quadro: rQuadro, tarefas: rTarefas, solicitar: rSolicitar, meus: rMeus, equip: rEquip, gestao: rGestao, indicadores: rInd }[view] || rQuadro)();
@@ -825,10 +841,15 @@ function formUser(u) {
 ${u.id ? `<label class="chk"><input type="checkbox" name="ativo"${u.ativo ? " checked" : ""}> Ativo (desmarque para bloquear o acesso)</label>` : `<label class="fld"><span>PIN inicial * (4 a 8 números)</span><input name="pin" inputmode="numeric" maxlength="8" required></label>`}</div>
 ${u.id ? "" : `<p class="mut small" style="margin:0">No primeiro acesso a pessoa será obrigada a trocar o PIN.</p>`}
 <div class="acts"><button class="btn pri" type="submit">Salvar</button></div>
-${u.id ? `<div class="sec"><h4>Redefinir PIN</h4><div class="acts"><input id="npin" inputmode="numeric" maxlength="8" placeholder="Novo PIN provisório" style="max-width:200px"><button class="btn" type="button" id="bpin">Redefinir</button></div><p class="mut small" style="margin:6px 0 0">Desbloqueia o usuário e encerra as sessões abertas. Ele troca o PIN no próximo acesso.</p></div>` : ""}</form>`, true);
+${u.id ? `<div class="sec"><h4>Redefinir PIN</h4><div class="acts"><input id="npin" inputmode="numeric" maxlength="8" placeholder="Novo PIN provisório" style="max-width:200px"><button class="btn" type="button" id="bpin">Redefinir</button></div><p class="mut small" style="margin:6px 0 0">Desbloqueia o usuário e encerra as sessões abertas. Ele troca o PIN no próximo acesso.</p>
+<div class="acts" style="margin-top:8px"><button class="btn" type="button" id="blink"${u.email ? "" : " disabled"}>Enviar link de redefinição por e-mail</button></div><p class="mut small" style="margin:6px 0 0">${u.email ? "O link vai para " + esc(u.email) + " e vale 30 minutos." : "Cadastre um e-mail acima para poder enviar o link."}</p></div>` : ""}</form>`, true);
   $("fus").addEventListener("submit", async e => {
     e.preventDefault(); const f = e.target;
     try { await post("/api/usuarios", { acao: "salvar", id: u.id, nome: f.nome.value, login: f.login.value, perfil: f.perfil.value, setor: f.setor.value, fone: f.fone.value, email: f.email.value, ativo: u.id ? f.ativo.checked : true, pin: f.pin ? f.pin.value : "" }); fecharModal(true); USERS_ADM = null; loadUsers(); gUsuarios(); toast("Usuário salvo."); }
+    catch (err) { toast(esc(err.message), 5000); }
+  });
+  if ($("blink")) $("blink").addEventListener("click", async () => {
+    try { await post("/api/auth", { acao: "esqueci", ident: u.login }); toast("Link enviado para " + esc(u.email) + "."); }
     catch (err) { toast(esc(err.message), 5000); }
   });
   if ($("bpin")) $("bpin").addEventListener("click", async () => {
@@ -927,6 +948,11 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden && ME
 async function boot() {
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
   try { CAD = await fetch("/caderno.json", { cache: "no-cache" }).then(r => r.json()); } catch (e) { CAD = []; }
+  if (location.hash.startsWith("#redefinir=")) { // link do e-mail: tira o código da barra de endereço e pede o novo PIN
+    TOK_REDEF = location.hash.slice(11); history.replaceState(null, "", location.pathname + location.search);
+    TOKEN = ""; ls.del("qss_tok");
+    $("app").hidden = true; $("login").hidden = false; telaLogin("fredef"); $("r-pin").focus(); return;
+  }
   if (TOKEN) {
     try { const j = await api("/api/auth?me=1"); ME = j.user; PODE = j.pode || []; return iniciarApp(); }
     catch (e) { if (e.status !== 401) { /* servidor fora: tenta de novo depois */ } TOKEN = ""; ls.del("qss_tok"); }
