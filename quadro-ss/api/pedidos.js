@@ -145,9 +145,9 @@ module.exports = async function handler(req, res) {
       if (novoPed) esc.push(["HSET", "pedidos", novoPed.id, JSON.stringify(novoPed)]);
       const pr = doc.prio;
       const avisoSol = async () => { // e-mail para quem pediu (pelo sistema ou pessoalmente)
-        if (!solicitante || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(solicitante.email || "") || solicitante.id === u.id || cfg.avisoSolicitanteEmail === false) return "";
+        if (!solicitante || !L.emailOk(solicitante) || cfg.avisoSolicitanteEmail === false) return "";
         return L.email(solicitante.email, `Sua solicitação virou a SS ${ss}`, L.emailSimples(`Sua solicitação foi aberta: SS ${ss}`,
-          [["Nº da SS", ss], ["Serviço", desc], ["Área", area], ["Setor", L.setorOf(of).join(" / ")], ["Prioridade", PRN[pr]], ["Executante", doc.exec && doc.exec.nome], ["Aberta por", u.nome]], site)).then(() => "e-mail solicitante ok", e => "erro e-mail solicitante: " + e.message);
+          [["Nº da SS", ss], ["O.S.", doc.os ? (doc.os.n ? "nº " + doc.os.n : "já virou O.S.") : "aguardando virar O.S. (você será avisado)"], ["Serviço", desc], ["Área", area], ["Setor", L.setorOf(of).join(" / ")], ["Prioridade", PRN[pr]], ["Executante", doc.exec && doc.exec.nome], ["Aberta por", u.nome]], site ? site + "/#meus" : "")).then(() => "e-mail solicitante ok", e => "erro e-mail solicitante: " + e.message);
       };
       const [, av, avs] = await Promise.all([
         L.multi(esc),

@@ -330,15 +330,18 @@ function iniciarApp() {
 async function carregarTudo() {
   await Promise.all([loadQuadro(), loadMeus(), loadUsers(), loadEquip(), pode("abrir") ? loadTodos() : null]);
 }
+let abrirSSDireto = "";
+function abrirPendente() { if (abrirSSDireto && loaded && rowById(abrirSSDireto)) { const i = abrirSSDireto; abrirSSDireto = ""; abrirPainel(i); } }
 function route() {
   const h = decodeURIComponent((location.hash || "#quadro").slice(1)); const [v, ...p] = h.split("/");
+  if (v === "ss" && p.length) { abrirSSDireto = p.join("/"); history.replaceState(null, "", "#quadro"); }
   const ok = TABS.find(t => t[0] === v && t[2]());
   view = ok ? v : "quadro"; param = p.join("/");
   document.querySelectorAll(".view").forEach(s => (s.hidden = s.id !== "v-" + view));
   document.body.classList.toggle("tvmode", view === "tv"); tvLigado(view === "tv");
   document.querySelectorAll("#tabs a").forEach(a => (a.dataset.v === view ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current")));
   if (noteKey === "nav") note("");
-  render();
+  render(); abrirPendente();
   if (view === "meus") setTimeout(() => { marcarVistos(); badges(); }, 3000);
 }
 addEventListener("hashchange", () => { if (location.hash.startsWith("#redefinir=")) return location.reload(); fecharModal(true); route(); scrollTo(0, 0); });
@@ -387,7 +390,7 @@ async function loadQuadro() {
     if (busy || j.same) return;
     state = j.data || {}; extras = j.extras || {}; SLA = j.sla || SLA; REV = j.rev; loaded = true;
     if (noteKey === "load" || noteKey === "off") note("");
-    render(); guardarCache(); if (FILA.length) enviarFila();
+    render(); guardarCache(); abrirPendente(); if (FILA.length) enviarFila();
   } catch (e) { if (e.status !== 401 && !FILA.length) note(loaded ? "Sem conexão com o servidor no momento. Tentando de novo…" : "Não foi possível carregar o quadro: " + e.message, "load"); }
 }
 async function loadMeus() { try { const locais = FILA.some(x => x.path === "/api/pedidos") ? MEUS.filter(p => p.local) : []; MEUS = [...locais, ...((await api("/api/pedidos")).pedidos || [])]; guardarCache(); if (view === "meus") preservar(rMeus); badges(); avisoNovidade(); } catch (e) {} }
@@ -1242,7 +1245,7 @@ async function gConfig() {
 <label class="chk"><input type="checkbox" name="avisoAberturaEmail"${c.avisoAberturaEmail ? " checked" : ""}> E-mail quando uma SS for <b>aberta</b></label>
 <label class="chk"><input type="checkbox" name="avisoPedidoZap"${c.avisoPedidoZap ? " checked" : ""}> Grupo do WhatsApp quando alguém <b>solicitar</b></label>
 <label class="chk"><input type="checkbox" name="avisoAberturaZap"${c.avisoAberturaZap ? " checked" : ""}> Grupo do WhatsApp quando uma SS for <b>aberta</b></label>
-<label class="chk"><input type="checkbox" name="avisoSolicitanteEmail"${c.avisoSolicitanteEmail ? " checked" : ""}> E-mail para <b>quem pediu</b> quando a SS dele for aberta</label></div>
+<label class="chk"><input type="checkbox" name="avisoSolicitanteEmail"${c.avisoSolicitanteEmail ? " checked" : ""}> E-mail para <b>quem pediu</b> quando a SS dele for aberta e quando virar O.S.</label></div>
 <div class="acts">${c.temZap ? `<span class="tag good">WhatsApp conectado</span><button class="btn sm" type="button" id="tzap">Enviar mensagem de teste ao grupo</button>` : `<span class="tag warn">WhatsApp automático não configurado</span><span class="mut small">Configure as variáveis WHATSAPP_ no Vercel (veja o LEIA-ME). Enquanto isso, use o botão “Compartilhar no grupo” em Pedidos.</span>`}</div>
 <h3>E-mails automáticos</h3>
 <label class="fld"><span>Destinatários extras (um por linha)</span><textarea name="emails" placeholder="eliton@empresa.com.br&#10;gerente@empresa.com.br">${esc(c.emails.join("\n"))}</textarea></label>
@@ -1256,6 +1259,8 @@ async function gConfig() {
 <div class="grid3"><label class="fld"><span>Pedido sem abrir há (dias)</span><input name="diasAbertura" type="number" min="1" max="60" value="${esc(c.diasAbertura)}"></label>
 <label class="fld"><span>Aguardando O.S. há (dias)</span><input name="diasOS" type="number" min="1" max="60" value="${esc(c.diasOS)}"></label>
 <label class="fld"><span>Perguntar se finalizou após (dias de O.S.)</span><input name="diasFim" type="number" min="1" max="60" value="${esc(c.diasFim)}"></label></div>
+<h3>Novidades nas SS</h3>
+<label class="chk" style="align-items:flex-start"><input type="checkbox" name="avisoNovidades"${c.avisoNovidades ? " checked" : ""}><span>Avisar os envolvidos (quem pediu, executante e supervisor da oficina) por e-mail e no celular a cada comentário, foto, mudança de status, O.S., peça ou conclusão. <span class="mut small">Supervisor da oficina = usuário Gestor/Responsável com o mesmo Setor da SS no cadastro.</span></span></label>
 <h3>Lembretes no celular</h3>
 <label class="chk"><input type="checkbox" name="lembretes"${c.lembretes ? " checked" : ""}> Todo dia de manhã, avisar no celular: SS aguardando O.S. há mais de 2 dias e peças atrasadas (responsáveis) e SS sem atualização há 7 dias (executante)</label>
 <label class="chk"><input type="checkbox" name="backupAuto"${c.backupAuto ? " checked" : ""}> Backup automático toda segunda-feira</label>
@@ -1264,7 +1269,7 @@ async function gConfig() {
 <p class="mut small" style="margin:0">Os envios automáticos dependem da variável <b>CRON_SECRET</b> no Vercel (veja o LEIA-ME). Os e-mails saem da conta Google dona da planilha.</p></form>`;
   $("fcfg").addEventListener("submit", async e => {
     e.preventDefault(); const f = e.target;
-    try { await post("/api/config", { sla: { urg: f.urg.value, imp: f.imp.value, nor: f.nor.value, bx: f.bx.value }, emails: f.emails.value, resumo: f.resumo.checked, relatorio: f.relatorio.checked, site: f.site.value, avisoPedidoEmail: f.avisoPedidoEmail.checked, avisoAberturaEmail: f.avisoAberturaEmail.checked, avisoPedidoZap: f.avisoPedidoZap.checked, avisoAberturaZap: f.avisoAberturaZap.checked, avisoSolicitanteEmail: f.avisoSolicitanteEmail.checked, backupAuto: f.backupAuto.checked, lembretes: f.lembretes.checked, avisoSolAtraso: f.avisoSolAtraso.checked, diasAbertura: f.diasAbertura.value, diasOS: f.diasOS.value, diasFim: f.diasFim.value }); CONFIG = null; REV = ""; loadQuadro(); gConfig(); toast("Configurações salvas."); }
+    try { await post("/api/config", { sla: { urg: f.urg.value, imp: f.imp.value, nor: f.nor.value, bx: f.bx.value }, emails: f.emails.value, resumo: f.resumo.checked, relatorio: f.relatorio.checked, site: f.site.value, avisoPedidoEmail: f.avisoPedidoEmail.checked, avisoAberturaEmail: f.avisoAberturaEmail.checked, avisoPedidoZap: f.avisoPedidoZap.checked, avisoAberturaZap: f.avisoAberturaZap.checked, avisoSolicitanteEmail: f.avisoSolicitanteEmail.checked, backupAuto: f.backupAuto.checked, lembretes: f.lembretes.checked, avisoNovidades: f.avisoNovidades.checked, avisoSolAtraso: f.avisoSolAtraso.checked, diasAbertura: f.diasAbertura.value, diasOS: f.diasOS.value, diasFim: f.diasFim.value }); CONFIG = null; REV = ""; loadQuadro(); gConfig(); toast("Configurações salvas."); }
     catch (err) { toast(esc(err.message), 5000); }
   });
   $("bkagora").addEventListener("click", async e => {
@@ -1489,11 +1494,11 @@ addEventListener("beforeinstallprompt", e => { e.preventDefault(); instalar = e;
 function abrirMenuUsuario() {
   const ios = /iphone|ipad|ipod/i.test(navigator.userAgent), standalone = matchMedia("(display-mode: standalone)").matches;
   abrirModal(`<div class="mhead"><div><h2>${esc(ME.nome)}</h2><span class="mut small">${esc(PERFIS[ME.perfil])}${ME.setor ? " · " + esc(ME.setor) : ""} · usuário ${esc(ME.login)}</span></div><button class="x" data-fechar aria-label="Fechar">×</button></div>
-<div class="mbody"><form class="sec stack" id="fperf"><h4>Contato</h4><div class="grid2"><label class="fld"><span>Celular (WhatsApp)</span><input name="fone" inputmode="tel" maxlength="20" value="${esc(ME.fone || "")}"></label><label class="fld"><span>E-mail</span><input name="email" type="email" maxlength="80" value="${esc(ME.email || "")}"></label></div><div class="acts"><button class="btn sm pri" type="submit">Salvar contato</button></div></form>
+<div class="mbody"><form class="sec stack" id="fperf"><h4>Contato</h4><div class="grid2"><label class="fld"><span>Celular (WhatsApp)</span><input name="fone" inputmode="tel" maxlength="20" value="${esc(ME.fone || "")}"></label><label class="fld"><span>E-mail</span><input name="email" type="email" maxlength="80" value="${esc(ME.email || "")}"></label></div><label class="chk"><input type="checkbox" name="avisoNovidades"${ME.avisoNovidades !== false ? " checked" : ""}> Receber e-mail a cada novidade nas SS em que estou envolvido (comentário, foto, status…)</label><div class="acts"><button class="btn sm pri" type="submit">Salvar</button></div></form>
 <div class="sec"><h4>Avisos no celular</h4><div id="mpush" class="small">Verificando…</div></div>
 <div class="sec"><h4>Segurança</h4><div class="acts"><button class="btn" id="mtpin" type="button">Trocar PIN</button><button class="btn dan" id="msair" type="button">Sair</button></div></div>
 ${standalone ? "" : `<div class="sec"><h4>Instalar como aplicativo</h4>${instalar ? `<button class="btn pri" id="minst" type="button">Instalar Quadro de SS</button>` : ios ? `<p class="small" style="margin:0">No iPhone: toque em <b>Compartilhar</b> (quadrado com seta) e depois em <b>Adicionar à Tela de Início</b>.</p>` : `<p class="small" style="margin:0">No Android/Chrome: menu <b>⋮</b> → <b>Instalar app</b> (ou <b>Adicionar à tela inicial</b>).</p>`}</div>`}</div>`, true);
-  $("fperf").addEventListener("submit", async e => { e.preventDefault(); try { const j = await post("/api/auth", { acao: "perfil", fone: e.target.fone.value, email: e.target.email.value }); ME = j.user; toast("Contato salvo."); } catch (err) { toast(esc(err.message)); } });
+  $("fperf").addEventListener("submit", async e => { e.preventDefault(); try { const j = await post("/api/auth", { acao: "perfil", fone: e.target.fone.value, email: e.target.email.value, avisoNovidades: e.target.avisoNovidades.checked }); ME = j.user; toast("Salvo."); } catch (err) { toast(esc(err.message)); } });
   $("mtpin").addEventListener("click", () => abrirTrocaPin(false));
   const desenhaPush = async () => {
     const st = await pushEstado(), el = $("mpush"); if (!el) return;

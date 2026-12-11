@@ -47,13 +47,13 @@ async function osLote(req, res, b) {
   const rows = L.montar(m.ss, m.extras), porSS = {};
   rows.forEach(r => { (porSS[normSS(r.ss)] = porSS[normSS(r.ss)] || []).push(r); });
   const out = { marcadas: [], numero: [], status: [], novas: [], ja: 0, aguardando: 0, naoAchou: [] }, agora = Date.now();
-  const paresSS = [], paresEx = [];
+  const paresSS = [], paresEx = [], viraram = []; let virouAgora = false;
   const aplicar = (d, it, ent, ehNova) => { // devolve true se mudou algo
     let mudou = false; const txt = [];
     if (it.os && (!d.os || d.status === "aos")) {
       d.os = { n: it.os, por: u.nome, uid: u.id, at: agora, imp: true };
       if (d.status === "aos") { d.status = d.stPrev && !["aos", "exec", "nn"].includes(d.stPrev) ? d.stPrev : "pen"; delete d.stPrev; d.stAt = agora; }
-      txt.push("Virou O.S. nº " + it.os); if (!ehNova) out.marcadas.push(it.ssTxt); mudou = true;
+      txt.push("Virou O.S. nº " + it.os); if (!ehNova) { out.marcadas.push(it.ssTxt); virouAgora = true; } mudou = true;
     } else if (it.os && d.os && !d.os.n) { d.os = { ...d.os, n: it.os }; txt.push("Nº da O.S.: " + it.os); out.numero.push(it.ssTxt); mudou = true; }
     if ((opStatus || ehNova) && it.st && !["exec", "nn"].includes(d.status)) {
       const alvo = it.st;
@@ -85,20 +85,75 @@ async function osLote(req, res, b) {
     }
     for (const r of rs) {
       const d = r.d, ent = { id: r.id, ss: r.ss, by: u.nome, uid: u.id, at: agora };
+      virouAgora = false;
       if (!aplicar(d, it, ent, false)) { if (d.status === "aos" && !it.os) out.aguardando++; else out.ja++; continue; }
       d.by = u.nome; d.uid = u.id; d.at = agora;
       d.ref = { ss: r.ss, desc: String(r.desc || "").slice(0, 300), sol: r.sol, of: L.setorOf(r.of).join(" / "), area: L.areaDe(r, d) };
       d.h = [ent, ...(d.h || [])].slice(0, 40);
       paresSS.push([r.id, d]);
+      if (virouAgora) viraram.push({ id: r.id, ss: r.ss, os: d.os.n, desc: r.desc, status: d.status, exec: d.exec && d.exec.nome });
     }
   }
+  // e-mail para quem pediu: um por pessoa, com a lista das SS dela que viraram O.S.
+  const avisarDonos = async () => {
+    if (!viraram.length) return;
+    const [mp, cr] = await L.multi([["HGETALL", "pedidos"], ["HGET", "config", "geral"]]);
+    const cfg = L.js(cr) || {}, peds = L.mapa(mp), dono = {};
+    Object.values(peds).forEach(p => { if (p && p.status === "aberta" && p.uid !== "sistema") dono[p.ssid || "p-" + p.id] = p.uid; });
+    Object.entries(m.extras || {}).forEach(([id, x]) => { const e = L.js(x) || x; if (e && e.sid) dono[id] = e.sid; });
+    const por = {}; viraram.forEach(v => { const uid = dono[v.id]; if (uid) (por[uid] = por[uid] || []).push(v); });
+    if (!Object.keys(por).length) return;
+    const us = await L.usuarios();
+    await Promise.all(Object.entries(por).map(([uid, l]) => L.emailVirouOS(us[uid], l, cfg, L.siteDe(req, cfg)).catch(() => "")));
+  };
   if (paresEx.length) await L.hmset("extras", paresEx);
   if (paresSS.length) {
     await L.hmset("ss", paresSS);
+    await avisarDonos().catch(() => {});
     await L.log({ tipo: "ss", by: u.nome, uid: u.id, txt: `Importou do GATEC: ${out.marcadas.length} viraram O.S., ${out.numero.length} receberam nº, ${out.status.length} tiveram a situação atualizada, ${out.novas.length} SS novas` });
   }
   const uniq = a => [...new Set(a)];
   return res.status(200).json({ ok: true, marcadas: uniq(out.marcadas), numero: uniq(out.numero), status: uniq(out.status), novas: uniq(out.novas), ja: out.ja, aguardando: out.aguardando, naoAchou: uniq(out.naoAchou).slice(0, 200) });
+}
+
+// ---------- novidade na SS: avisa os envolvidos (quem pediu, executante e supervisor da oficina)
+const semAcento = t => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+const NOVIDADE = ["comentar", "foto", "status", "fechar", "os", "designar", "peca", "confirmar", "obs"];
+async function avisarEnvolvidos({ req, u, id, row, d, acao, b, ehExtra, extras, jaPush }) {
+  const [pr, cr] = await L.multi([["HGET", "pedidos", id.startsWith("p-") ? id.slice(2) : "-"], ["HGET", "config", "geral"]]);
+  const cfg = L.js(cr) || {}; if (cfg.avisoNovidades === false) return;
+  const ped = L.js(pr), us = await L.usuarios();
+  const dono = (ehExtra && extras[id] && extras[id].sid) || (ped && ped.uid !== "sistema" && ped.uid) || "";
+  const setores = L.setorOf(row.of).map(semAcento);
+  const sup = Object.values(us).filter(x => x && x.ativo !== false && ["gestor", "responsavel", "admin"].includes(x.perfil) && x.setor && setores.includes(semAcento(x.setor))).map(x => x.id);
+  const alvo = new Set([dono, d.exec && d.exec.id, ...sup].filter(Boolean)); alvo.delete(u.id);
+  if (acao === "os") alvo.delete(dono); // quem pediu já recebe o e-mail "sua SS virou O.S."
+  if (!alvo.size) return;
+  const n1 = u.nome.split(" ")[0];
+  const fs = Array.isArray(b.fotos) ? b.fotos.length : 0;
+  const nov = {
+    comentar: ["novo comentário", `${u.nome}: “${L.txt(b.txt, 300)}”${fs ? ` (+${fs} foto${fs > 1 ? "s" : ""})` : ""}`],
+    foto: ["foto nova", `${u.nome} anexou ${fs} foto${fs > 1 ? "s" : ""} (${b.tipo === "depois" ? "depois do serviço" : "problema / antes"})`],
+    status: ["status mudou", `Agora: ${L.ST_NOME[d.status]}${d.status === "peca" && d.peca && d.peca.desc ? " – " + d.peca.desc : ""}`],
+    fechar: ["concluída", `Concluída por ${u.nome}: ${d.fech ? d.fech.txt : ""}`],
+    os: ["virou O.S.", `Virou O.S.${d.os && d.os.n ? " nº " + d.os.n : ""}`],
+    designar: ["executante definido", `Executante: ${d.exec ? d.exec.nome : "nenhum"}`],
+    peca: ["peça atualizada", [d.peca && d.peca.desc, d.peca && d.peca.req && "req. " + d.peca.req, d.peca && d.peca.prev && "previsão " + d.peca.prev.split("-").reverse().join("/")].filter(Boolean).join(" · ") || "Peça atualizada"],
+    confirmar: [b.ok ? "quem pediu confirmou" : "reaberta por quem pediu", b.ok ? `${u.nome} confirmou que ficou resolvido` : `${u.nome} reabriu: ${L.txt(b.motivo, 200)}`],
+    obs: ["observação", `Observação: ${d.obs || "(apagada)"}`],
+  }[acao];
+  if (!nov) return;
+  const site = L.siteDe(req, cfg), link = site ? site + "/#ss/" + encodeURIComponent(id) : "";
+  const papel = uid => uid === dono ? "você pediu esta SS" : d.exec && uid === d.exec.id ? "você é o executante" : "supervisor da oficina";
+  const tarefas = [];
+  for (const uid of alvo) {
+    const x = us[uid]; if (!x) continue;
+    if (L.emailOk(x) && x.avisoNovidades !== false)
+      tarefas.push(L.email(x.email, `SS ${row.ss} – ${nov[0]} (${n1})`, L.emailSimples(`SS ${row.ss}: ${nov[0]}`, [["Novidade", nov[1]], ["Serviço", row.desc], ["Situação", L.ST_NOME[d.status]], ["O.S.", d.os && d.os.n], ["Executante", d.exec && d.exec.nome], ["Por que recebeu", papel(uid)]], link)).catch(() => ""));
+  }
+  const pushAlvo = [...alvo].filter(x => !(jaPush || []).includes(x));
+  if (pushAlvo.length) tarefas.push(L.pushPara(pushAlvo, { t: `SS ${row.ss}: ${nov[0]}`, b: nov[1].slice(0, 140), u: "/#ss/" + id, tag: "ss-" + id }).catch(() => 0));
+  await Promise.all(tarefas);
 }
 
 module.exports = async function handler(req, res) {
@@ -130,9 +185,11 @@ module.exports = async function handler(req, res) {
     if (!ID.test(id)) return res.status(400).json({ error: "SS inválida." });
     const ehExtra = /^[pdv]-/.test(id);
     // viagem 1: usuário + documento da SS (+ dados extras e comentários quando precisa)
+    let avisoOS = false;
     const leit = [["HGET", "ss", id], ["HGET", "extras", ehExtra ? id : "-"]];
     if (acao === "comentar") leit.push(["HGET", "coment", id]);
     if (acao === "confirmar") leit.push(["HGET", "pedidos", id.startsWith("p-") ? id.slice(2) : "-"]);
+    if (acao === "os") leit.push(["HGET", "pedidos", id.startsWith("p-") ? id.slice(2) : "-"], ["HGET", "config", "geral"]);
     if (acao === "designar" || (acao === "programar" && b.uid)) leit.push(["HGET", "usuarios", String(b.uid || "-")]);
     const c = await L.contexto(req, res, "ver", leit); if (!c) return;
     const u = c.u;
@@ -209,6 +266,7 @@ module.exports = async function handler(req, res) {
           delete d.stPrev; d.stAt = Date.now(); ent.status = d.status;
         }
         ent.txt = novo ? "Virou O.S." + (n ? " nº " + n : "") : "Nº da O.S.: " + (n || "—");
+        if (novo) avisoOS = true;
       }
     } else if (acao === "check") { // marca item do checklist
       if (!podeStatus(u, d, row) && !L.pode(u, "designar")) return neg("Seu perfil não pode marcar o checklist desta SS.");
@@ -295,6 +353,14 @@ module.exports = async function handler(req, res) {
     L.consenso(d);
     // avisos no celular (em paralelo com a gravação)
     const avisos = [];
+    if (avisoOS) { // e-mail e celular para quem pediu: "sua SS virou O.S."
+      const ped = L.js(c.r[c.r.length - 2]), cfg = L.js(c.r[c.r.length - 1]) || {};
+      const dono = (ehExtra && extras[id] && extras[id].sid) || (ped && ped.uid !== "sistema" && ped.uid);
+      if (dono) avisos.push(L.usuarios().then(us => Promise.all([
+        L.emailVirouOS(us[dono], [{ ss: row.ss, os: d.os.n, desc: row.desc, status: d.status, exec: d.exec && d.exec.nome }], cfg, L.siteDe(req, cfg)),
+        dono !== u.id ? L.pushPara([dono], { t: `Sua SS ${row.ss} virou O.S.${d.os.n ? " " + d.os.n : ""}`, b: String(row.desc || "").slice(0, 110), u: "/#meus", tag: "ss-" + id }) : 0,
+      ])));
+    }
     const resumo = `SS ${row.ss} – ${String(row.desc || "").slice(0, 110)}`;
     const execAntes = (L.migrar(L.js(c.r[0])).exec || {}).id;
     if (d.exec && d.exec.id !== u.id && d.exec.id !== execAntes && (acao === "designar" || acao === "programar"))
@@ -304,6 +370,12 @@ module.exports = async function handler(req, res) {
       avisos.push(L.pushPara([sid], { t: `SS ${row.ss} concluída – ficou resolvido?`, b: (row.desc || "").slice(0, 90) + " · por " + u.nome + ". Toque para confirmar.", u: "/#meus", tag: "ss-" + id }));
     if (acao === "confirmar" && !b.ok)
       avisos.push(L.usuarios().then(us => L.pushPara([...(d.exec ? [d.exec.id] : []), ...L.quemAbre(us)].filter(x => x !== u.id), { t: `SS ${row.ss} reaberta por quem pediu`, b: String(b.motivo || "").slice(0, 120), u: "/#quadro", tag: "ss-" + id, urgente: true })));
+    if (NOVIDADE.includes(acao)) {
+      const jaPush = [];
+      if (d.exec && (acao === "designar")) jaPush.push(d.exec.id);
+      if (acao === "fechar" && ehExtra && extras[id] && extras[id].sid) jaPush.push(extras[id].sid);
+      avisos.push(avisarEnvolvidos({ req, u, id, row, d, acao, b, ehExtra, extras, jaPush }).catch(() => {}));
+    }
     // viagem 2: grava tudo de uma vez
     await Promise.all([L.multi([["HSET", "ss", id, JSON.stringify(d)], ...escritas, ["LPUSH", "historico", JSON.stringify(ent)]]), ...avisos.map(a => a.catch(() => 0))]);
     return res.status(200).json({ ok: true, doc: d });

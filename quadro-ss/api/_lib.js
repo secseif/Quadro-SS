@@ -160,7 +160,7 @@ async function usuarios(forcar) {
   return cacheU.m;
 }
 const limparCacheUsuarios = () => { cacheU = { t: 0, m: null }; };
-const publico = u => ({ id: u.id, nome: u.nome, login: u.login, perfil: u.perfil, setor: u.setor || "", fone: u.fone || "", email: u.email || "", ativo: u.ativo !== false, trocarPin: !!u.trocarPin });
+const publico = u => ({ id: u.id, nome: u.nome, login: u.login, perfil: u.perfil, setor: u.setor || "", fone: u.fone || "", email: u.email || "", ativo: u.ativo !== false, trocarPin: !!u.trocarPin, avisoNovidades: u.avisoNovidades !== false });
 
 async function autenticar(req) {
   const h = String(req.headers.authorization || "");
@@ -229,6 +229,19 @@ function emailSimples(titulo, linhas, link) {
 <h2 style="color:#1d6b38;margin:14px 0 10px">${escH(titulo)}</h2><table style="border-collapse:collapse;font-size:14px">${linhas.filter(l => l[1]).map(([k, v]) => `<tr><td style="padding:5px 12px 5px 0;color:#66706a;vertical-align:top">${escH(k)}</td><td style="padding:5px 0"><b>${escH(v)}</b></td></tr>`).join("")}</table>
 ${link ? `<p style="margin-top:16px"><a href="${escH(link)}" style="background:#1d6b38;color:#fff;padding:9px 14px;border-radius:6px;text-decoration:none">Abrir o Quadro de SS</a></p>` : ""}
 <p style="color:#9aa59d;font-size:11px">Aviso automático do Quadro de SS</p></div>`;
+}
+const emailOk = u => u && u.ativo !== false && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(u.email || "");
+// e-mail para quem pediu quando a(s) SS dele viram O.S. (lista agrupada por pessoa)
+async function emailVirouOS(u, lista, cfg, site) {
+  if (!emailOk(u) || !lista.length || (cfg && cfg.avisoSolicitanteEmail === false) || !PLANILHA) return "";
+  const um = lista.length === 1, x = lista[0];
+  const assunto = um ? `Sua SS ${x.ss} virou O.S.${x.os ? " " + x.os : ""}` : `${lista.length} SS suas viraram O.S.`;
+  const html = um
+    ? emailSimples(`Sua SS ${x.ss} virou ordem de serviço`, [["Nº da SS", x.ss], ["Nº da O.S.", x.os || "(sem número)"], ["Serviço", x.desc], ["Situação", ST_NOME[x.status]], ["Executante", x.exec]], site ? site + "/#meus" : "")
+    : `<div style="font-family:Arial,sans-serif;color:#18201a;max-width:640px"><div style="height:4px;background:#1d6b38"></div><h2 style="color:#1d6b38;margin:14px 0 10px">Suas SS viraram ordem de serviço</h2>
+<table style="border-collapse:collapse;font-size:14px"><tr style="color:#66706a"><td style="padding:4px 12px 4px 0">SS</td><td style="padding:4px 12px 4px 0">O.S.</td><td>Serviço</td></tr>${lista.map(i => `<tr><td style="padding:4px 12px 4px 0"><b>${escH(i.ss)}</b></td><td style="padding:4px 12px 4px 0">${escH(i.os || "—")}</td><td>${escH(String(i.desc || "").slice(0, 90))}</td></tr>`).join("")}</table>
+${site ? `<p style="margin-top:16px"><a href="${escH(site)}/#meus" style="background:#1d6b38;color:#fff;padding:9px 14px;border-radius:6px;text-decoration:none">Ver meus pedidos</a></p>` : ""}<p style="color:#9aa59d;font-size:11px">Aviso automático do Quadro de SS</p></div>`;
+  return email(u.email, assunto, html).then(() => "ok", e => "erro: " + e.message);
 }
 // dispara e-mail e WhatsApp em paralelo, sem travar a resposta por erro de aviso
 async function avisar({ cfg, users, assunto, titulo, linhas, link, zapTxt, tipo }) {
@@ -359,6 +372,6 @@ module.exports = {
   CADERNO, PLANILHA, ADMIN, temBanco, cmd, hgetall, hgetallMany, hget, hset, hdel, rev, log, historico, upload, foto, email, backup,
   txt, body, rid, hojeISO, hojeBR, dataBR, erro, semBanco, cabecalhos,
   assinar, verificar, hashPin, confere, pinValido, senhaAdminOk, PERFIS, PODE, pode, usuarios, limparCacheUsuarios, publico, autenticar, exigir,
-  vapidPublica, pushPara, quemAbre, aparelho, emailSimples,
+  vapidPublica, pushPara, quemAbre, aparelho, emailSimples, emailVirouOS, emailOk,
   ST, ST_NOME, ABERTOS, PR, PR_NOME, PESO, SLA_PADRAO, consenso, migrar, setorOf, linha, montar, chave,
 };

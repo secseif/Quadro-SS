@@ -230,3 +230,21 @@ IMPORTAÇÃO DO GATEC – COMO LIGA AS SS (v7.2)
   vem escolhido o 2130 (Biodiesel); o sistema lembra a última escolha.
 - A janela mostra as SS do quadro aguardando O.S. que não apareceram no
   relatório (útil para achar número digitado errado).
+
+E-MAIL "SUA SS VIROU O.S." (v7.4)
+- Quem pediu recebe e-mail quando a SS dele é aberta (agora também quando a
+  própria pessoa abriu) e quando ela vira O.S. (botão "Virou O.S.", "Já virou
+  O.S." na abertura ou importação do GATEC – na importação vai um e-mail por
+  pessoa com a lista das SS dela).
+- Liga/desliga em Configurações: "E-mail para quem pediu…".
+
+AVISO DE NOVIDADES NA SS (v7.5)
+- A cada comentário, foto, mudança de status, O.S., executante, peça, conclusão,
+  observação ou reabertura, os ENVOLVIDOS recebem e-mail e aviso no celular:
+    quem pediu · executante · supervisor da oficina
+  (supervisor = usuário Gestor/Responsável/Admin com o mesmo SETOR da SS no
+  cadastro: preencha o Setor em Gestão > Usuários).
+- Quem fez a mudança não recebe. Votos, checklist e cronômetro não avisam.
+- O link do e-mail abre direto o painel da SS.
+- Desligar: geral em Configurações > "Novidades nas SS"; cada pessoa pode
+  desligar os e-mails no menu do próprio nome.

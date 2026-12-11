@@ -146,7 +146,7 @@ module.exports = async function handler(req, res) {
 
     if (acao === "perfil") { // a própria pessoa atualiza celular/e-mail
       const u = await L.exigir(req, res); if (!u) return;
-      const nu = { ...u, fone: L.txt(b.fone, 20).replace(/\D/g, ""), email: L.txt(b.email, 80) };
+      const nu = { ...u, fone: L.txt(b.fone, 20).replace(/\D/g, ""), email: L.txt(b.email, 80), avisoNovidades: b.avisoNovidades !== false };
       await L.hset("usuarios", u.id, nu);
       L.limparCacheUsuarios();
       return res.status(200).json({ user: L.publico(nu) });
