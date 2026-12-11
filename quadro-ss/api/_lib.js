@@ -243,6 +243,65 @@ async function emailVirouOS(u, lista, cfg, site) {
 ${site ? `<p style="margin-top:16px"><a href="${escH(site)}/#meus" style="background:#1d6b38;color:#fff;padding:9px 14px;border-radius:6px;text-decoration:none">Ver meus pedidos</a></p>` : ""}<p style="color:#9aa59d;font-size:11px">Aviso automático do Quadro de SS</p></div>`;
   return email(u.email, assunto, html).then(() => "ok", e => "erro: " + e.message);
 }
+// ---------- novidade na SS: e-mail para TODOS os envolvidos (inclusive quem fez a atualização)
+// envolvidos = quem pediu · executante · supervisor da oficina (Gestor/Responsável/Admin com o mesmo Setor da SS)
+const NOVIDADE = ["comentar", "foto", "status", "fechar", "os", "designar", "peca", "confirmar", "obs", "programar", "area", "oficial", "risco", "chk_set", "tempo", "solfim"];
+const semAcento = t => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+const TAG_RX = /\b(?:[A-Z]{1,5}\d{2,4}[A-Z]?\d*(?:\.\d+)?|\d{3}[A-Z]{1,3}\d{1,3}[A-Z]?)\b/;
+async function avisarEnvolvidos({ req, u, id, row, d, acao, b, sid, jaPush }) {
+  const tag = String(row.tag || (String(row.desc || "").toUpperCase().match(TAG_RX) || [""])[0]).toUpperCase();
+  const [pr, cr, er] = await multi([["HGET", "pedidos", id.startsWith("p-") ? id.slice(2) : "-"], ["HGET", "config", "geral"], ["HGET", "equip", tag || "-"]]);
+  const cfg = js(cr) || {}; if (cfg.avisoNovidades === false) return;
+  const ped = js(pr), eq = js(er), us = await usuarios();
+  const dono = sid || (ped && ped.uid !== "sistema" && ped.uid) || "";
+  const setores = setorOf(row.of), setN = setores.map(semAcento);
+  const sup = Object.values(us).filter(x => x && x.ativo !== false && ["gestor", "responsavel", "admin"].includes(x.perfil) && x.setor && setN.includes(semAcento(x.setor))).map(x => x.id);
+  let alvo = [...new Set([dono, d.exec && d.exec.id, ...sup, u.id].filter(Boolean))];
+  if (acao === "os" && dono) alvo = alvo.filter(x => x !== dono); // quem pediu já recebe o e-mail próprio "sua SS virou O.S."
+  const nm = u.nome, fs = Array.isArray(b.fotos) ? b.fotos.length : 0, q = t => "“" + t + "”";
+  const dt = iso => String(iso || "").split("-").reverse().join("/");
+  const PRN = { urg: "Urgente", imp: "Importante", nor: "Normal", bai: "Baixa", "": "sem prioridade" };
+  const RN = { eletrica: "elétrica", confinado: "espaço confinado", quente: "trabalho a quente", altura: "altura" };
+  // [assunto curto, o que foi feito (frase sem o sujeito)]
+  const o = {
+    comentar: ["comentou", `comentou ${q(txt(b.txt, 400))}${fs ? ` e anexou ${fs} foto${fs > 1 ? "s" : ""}` : ""}`],
+    foto: ["anexou foto", `anexou ${fs} foto${fs > 1 ? "s" : ""} (${b.tipo === "depois" ? "depois do serviço" : "do problema"})`],
+    status: ["mudou o status", `mudou o status para ${q(ST_NOME[d.status])}${d.status === "peca" && d.peca && d.peca.desc ? " – peça: " + d.peca.desc : ""}`],
+    fechar: ["marcou como executada", `marcou como executada: ${q(d.fech ? d.fech.txt : "")}${d.fech && d.fech.horas ? ` (${String(d.fech.horas).replace(".", ",")} h)` : ""}`],
+    os: ["registrou a O.S.", `registrou que virou O.S.${d.os && d.os.n ? " nº " + d.os.n : ""}`],
+    designar: ["definiu o executante", d.exec ? `definiu ${d.exec.nome} como executante` : "tirou o executante"],
+    peca: ["atualizou a peça", "atualizou a peça: " + ([d.peca && d.peca.desc, d.peca && d.peca.req && "req. " + d.peca.req, d.peca && d.peca.prev && "previsão " + dt(d.peca.prev)].filter(Boolean).join(" · ") || "sem detalhes")],
+    confirmar: [b.ok ? "confirmou que resolveu" : "reabriu", b.ok ? "confirmou que ficou resolvido" : `reabriu: ${q(txt(b.motivo, 200))}`],
+    obs: ["escreveu observação", d.obs ? `escreveu a observação ${q(d.obs)}` : "apagou a observação"],
+    programar: ["programou", d.prog ? `programou para ${dt(d.prog)}${d.exec ? " com " + d.exec.nome : ""}` : "tirou da programação"],
+    area: ["mudou a área", `mudou a área para ${q(d.area || "—")}`],
+    oficial: ["definiu a prioridade", d.prioOf ? `definiu a prioridade oficial: ${q(PRN[d.prioOf] || d.prioOf)}` : "voltou a prioridade para a votação"],
+    risco: ["marcou riscos", (d.risco || []).length ? "marcou os riscos: " + d.risco.map(x => RN[x] || x).join(", ") : "tirou os riscos"],
+    chk_set: ["definiu o checklist", (d.chk || []).length ? `definiu o checklist (${d.chk.length} itens)` : "removeu o checklist"],
+    tempo: ["iniciou o trabalho", "iniciou o trabalho"],
+    solfim: [b.r === "sim" ? "disse que já foi feita" : "disse que ainda não foi feita", b.r === "sim" ? "respondeu pelo e-mail que a atividade já foi finalizada (falta concluir no quadro)" : "respondeu pelo e-mail que a atividade ainda não foi finalizada"],
+  }[acao];
+  if (!o) return;
+  const equip = tag ? tag + (eq && eq.nome ? " – " + eq.nome : "") : String(row.desc || "").slice(0, 60);
+  const site = siteDe(req, cfg), link = site ? site + "/#ss/" + encodeURIComponent(id) : "";
+  const papel = uid => uid === dono ? "que você solicitou" : d.exec && uid === d.exec.id ? "em que você é o executante" : sup.includes(uid) ? "da oficina de " + (setores[0] || "manutenção") : "que você atualizou";
+  const tarefas = [];
+  for (const uid of alvo) {
+    const x = us[uid]; if (!emailOk(x) || x.avisoNovidades === false || !PLANILHA) continue;
+    const eu = uid === u.id, quem = eu ? "Você" : nm;
+    const frase = `<b>${escH(quem)}</b> ${escH(o[1])} na <b>SS ${escH(row.ss)}</b> ${escH(papel(uid))}, sobre <b>${escH(equip)}</b>.`;
+    const html = `<div style="font-family:Arial,sans-serif;color:#18201a;max-width:640px"><div style="height:4px;background:#1d6b38"></div>
+<p style="font-size:16px;line-height:1.5;margin:16px 0 14px">${frase}</p>
+<table style="border-collapse:collapse;font-size:14px">${[["Serviço", row.desc], ["Situação", ST_NOME[d.status]], ["O.S.", d.os && d.os.n], ["Executante", d.exec && d.exec.nome], ["Quando", new Date().toLocaleString("pt-BR", { timeZone: "America/Cuiaba", dateStyle: "short", timeStyle: "short" })]].filter(l => l[1]).map(([k, v]) => `<tr><td style="padding:4px 12px 4px 0;color:#66706a;vertical-align:top">${escH(k)}</td><td style="padding:4px 0">${escH(v)}</td></tr>`).join("")}</table>
+${link ? `<p style="margin-top:16px"><a href="${escH(link)}" style="background:#1d6b38;color:#fff;padding:9px 14px;border-radius:6px;text-decoration:none">Abrir a SS ${escH(row.ss)}</a></p>` : ""}
+<p style="color:#9aa59d;font-size:11px">Aviso automático do Quadro de SS · para não receber, desmarque em seu nome > “Receber e-mail a cada novidade”.</p></div>`;
+    tarefas.push(email(x.email, `${eu ? "Você" : nm.split(" ")[0]} ${o[0]} na SS ${row.ss}${tag ? " – " + tag : ""}`, html).catch(() => ""));
+  }
+  const pushAlvo = alvo.filter(x => x !== u.id && !(jaPush || []).includes(x));
+  if (pushAlvo.length) tarefas.push(pushPara(pushAlvo, { t: `SS ${row.ss}: ${nm.split(" ")[0]} ${o[0]}`, b: o[1].slice(0, 140), u: "/#ss/" + id, tag: "ss-" + id }).catch(() => 0));
+  await Promise.all(tarefas);
+}
+
 // dispara e-mail e WhatsApp em paralelo, sem travar a resposta por erro de aviso
 async function avisar({ cfg, users, assunto, titulo, linhas, link, zapTxt, tipo }) {
   const t = [];
@@ -372,6 +431,6 @@ module.exports = {
   CADERNO, PLANILHA, ADMIN, temBanco, cmd, hgetall, hgetallMany, hget, hset, hdel, rev, log, historico, upload, foto, email, backup,
   txt, body, rid, hojeISO, hojeBR, dataBR, erro, semBanco, cabecalhos,
   assinar, verificar, hashPin, confere, pinValido, senhaAdminOk, PERFIS, PODE, pode, usuarios, limparCacheUsuarios, publico, autenticar, exigir,
-  vapidPublica, pushPara, quemAbre, aparelho, emailSimples, emailVirouOS, emailOk,
+  vapidPublica, pushPara, quemAbre, aparelho, emailSimples, emailVirouOS, emailOk, avisarEnvolvidos, NOVIDADE,
   ST, ST_NOME, ABERTOS, PR, PR_NOME, PESO, SLA_PADRAO, consenso, migrar, setorOf, linha, montar, chave,
 };

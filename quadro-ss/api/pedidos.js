@@ -39,7 +39,7 @@ async function respostaEmail(req, res) {
   d.ref = d.ref || { ss: row.ss, desc: String(row.desc || "").slice(0, 300), sol: row.sol, of: L.setorOf(row.of).join(" / "), area: L.areaDe(row, d) };
   await Promise.all([
     L.multi([["HSET", "ss", d0.rs, JSON.stringify(d)], ["LPUSH", "historico", JSON.stringify(ent)]]),
-    r === "sim" ? L.pushPara([...(d.exec ? [d.exec.id] : []), ...L.quemAbre(us)], { t: `SS ${row.ss}: quem pediu disse que já foi feita`, b: "Confira e conclua no quadro. " + String(row.desc || "").slice(0, 90), u: "/#quadro", tag: "ss-" + d0.rs }).catch(() => 0) : 0,
+    L.avisarEnvolvidos({ req, u: { ...u, id: d0.u }, id: d0.rs, row, d, acao: "solfim", b: { r }, sid: (L.js(er) || {}).sid }).catch(() => {}),
   ]);
   return pagina(res, "Obrigado!", cab + (r === "sim" ? "<p>Avisamos a manutenção para conferir e concluir a SS no quadro.</p>" : "<p>Anotado. A manutenção continua com a SS em aberto.</p>"));
 }

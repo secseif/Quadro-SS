@@ -116,46 +116,6 @@ async function osLote(req, res, b) {
   return res.status(200).json({ ok: true, marcadas: uniq(out.marcadas), numero: uniq(out.numero), status: uniq(out.status), novas: uniq(out.novas), ja: out.ja, aguardando: out.aguardando, naoAchou: uniq(out.naoAchou).slice(0, 200) });
 }
 
-// ---------- novidade na SS: avisa os envolvidos (quem pediu, executante e supervisor da oficina)
-const semAcento = t => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
-const NOVIDADE = ["comentar", "foto", "status", "fechar", "os", "designar", "peca", "confirmar", "obs"];
-async function avisarEnvolvidos({ req, u, id, row, d, acao, b, ehExtra, extras, jaPush }) {
-  const [pr, cr] = await L.multi([["HGET", "pedidos", id.startsWith("p-") ? id.slice(2) : "-"], ["HGET", "config", "geral"]]);
-  const cfg = L.js(cr) || {}; if (cfg.avisoNovidades === false) return;
-  const ped = L.js(pr), us = await L.usuarios();
-  const dono = (ehExtra && extras[id] && extras[id].sid) || (ped && ped.uid !== "sistema" && ped.uid) || "";
-  const setores = L.setorOf(row.of).map(semAcento);
-  const sup = Object.values(us).filter(x => x && x.ativo !== false && ["gestor", "responsavel", "admin"].includes(x.perfil) && x.setor && setores.includes(semAcento(x.setor))).map(x => x.id);
-  const alvo = new Set([dono, d.exec && d.exec.id, ...sup].filter(Boolean)); alvo.delete(u.id);
-  if (acao === "os") alvo.delete(dono); // quem pediu já recebe o e-mail "sua SS virou O.S."
-  if (!alvo.size) return;
-  const n1 = u.nome.split(" ")[0];
-  const fs = Array.isArray(b.fotos) ? b.fotos.length : 0;
-  const nov = {
-    comentar: ["novo comentário", `${u.nome}: “${L.txt(b.txt, 300)}”${fs ? ` (+${fs} foto${fs > 1 ? "s" : ""})` : ""}`],
-    foto: ["foto nova", `${u.nome} anexou ${fs} foto${fs > 1 ? "s" : ""} (${b.tipo === "depois" ? "depois do serviço" : "problema / antes"})`],
-    status: ["status mudou", `Agora: ${L.ST_NOME[d.status]}${d.status === "peca" && d.peca && d.peca.desc ? " – " + d.peca.desc : ""}`],
-    fechar: ["concluída", `Concluída por ${u.nome}: ${d.fech ? d.fech.txt : ""}`],
-    os: ["virou O.S.", `Virou O.S.${d.os && d.os.n ? " nº " + d.os.n : ""}`],
-    designar: ["executante definido", `Executante: ${d.exec ? d.exec.nome : "nenhum"}`],
-    peca: ["peça atualizada", [d.peca && d.peca.desc, d.peca && d.peca.req && "req. " + d.peca.req, d.peca && d.peca.prev && "previsão " + d.peca.prev.split("-").reverse().join("/")].filter(Boolean).join(" · ") || "Peça atualizada"],
-    confirmar: [b.ok ? "quem pediu confirmou" : "reaberta por quem pediu", b.ok ? `${u.nome} confirmou que ficou resolvido` : `${u.nome} reabriu: ${L.txt(b.motivo, 200)}`],
-    obs: ["observação", `Observação: ${d.obs || "(apagada)"}`],
-  }[acao];
-  if (!nov) return;
-  const site = L.siteDe(req, cfg), link = site ? site + "/#ss/" + encodeURIComponent(id) : "";
-  const papel = uid => uid === dono ? "você pediu esta SS" : d.exec && uid === d.exec.id ? "você é o executante" : "supervisor da oficina";
-  const tarefas = [];
-  for (const uid of alvo) {
-    const x = us[uid]; if (!x) continue;
-    if (L.emailOk(x) && x.avisoNovidades !== false)
-      tarefas.push(L.email(x.email, `SS ${row.ss} – ${nov[0]} (${n1})`, L.emailSimples(`SS ${row.ss}: ${nov[0]}`, [["Novidade", nov[1]], ["Serviço", row.desc], ["Situação", L.ST_NOME[d.status]], ["O.S.", d.os && d.os.n], ["Executante", d.exec && d.exec.nome], ["Por que recebeu", papel(uid)]], link)).catch(() => ""));
-  }
-  const pushAlvo = [...alvo].filter(x => !(jaPush || []).includes(x));
-  if (pushAlvo.length) tarefas.push(L.pushPara(pushAlvo, { t: `SS ${row.ss}: ${nov[0]}`, b: nov[1].slice(0, 140), u: "/#ss/" + id, tag: "ss-" + id }).catch(() => 0));
-  await Promise.all(tarefas);
-}
-
 module.exports = async function handler(req, res) {
   L.cabecalhos(res);
   if (L.semBanco(res)) return;
@@ -370,11 +330,11 @@ module.exports = async function handler(req, res) {
       avisos.push(L.pushPara([sid], { t: `SS ${row.ss} concluída – ficou resolvido?`, b: (row.desc || "").slice(0, 90) + " · por " + u.nome + ". Toque para confirmar.", u: "/#meus", tag: "ss-" + id }));
     if (acao === "confirmar" && !b.ok)
       avisos.push(L.usuarios().then(us => L.pushPara([...(d.exec ? [d.exec.id] : []), ...L.quemAbre(us)].filter(x => x !== u.id), { t: `SS ${row.ss} reaberta por quem pediu`, b: String(b.motivo || "").slice(0, 120), u: "/#quadro", tag: "ss-" + id, urgente: true })));
-    if (NOVIDADE.includes(acao)) {
+    if (L.NOVIDADE.includes(acao) && !(acao === "tempo" && b.modo !== "ini")) {
       const jaPush = [];
       if (d.exec && (acao === "designar")) jaPush.push(d.exec.id);
       if (acao === "fechar" && ehExtra && extras[id] && extras[id].sid) jaPush.push(extras[id].sid);
-      avisos.push(avisarEnvolvidos({ req, u, id, row, d, acao, b, ehExtra, extras, jaPush }).catch(() => {}));
+      avisos.push(L.avisarEnvolvidos({ req, u, id, row, d, acao, b, sid: ehExtra && extras[id] && extras[id].sid, jaPush }).catch(() => {}));
     }
     // viagem 2: grava tudo de uma vez
     await Promise.all([L.multi([["HSET", "ss", id, JSON.stringify(d)], ...escritas, ["LPUSH", "historico", JSON.stringify(ent)]]), ...avisos.map(a => a.catch(() => 0))]);

@@ -248,3 +248,16 @@ AVISO DE NOVIDADES NA SS (v7.5)
 - O link do e-mail abre direto o painel da SS.
 - Desligar: geral em Configurações > "Novidades nas SS"; cada pessoa pode
   desligar os e-mails no menu do próprio nome.
+
+E-MAIL DE NOVIDADES PARA TODOS OS ENVOLVIDOS (v7.6)
+- Recebem: quem pediu, executante, supervisor da oficina E também quem fez a
+  atualização (cópia). No celular, quem fez não recebe.
+- O e-mail diz quem fez o quê, em qual SS e equipamento. Ex.:
+  "Eliton Silva comentou “faltando peça” na SS 200002 que você solicitou,
+   sobre TIC163.10 – Posicionador da válvula de temperatura."
+- Geram e-mail: comentário, foto, status, conclusão, O.S., executante, peça,
+  observação, programação, área, prioridade oficial, riscos, checklist
+  definido, início do trabalho, reabertura/confirmação e a resposta "foi
+  finalizada?". Não geram: voto individual, cada item do checklist marcado,
+  pausa do cronômetro.
+- O nome do equipamento vem do cadastro de Equipamentos (pelo TAG).
