@@ -97,7 +97,7 @@ ${extra || (site ? `<p style="margin-top:16px"><a href="${esc(site)}/#meus" styl
     const base = (d.os && d.os.at) || d.stAt || r.inicio || agora;
     if (d.status !== "aos" && agora - base > dFim * dia && (av.fimN || 0) < 3 && agora - (av.fim || 0) > dFim * dia && !(d.solFim && !d.solFim.nao)) {
       const tok = L.assinar({ rs: r.id, u: uid }, 30);
-      const lk = v => `${site}/api/pedidos?resp=${encodeURIComponent(tok)}&r=${v}`;
+      const lk = v => `${site}/api/pedidos?respEmail=${encodeURIComponent(tok)}&r=${v}`;
       const botoes = `<p style="margin:18px 0 6px"><b>A atividade foi finalizada?</b></p>
 <p><a href="${esc(lk("sim"))}" style="background:#1d6b38;color:#fff;padding:10px 16px;border-radius:6px;text-decoration:none;margin-right:8px">Sim, foi finalizada</a>
 <a href="${esc(lk("nao"))}" style="background:#fff;color:#1d6b38;border:1px solid #1d6b38;padding:9px 15px;border-radius:6px;text-decoration:none">Não, ainda não</a></p>`;

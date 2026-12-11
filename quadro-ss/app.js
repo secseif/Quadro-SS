@@ -87,7 +87,9 @@ function note(t, k, html) { noteKey = t ? k || "" : ""; const n = $("note"); if 
 // ============================================================ API
 async function api(path, o = {}) {
   const r = await fetch(path, { method: o.method || "GET", cache: "no-store", headers: { "Content-Type": "application/json", ...(TOKEN ? { Authorization: "Bearer " + TOKEN } : {}) }, body: o.body ? JSON.stringify(o.body) : undefined });
-  const j = await r.json().catch(() => ({}));
+  const json = (r.headers.get("content-type") || "").includes("json");
+  const j = json ? await r.json().catch(() => ({})) : {};
+  if (r.ok && !json) throw Object.assign(new Error("O servidor deu uma resposta inesperada. Atualize a página e tente de novo."), { status: 502 });
   if (r.status === 401 && TOKEN && !path.startsWith("/api/auth?") && !(o.body && o.body.acao === "trocar_pin")) { sair("Sua sessão expirou. Entre novamente."); }
   if (!r.ok) throw Object.assign(new Error(j.error || "Erro " + r.status), { status: r.status, dados: j });
   return j;

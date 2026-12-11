@@ -20,7 +20,7 @@ function pagina(res, titulo, corpo) {
 }
 async function respostaEmail(req, res) {
   const b = req.method === "POST" ? L.body(req) : req.query || {};
-  const d0 = L.verificar(String(b.resp || ""));
+  const d0 = L.verificar(String(b.respEmail || ""));
   if (!d0 || !d0.rs) return pagina(res, "Link vencido", "<p>Este link não vale mais. Responda pelo Quadro de SS, em Meus pedidos.</p>");
   const [sr, er] = await L.multi([["HGET", "ss", d0.rs], ["HGET", "extras", /^[pdv]-/.test(d0.rs) ? d0.rs : "-"]]);
   const row = L.linha(d0.rs, /^[pdv]-/.test(d0.rs) ? { [d0.rs]: L.js(er) } : {});
@@ -29,7 +29,7 @@ async function respostaEmail(req, res) {
   const cab = `<p><b>SS ${escH(row.ss)}</b><br>${escH(row.desc)}</p>`;
   if (d.status === "exec" || d.status === "nn") return pagina(res, "Esta SS já foi encerrada", cab + "<p>A manutenção já registrou a conclusão. Obrigado!</p>");
   const r = b.r === "sim" ? "sim" : "nao";
-  if (req.method !== "POST") return pagina(res, "A atividade foi finalizada?", cab + `<form method="post" action="/api/pedidos"><input type="hidden" name="resp" value="${escH(b.resp)}">
+  if (req.method !== "POST") return pagina(res, "A atividade foi finalizada?", cab + `<form method="post" action="/api/pedidos"><input type="hidden" name="respEmail" value="${escH(b.respEmail)}">
 <button class="s" name="r" value="sim"${r === "sim" ? " autofocus" : ""}>Sim, foi finalizada</button><button class="n" name="r" value="nao"${r === "nao" ? " autofocus" : ""}>Não, ainda não</button></form>`);
   const us = await L.usuarios(true), u = us[d0.u] || { nome: "Quem pediu" };
   const agora = Date.now(), ent = { id: d0.rs, ss: row.ss, by: u.nome, uid: d0.u, at: agora };
@@ -49,7 +49,7 @@ module.exports = async function handler(req, res) {
   if (L.semBanco(res)) return;
   try {
     const q0 = req.query || {};
-    if (q0.resp || (req.method === "POST" && L.body(req).resp)) return respostaEmail(req, res);
+    if (q0.respEmail || (req.method === "POST" && L.body(req).respEmail)) return respostaEmail(req, res);
     if (req.method === "GET") {
       const q = req.query || {};
       const c = await L.contexto(req, res, "ver", [["HGETALL", "pedidos"]]); if (!c) return;
