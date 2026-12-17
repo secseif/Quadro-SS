@@ -18,8 +18,8 @@ function moldura(titulo, sub, corpo, site) {
 <div style="height:4px;background:linear-gradient(90deg,#1d6b38 70%,#8cc63f 70% 88%,#e8a200 88%)"></div>
 <h2 style="margin:16px 0 2px;color:#1d6b38">${esc(titulo)}</h2><div style="color:#66706a;font-size:13px;margin-bottom:16px">${esc(sub)}</div>
 ${corpo}
-${site ? `<p style="margin-top:18px"><a href="${esc(site)}" style="background:#1d6b38;color:#fff;padding:10px 16px;border-radius:6px;text-decoration:none;font-weight:bold">Abrir o Quadro de SS</a></p>` : ""}
-<p style="color:#9aa59d;font-size:11px;margin-top:20px">Mensagem automática do Quadro de SS · Manutenção Biodiesel</p></div>`;
+${site ? `<p style="margin-top:18px"><a href="${esc(site)}" style="background:#1d6b38;color:#fff;padding:10px 16px;border-radius:6px;text-decoration:none;font-weight:bold">Abrir o S.S BIO</a></p>` : ""}
+<p style="color:#9aa59d;font-size:11px;margin-top:20px">Mensagem automática do S.S BIO · Manutenção Biodiesel</p></div>`;
 }
 function kpis(itens) {
   return `<table style="border-collapse:collapse;width:100%;margin-bottom:14px"><tr>${itens.map(([v, l, c]) => `<td style="border:1px solid #e2e8df;padding:10px;text-align:center"><div style="font-size:22px;font-weight:bold;color:${c || "#18201a"}">${esc(v)}</div><div style="font-size:11px;color:#66706a">${esc(l)}</div></td>`).join("")}</tr></table>`;
@@ -52,7 +52,7 @@ async function lembretes(D) {
   }
   let n = 0;
   await Promise.all(Object.entries(msgs).map(async ([uid, l]) => {
-    n += await L.pushPara([uid], { t: "Lembrete do Quadro de SS", b: l.join(" · "), u: L.quemAbre(us).includes(uid) ? "/#indicadores" : "/#tarefas", tag: "lembrete" }, m.push).catch(() => 0);
+    n += await L.pushPara([uid], { t: "Lembrete do S.S BIO", b: l.join(" · "), u: L.quemAbre(us).includes(uid) ? "/#indicadores" : "/#tarefas", tag: "lembrete" }, m.push).catch(() => 0);
   }));
   return { pessoas: Object.keys(msgs).length, enviados: n };
 }
@@ -68,7 +68,7 @@ async function avisosSolicitante(D, site) {
 <h2 style="color:#1d6b38;margin:14px 0 8px">${esc(titulo)}</h2><p style="margin:0 0 12px">${intro}</p>
 <table style="border-collapse:collapse;font-size:14px">${linhas.filter(l => l[1]).map(([k, v]) => `<tr><td style="padding:4px 12px 4px 0;color:#66706a">${esc(k)}</td><td style="padding:4px 0"><b>${esc(v)}</b></td></tr>`).join("")}</table>
 ${extra || (site ? `<p style="margin-top:16px"><a href="${esc(site)}/#meus" style="background:#1d6b38;color:#fff;padding:9px 14px;border-radius:6px;text-decoration:none">Ver meus pedidos</a></p>` : "")}
-<p style="color:#9aa59d;font-size:11px;margin-top:18px">Aviso automático do Quadro de SS</p></div>`;
+<p style="color:#9aa59d;font-size:11px;margin-top:18px">Aviso automático do S.S BIO</p></div>`;
   // 1) pedido aguardando abertura
   for (const p of D.pedidos) {
     if (!p || p.status !== "aguardando" || p.uid === "sistema" || (p.avisos || {}).abr) continue;

@@ -14,14 +14,14 @@ const PRE = { urg: "🔴", imp: "🟠", nor: "🟢", bx: "🔵", "": "⚪" };
 const escH = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 function pagina(res, titulo, corpo) {
   res.setHeader("Content-Type", "text/html; charset=utf-8");
-  return res.status(200).send(`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Quadro de SS</title>
+  return res.status(200).send(`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>S.S BIO</title>
 <style>body{font-family:Arial,sans-serif;background:#f5f7f4;color:#18201a;margin:0;padding:24px}.c{max-width:520px;margin:30px auto;background:#fff;border:1px solid #e2e8df;border-radius:12px;padding:24px}h1{color:#1d6b38;font-size:21px;margin:0 0 10px}button{font:inherit;padding:11px 16px;border-radius:7px;border:1px solid #1d6b38;cursor:pointer;margin:6px 8px 0 0}.s{background:#1d6b38;color:#fff}.n{background:#fff;color:#1d6b38}a{color:#1d6b38}p{line-height:1.5}</style></head>
-<body><div class="c"><h1>${escH(titulo)}</h1>${corpo}<p style="margin-top:20px"><a href="/">Abrir o Quadro de SS</a></p></div></body></html>`);
+<body><div class="c"><h1>${escH(titulo)}</h1>${corpo}<p style="margin-top:20px"><a href="/">Abrir o S.S BIO</a></p></div></body></html>`);
 }
 async function respostaEmail(req, res) {
   const b = req.method === "POST" ? L.body(req) : req.query || {};
   const d0 = L.verificar(String(b.respEmail || ""));
-  if (!d0 || !d0.rs) return pagina(res, "Link vencido", "<p>Este link não vale mais. Responda pelo Quadro de SS, em Meus pedidos.</p>");
+  if (!d0 || !d0.rs) return pagina(res, "Link vencido", "<p>Este link não vale mais. Responda pelo S.S BIO, em Meus pedidos.</p>");
   const [sr, er] = await L.multi([["HGET", "ss", d0.rs], ["HGET", "extras", /^[pdv]-/.test(d0.rs) ? d0.rs : "-"]]);
   const row = L.linha(d0.rs, /^[pdv]-/.test(d0.rs) ? { [d0.rs]: L.js(er) } : {});
   if (!row) return pagina(res, "SS não encontrada", "<p>Esta SS não está mais no quadro.</p>");

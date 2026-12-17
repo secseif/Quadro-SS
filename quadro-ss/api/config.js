@@ -9,7 +9,7 @@ module.exports = async function handler(req, res) {
     const g = (await L.hget("config", "geral")) || {};
     const liga = k => g[k] !== false;
     if (req.method === "GET") {
-      if ((req.query || {}).testezap) return res.status(200).json({ zap: await L.zap("✅ Teste do Quadro de SS: o aviso no grupo está funcionando.") });
+      if ((req.query || {}).testezap) return res.status(200).json({ zap: await L.zap("✅ Teste do S.S BIO: o aviso no grupo está funcionando.") });
       const us = await L.usuarios(true);
       return res.status(200).json({ sla: { ...L.SLA_PADRAO, ...(g.sla || {}) }, emails: g.emails || [], resumo: liga("resumo"), relatorio: liga("relatorio"), site: g.site || "",
         avisoPedidoEmail: liga("avisoPedidoEmail"), avisoAberturaEmail: liga("avisoAberturaEmail"), avisoPedidoZap: liga("avisoPedidoZap"), avisoAberturaZap: liga("avisoAberturaZap"), avisoSolicitanteEmail: liga("avisoSolicitanteEmail"), backup: g.backup || null, backupAuto: liga("backupAuto"), lembretes: liga("lembretes"), avisoNovidades: liga("avisoNovidades"), avisoSolAtraso: liga("avisoSolAtraso"), diasAbertura: g.diasAbertura || 2, diasOS: g.diasOS || 3, diasFim: g.diasFim || 7,

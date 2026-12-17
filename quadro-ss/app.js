@@ -1,4 +1,4 @@
-/* Quadro de SS – aplicativo (v4). Sem dependências além do gerador de QR (qrcode.js). */
+/* S.S BIO – aplicativo (v4). Sem dependências além do gerador de QR (qrcode.js). */
 (() => {
 "use strict";
 // ============================================================ utilidades
@@ -1005,7 +1005,7 @@ function formEquip(e) {
 let gsec = "pedidos";
 function waLink(p, ss) {
   let f = String(p.fone || "").replace(/\D/g, ""); if (!f) return ""; if (f.length <= 11) f = "55" + f;
-  return `https://wa.me/${f}?text=${encodeURIComponent(`Olá, ${p.nome}! Sua solicitação "${resumoPed(p).slice(0, 120)}" foi aberta como SS ${ss}. Acompanhe pelo Quadro de SS: ${location.origin}`)}`;
+  return `https://wa.me/${f}?text=${encodeURIComponent(`Olá, ${p.nome}! Sua solicitação "${resumoPed(p).slice(0, 120)}" foi aberta como SS ${ss}. Acompanhe pelo S.S BIO: ${location.origin}`)}`;
 }
 function grupoLink(p) { return "https://wa.me/?text=" + encodeURIComponent(`✅ SS ${p.ss} aberta\n${resumoPed(p)}\nSolicitante: ${p.nome}${p.area ? "\n" + areaTxt(p.area) : ""}\n${location.origin}`); }
 function rGestao() {
@@ -1435,7 +1435,7 @@ function rTv() {
   const item = r => { const d = get(r.id), st = stOf(r.id); return `<div class="tvi${st === "exec" ? " ok" : ""}" data-open="${esc(r.id)}"><div class="tvh"><b>SS ${esc(r.ss)}</b>${pill(d.prio)}${st === "exec" ? `<span class="tag good">Concluída</span>` : slaTag(r)}${d.prog && d.prog < h && st !== "exec" ? `<span class="tag bad">era p/ ${esc(brISO(d.prog))}</span>` : ""}</div><p>${esc(String(r.desc).slice(0, 120))}</p><div class="tvm">${d.exec ? `<span>👷 ${esc(d.exec.nome)}</span>` : `<span class="mut">sem executante</span>`}${areaDe(r) ? `<span>${esc(areaTxt(areaDe(r)))}</span>` : ""}<span>${esc(setorOf(r.of)[0])}</span>${st !== "exec" && st !== "pen" ? `<span>${esc(ST_N[st])}</span>` : ""}</div></div>`; };
   const col = (t, cls, lista, vazio, n) => `<section class="tvc ${cls}"><h3>${t}<span>${lista.length}</span></h3>${lista.length ? lista.slice(0, n || 7).map(item).join("") + (lista.length > (n || 7) ? `<p class="tvmais">+ ${lista.length - (n || 7)} no quadro</p>` : "") : `<p class="tvvazio">${vazio}</p>`}</section>`;
   const agora = new Date();
-  el.innerHTML = `<header class="tvtop"><div class="brand"><span class="mk"><i></i></span><div><b>Quadro de SS</b><small>Manutenção · Biodiesel</small></div></div>
+  el.innerHTML = `<header class="tvtop"><div class="brand"><span class="mk"><i></i></span><div><b>S.S BIO</b><small>Manutenção · Biodiesel</small></div></div>
 <div class="tvk">${[[ab.length, "Em aberto", ""], [ab.filter(r => stOf(r.id) === "aos").length, "Aguardando O.S.", "w"], [crit.filter(r => get(r.id).prio === "urg").length, "Urgentes", "u"], [ab.filter(atrasada).length, "Atrasadas", "u"], [andam.length, "Em andamento", "r"], [par.length, "Paradas aguardando", "w"], [feitasHoje.length, "Concluídas hoje", "g"]].map(([n, l, c]) => `<div class="${c}"><b>${n}</b><span>${l}</span></div>`).join("")}</div>
 <div class="tvclock"><b>${agora.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}</b><span>${agora.toLocaleDateString("pt-BR", { weekday: "long", day: "2-digit", month: "long" })}</span></div>
 <div class="tvbtn"><button type="button" class="btn sm" id="tvfull">Tela cheia</button><a class="btn sm" href="#quadro">Sair</a></div></header>
@@ -1452,7 +1452,7 @@ function badges() {
   const nNovo = MEUS.filter(isNew).length; set("b-meus", nNovo + nConf || "");
   set("b-gest", (TODOS || []).filter(p => p.status === "aguardando").length);
   set("b-tar", allRows().filter(r => (get(r.id).exec || {}).id === ME.id && ABERTOS.includes(stOf(r.id))).length);
-  document.title = (nNovo ? `(${nNovo}) ` : "") + "Quadro de SS";
+  document.title = (nNovo ? `(${nNovo}) ` : "") + "S.S BIO";
 }
 // ---------- avisos no celular (push)
 const PUSH_OK = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
@@ -1509,13 +1509,13 @@ async function conviteAvisos() { // a cada abertura: renova o aparelho ou convid
   on("fxsim", async () => { try { await ativarPush(); faixa("fx-push", ""); toast("Notificações ativadas neste aparelho."); } catch (e) { toast(esc(e.message), 8000); conviteAvisos(); } });
   on("fxnao", () => { adiar("qss_push_nao", 3); faixa("fx-push", ""); });
   on("fxcomo", () => abrirModal(`<div class="mhead"><h2>${st === "bloq" ? "Liberar as notificações" : "Instalar no iPhone"}</h2><button class="x" data-fechar aria-label="Fechar">×</button></div><div class="mbody">${st === "bloq"
-    ? `<p><b>App instalado (Android):</b> segure o ícone do Quadro de SS › <b>Informações do app</b> › <b>Notificações</b> › ligar.</p><p><b>No Chrome:</b> toque no <b>cadeado</b> ao lado do endereço › <b>Permissões</b> › <b>Notificações</b> › <b>Permitir</b>.</p><p><b>No computador:</b> clique no cadeado ao lado do endereço › Notificações › Permitir.</p><p class="mut small">Depois, volte aqui e toque em Ativar quando aparecer.</p>`
-    : `<p>1. Abra o site no <b>Safari</b>.</p><p>2. Toque em <b>Compartilhar</b> (quadrado com seta).</p><p>3. Toque em <b>Adicionar à Tela de Início</b>.</p><p>4. Abra o Quadro de SS pelo ícone e toque em <b>Ativar</b> notificações.</p><p class="mut small">Precisa do iOS 16.4 ou mais novo.</p>`}<div class="acts"><button class="btn pri" type="button" data-fechar>Entendi</button></div></div>`, true));
+    ? `<p><b>App instalado (Android):</b> segure o ícone do S.S BIO › <b>Informações do app</b> › <b>Notificações</b> › ligar.</p><p><b>No Chrome:</b> toque no <b>cadeado</b> ao lado do endereço › <b>Permissões</b> › <b>Notificações</b> › <b>Permitir</b>.</p><p><b>No computador:</b> clique no cadeado ao lado do endereço › Notificações › Permitir.</p><p class="mut small">Depois, volte aqui e toque em Ativar quando aparecer.</p>`
+    : `<p>1. Abra o site no <b>Safari</b>.</p><p>2. Toque em <b>Compartilhar</b> (quadrado com seta).</p><p>3. Toque em <b>Adicionar à Tela de Início</b>.</p><p>4. Abra o S.S BIO pelo ícone e toque em <b>Ativar</b> notificações.</p><p class="mut small">Precisa do iOS 16.4 ou mais novo.</p>`}<div class="acts"><button class="btn pri" type="button" data-fechar>Entendi</button></div></div>`, true));
 }
 // ---------- versão nova publicada: avisa quem está com o app aberto e atualiza com um toque
 let swTinha = false;
 function avisarVersaoNova() {
-  faixa("fx-ver", `<span>✨ <b>Nova versão do Quadro de SS disponível.</b></span><span class="fxb"><button class="btn sm pri" id="fxatu" type="button">Atualizar agora</button></span>`);
+  faixa("fx-ver", `<span>✨ <b>Nova versão do S.S BIO disponível.</b></span><span class="fxb"><button class="btn sm pri" id="fxatu" type="button">Atualizar agora</button></span>`);
   $("fxatu").addEventListener("click", () => { $("fxatu").disabled = true; $("fxatu").textContent = "Atualizando…"; location.reload(); });
 }
 if ("serviceWorker" in navigator) {
@@ -1533,7 +1533,7 @@ function abrirMenuUsuario() {
 <div class="mbody"><form class="sec stack" id="fperf"><h4>Contato</h4><div class="grid2"><label class="fld"><span>Celular (WhatsApp)</span><input name="fone" inputmode="tel" maxlength="20" value="${esc(ME.fone || "")}"></label><label class="fld"><span>E-mail</span><input name="email" type="email" maxlength="80" value="${esc(ME.email || "")}"></label></div><label class="chk"><input type="checkbox" name="avisoNovidades"${ME.avisoNovidades !== false ? " checked" : ""}> Receber e-mail a cada novidade nas SS em que estou envolvido (comentário, foto, status…)</label><div class="acts"><button class="btn sm pri" type="submit">Salvar</button></div></form>
 <div class="sec"><h4>Avisos no celular</h4><div id="mpush" class="small">Verificando…</div></div>
 <div class="sec"><h4>Segurança</h4><div class="acts"><button class="btn" id="mtpin" type="button">Trocar PIN</button><button class="btn dan" id="msair" type="button">Sair</button></div></div>
-${standalone ? "" : `<div class="sec"><h4>Instalar como aplicativo</h4>${instalar ? `<button class="btn pri" id="minst" type="button">Instalar Quadro de SS</button>` : ios ? `<p class="small" style="margin:0">No iPhone: toque em <b>Compartilhar</b> (quadrado com seta) e depois em <b>Adicionar à Tela de Início</b>.</p>` : `<p class="small" style="margin:0">No Android/Chrome: menu <b>⋮</b> → <b>Instalar app</b> (ou <b>Adicionar à tela inicial</b>).</p>`}</div>`}</div>`, true);
+${standalone ? "" : `<div class="sec"><h4>Instalar como aplicativo</h4>${instalar ? `<button class="btn pri" id="minst" type="button">Instalar S.S BIO</button>` : ios ? `<p class="small" style="margin:0">No iPhone: toque em <b>Compartilhar</b> (quadrado com seta) e depois em <b>Adicionar à Tela de Início</b>.</p>` : `<p class="small" style="margin:0">No Android/Chrome: menu <b>⋮</b> → <b>Instalar app</b> (ou <b>Adicionar à tela inicial</b>).</p>`}</div>`}</div>`, true);
   $("fperf").addEventListener("submit", async e => { e.preventDefault(); try { const j = await post("/api/auth", { acao: "perfil", fone: e.target.fone.value, email: e.target.email.value, avisoNovidades: e.target.avisoNovidades.checked }); ME = j.user; toast("Salvo."); } catch (err) { toast(esc(err.message)); } });
   $("mtpin").addEventListener("click", () => abrirTrocaPin(false));
   const desenhaPush = async () => {

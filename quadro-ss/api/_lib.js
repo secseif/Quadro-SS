@@ -1,4 +1,4 @@
-// Núcleo da API do Quadro de SS: armazenamento, segurança, perfis e regras de negócio.
+// Núcleo da API do S.S BIO: armazenamento, segurança, perfis e regras de negócio.
 // Arquivos que começam com "_" não viram rota no Vercel.
 const crypto = require("crypto");
 const CADERNO = require("../caderno.json");
@@ -227,8 +227,8 @@ const escH = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&
 function emailSimples(titulo, linhas, link) {
   return `<div style="font-family:Arial,sans-serif;color:#18201a;max-width:640px"><div style="height:4px;background:#1d6b38"></div>
 <h2 style="color:#1d6b38;margin:14px 0 10px">${escH(titulo)}</h2><table style="border-collapse:collapse;font-size:14px">${linhas.filter(l => l[1]).map(([k, v]) => `<tr><td style="padding:5px 12px 5px 0;color:#66706a;vertical-align:top">${escH(k)}</td><td style="padding:5px 0"><b>${escH(v)}</b></td></tr>`).join("")}</table>
-${link ? `<p style="margin-top:16px"><a href="${escH(link)}" style="background:#1d6b38;color:#fff;padding:9px 14px;border-radius:6px;text-decoration:none">Abrir o Quadro de SS</a></p>` : ""}
-<p style="color:#9aa59d;font-size:11px">Aviso automático do Quadro de SS</p></div>`;
+${link ? `<p style="margin-top:16px"><a href="${escH(link)}" style="background:#1d6b38;color:#fff;padding:9px 14px;border-radius:6px;text-decoration:none">Abrir o S.S BIO</a></p>` : ""}
+<p style="color:#9aa59d;font-size:11px">Aviso automático do S.S BIO</p></div>`;
 }
 const emailOk = u => u && u.ativo !== false && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(u.email || "");
 // e-mail para quem pediu quando a(s) SS dele viram O.S. (lista agrupada por pessoa)
@@ -240,7 +240,7 @@ async function emailVirouOS(u, lista, cfg, site) {
     ? emailSimples(`Sua SS ${x.ss} virou ordem de serviço`, [["Nº da SS", x.ss], ["Nº da O.S.", x.os || "(sem número)"], ["Serviço", x.desc], ["Situação", ST_NOME[x.status]], ["Executante", x.exec]], site ? site + "/#meus" : "")
     : `<div style="font-family:Arial,sans-serif;color:#18201a;max-width:640px"><div style="height:4px;background:#1d6b38"></div><h2 style="color:#1d6b38;margin:14px 0 10px">Suas SS viraram ordem de serviço</h2>
 <table style="border-collapse:collapse;font-size:14px"><tr style="color:#66706a"><td style="padding:4px 12px 4px 0">SS</td><td style="padding:4px 12px 4px 0">O.S.</td><td>Serviço</td></tr>${lista.map(i => `<tr><td style="padding:4px 12px 4px 0"><b>${escH(i.ss)}</b></td><td style="padding:4px 12px 4px 0">${escH(i.os || "—")}</td><td>${escH(String(i.desc || "").slice(0, 90))}</td></tr>`).join("")}</table>
-${site ? `<p style="margin-top:16px"><a href="${escH(site)}/#meus" style="background:#1d6b38;color:#fff;padding:9px 14px;border-radius:6px;text-decoration:none">Ver meus pedidos</a></p>` : ""}<p style="color:#9aa59d;font-size:11px">Aviso automático do Quadro de SS</p></div>`;
+${site ? `<p style="margin-top:16px"><a href="${escH(site)}/#meus" style="background:#1d6b38;color:#fff;padding:9px 14px;border-radius:6px;text-decoration:none">Ver meus pedidos</a></p>` : ""}<p style="color:#9aa59d;font-size:11px">Aviso automático do S.S BIO</p></div>`;
   return email(u.email, assunto, html).then(() => "ok", e => "erro: " + e.message);
 }
 // ---------- novidade na SS: e-mail para TODOS os envolvidos (inclusive quem fez a atualização)
@@ -298,7 +298,7 @@ async function avisarEnvolvidos({ req, u, id, row, d, acao, b, sid, jaPush }) {
 <p style="font-size:16px;line-height:1.5;margin:16px 0 14px">${frase}</p>
 <table style="border-collapse:collapse;font-size:14px">${[["Serviço", row.desc], ["Situação", ST_NOME[d.status]], ["O.S.", d.os && d.os.n], ["Executante", d.exec && d.exec.nome], ["Quando", new Date().toLocaleString("pt-BR", { timeZone: "America/Cuiaba", dateStyle: "short", timeStyle: "short" })]].filter(l => l[1]).map(([k, v]) => `<tr><td style="padding:4px 12px 4px 0;color:#66706a;vertical-align:top">${escH(k)}</td><td style="padding:4px 0">${escH(v)}</td></tr>`).join("")}</table>
 ${link ? `<p style="margin-top:16px"><a href="${escH(link)}" style="background:#1d6b38;color:#fff;padding:9px 14px;border-radius:6px;text-decoration:none">Abrir a SS ${escH(row.ss)}</a></p>` : ""}
-<p style="color:#9aa59d;font-size:11px">${escH(motivo(uid))} Aviso automático do Quadro de SS · para não receber, desmarque em seu nome › “Receber e-mail a cada novidade”.</p></div>`;
+<p style="color:#9aa59d;font-size:11px">${escH(motivo(uid))} Aviso automático do S.S BIO · para não receber, desmarque em seu nome › “Receber e-mail a cada novidade”.</p></div>`;
     const extraAss = acao === "comentar" ? `: “${txt(b.txt, 60)}”` : tag ? " – " + tag : "";
     tarefas.push(email(x.email, `${eu ? "Você" : nm} ${o[0]} ${prep === "" ? "a" : prep} SS ${row.ss}${extraAss}`, html).catch(() => ""));
   }

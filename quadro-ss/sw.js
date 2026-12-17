@@ -1,6 +1,6 @@
 // Service worker do app: guarda a "casca" para abrir rápido e funcionar como app instalado.
 // Os dados (/api) nunca ficam em cache: sempre vêm atualizados do servidor.
-const VERSAO = "qss-v7-9";
+const VERSAO = "qss-v8-1";
 const CASCA = ["/", "/app.css", "/app.js", "/qrcode.js", "/caderno.json", "/manifest.webmanifest", "/icons/icon-192.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(VERSAO).then(c => c.addAll(CASCA)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSAO).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
@@ -13,8 +13,8 @@ self.addEventListener("fetch", e => {
 
 // avisos no celular
 self.addEventListener("push", e => {
-  let m = {}; try { m = e.data ? e.data.json() : {}; } catch (x) { m = { t: "Quadro de SS", b: e.data ? e.data.text() : "" }; }
-  e.waitUntil(self.registration.showNotification(m.t || "Quadro de SS", { body: m.b || "", icon: "/icons/icon-192.png", badge: "/icons/icon-192.png", tag: m.tag || undefined, renotify: !!m.tag, requireInteraction: !!m.urgente, data: { u: m.u || "/" } }));
+  let m = {}; try { m = e.data ? e.data.json() : {}; } catch (x) { m = { t: "S.S BIO", b: e.data ? e.data.text() : "" }; }
+  e.waitUntil(self.registration.showNotification(m.t || "S.S BIO", { body: m.b || "", icon: "/icons/icon-192.png", badge: "/icons/icon-192.png", tag: m.tag || undefined, renotify: !!m.tag, requireInteraction: !!m.urgente, data: { u: m.u || "/" } }));
 });
 self.addEventListener("notificationclick", e => {
   e.notification.close();

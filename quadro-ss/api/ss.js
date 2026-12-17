@@ -1,4 +1,4 @@
-// Quadro de SS: leitura rápida (1 viagem: versão + usuário + dados só se mudou) e ações em 2 viagens no máximo.
+// S.S BIO: leitura rápida (1 viagem: versão + usuário + dados só se mudou) e ações em 2 viagens no máximo.
 const L = require("./_lib");
 const ID = /^(\d{3}-[0-9a-z]{1,12}|[pdv]-[a-z0-9]{6,30})$/;
 const FOTO = /^[A-Za-z0-9_-]{10,80}$/;
@@ -41,8 +41,8 @@ async function avisarGestaoImport(req, u, out, viraram, mudaram) {
   const html = `<div style="font-family:Arial,sans-serif;color:#18201a;max-width:680px"><div style="height:4px;background:#1d6b38"></div>
 <p style="font-size:16px;margin:16px 0 6px"><b>${esc(u.nome)}</b> importou as SS do GATEC.</p>
 ${lin("Viraram O.S.", viraram, i => "O.S. " + (i.os || "—"))}${lin("Situação atualizada", mudaram, i => L.ST_NOME[i.status])}${out.novas.length ? `<p style="font-size:13px">SS novas trazidas para o quadro: ${esc(out.novas.join(", "))}</p>` : ""}
-${site ? `<p style="margin-top:16px"><a href="${esc(site)}/#quadro" style="background:#1d6b38;color:#fff;padding:9px 14px;border-radius:6px;text-decoration:none">Abrir o Quadro de SS</a></p>` : ""}
-<p style="color:#9aa59d;font-size:11px">Você recebe porque faz parte da gestão. Aviso automático do Quadro de SS.</p></div>`;
+${site ? `<p style="margin-top:16px"><a href="${esc(site)}/#quadro" style="background:#1d6b38;color:#fff;padding:9px 14px;border-radius:6px;text-decoration:none">Abrir o S.S BIO</a></p>` : ""}
+<p style="color:#9aa59d;font-size:11px">Você recebe porque faz parte da gestão. Aviso automático do S.S BIO.</p></div>`;
   const para = L.gestao(us).map(id => us[id]).filter(x => L.emailOk(x) && x.avisoNovidades !== false);
   await Promise.all([
     ...para.map(x => L.email(x.email, `${u.nome} importou do GATEC: ${viraram.length} viraram O.S., ${mudaram.length} atualizadas`, html).catch(() => "")),

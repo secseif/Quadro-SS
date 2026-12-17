@@ -81,11 +81,11 @@ module.exports = async function handler(req, res) {
       const link = L.siteDe(req, L.js(cr)) + "/#redefinir=" + tok;
       const html = `<div style="font-family:Arial,sans-serif;color:#18201a;max-width:560px"><div style="height:4px;background:#1d6b38"></div>
 <h2 style="color:#1d6b38;margin:14px 0 10px">Redefinir PIN</h2>
-<p>Olá, ${L.txt(u.nome, 40).replace(/[<>&"]/g, "")}. Recebemos um pedido para redefinir o PIN do usuário <b>${u.login}</b> no Quadro de SS.</p>
+<p>Olá, ${L.txt(u.nome, 40).replace(/[<>&"]/g, "")}. Recebemos um pedido para redefinir o PIN do usuário <b>${u.login}</b> no S.S BIO.</p>
 <p style="margin:18px 0"><a href="${link}" style="background:#1d6b38;color:#fff;padding:10px 16px;border-radius:6px;text-decoration:none">Criar novo PIN</a></p>
 <p style="font-size:13px;color:#66706a">O link vale por 30 minutos e só pode ser usado uma vez. Se você não pediu, ignore este e-mail: seu PIN atual continua valendo.</p>
-<p style="color:#9aa59d;font-size:11px">Aviso automático do Quadro de SS</p></div>`;
-      await L.email(u.email, "Quadro de SS - redefinir PIN", html);
+<p style="color:#9aa59d;font-size:11px">Aviso automático do S.S BIO</p></div>`;
+      await L.email(u.email, "S.S BIO - redefinir PIN", html);
       await L.log({ tipo: "usuario", by: u.nome, uid: u.id, txt: "Pediu link de redefinição de PIN por e-mail" });
       return res.status(200).json(OK);
     }
@@ -122,7 +122,7 @@ module.exports = async function handler(req, res) {
       const c = await L.contexto(req, res, "ver", [["HGETALL", "push"]]); if (!c) return;
       const u = c.u, todosP = L.mapa(c.r[0]);
       if (acao === "push_teste") {
-        const n = await L.pushPara([u.id], { t: "Teste do Quadro de SS", b: "Os avisos estão funcionando neste aparelho.", u: "/#quadro", tag: "teste" }, todosP);
+        const n = await L.pushPara([u.id], { t: "Teste do S.S BIO", b: "Os avisos estão funcionando neste aparelho.", u: "/#quadro", tag: "teste" }, todosP);
         return res.status(200).json({ ok: true, enviados: n, aparelhos: ((todosP[u.id] || {}).subs || []).length });
       }
       if (!/^https:\/\/[^\s]{10,900}$/.test(endpoint)) return res.status(400).json({ error: "Aparelho inválido." });

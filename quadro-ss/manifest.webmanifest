@@ -1,6 +1,6 @@
 {
-  "name": "Quadro de SS – Manutenção Biodiesel",
-  "short_name": "Quadro de SS",
+  "name": "S.S BIO – Manutenção Biodiesel",
+  "short_name": "S.S BIO",
   "description": "Solicitações de serviço da manutenção: pedir, acompanhar, executar e medir.",
   "start_url": "/#quadro",
   "scope": "/",
