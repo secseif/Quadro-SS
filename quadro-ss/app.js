@@ -293,7 +293,7 @@ $("fprimeiro").addEventListener("submit", async e => {
   try { entrar(await post("/api/auth", { acao: "primeiro", senha: $("p-senha").value, nome: $("p-nome").value, login: $("p-login").value, pin: $("p-pin").value, email: $("p-email").value })); }
   catch (err) { lerro(err.message); }
 });
-function sair(msg) { if (TOKEN && PUSH_OK) desativarPush(TOKEN); TOKEN = ""; ls.del("qss_tok"); ME = null; PODE = []; clearInterval(timers.a); clearInterval(timers.b); mostrarLogin(msg); }
+function sair(msg) { if (TOKEN && PUSH_OK) desativarPush(TOKEN); faixa("fx-push", ""); TOKEN = ""; ls.del("qss_tok"); ME = null; PODE = []; clearInterval(timers.a); clearInterval(timers.b); mostrarLogin(msg); }
 
 // ============================================================ app: abas e rotas
 const TABS = [
@@ -326,6 +326,7 @@ function iniciarApp() {
   timers.b = setInterval(() => { if (!document.hidden) { loadMeus(); if (pode("abrir")) loadTodos(); } }, 60e3);
   if (ME.trocarPin) abrirTrocaPin(true);
   setTimeout(() => { if (ME && view !== "tv") conviteAvisos(); }, 2500);
+  if (!window._visConvite) { window._visConvite = 1; document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && ME) conviteAvisos(); }); }
 }
 async function carregarTudo() {
   await Promise.all([loadQuadro(), loadMeus(), loadUsers(), loadEquip(), pode("abrir") ? loadTodos() : null]);
@@ -1260,7 +1261,7 @@ async function gConfig() {
 <label class="fld"><span>Aguardando O.S. há (dias)</span><input name="diasOS" type="number" min="1" max="60" value="${esc(c.diasOS)}"></label>
 <label class="fld"><span>Perguntar se finalizou após (dias de O.S.)</span><input name="diasFim" type="number" min="1" max="60" value="${esc(c.diasFim)}"></label></div>
 <h3>Novidades nas SS</h3>
-<label class="chk" style="align-items:flex-start"><input type="checkbox" name="avisoNovidades"${c.avisoNovidades ? " checked" : ""}><span>Avisar por e-mail todos os envolvidos (quem pediu, executante, supervisor da oficina e também quem fez a atualização) a cada novidade na SS: comentário, foto, status, O.S., executante, peça, programação, área, prioridade oficial, riscos, conclusão, reabertura… (no celular, quem fez não recebe). <span class="mut small">Supervisor da oficina = usuário Gestor/Responsável com o mesmo Setor da SS no cadastro.</span></span></label>
+<label class="chk" style="align-items:flex-start"><input type="checkbox" name="avisoNovidades"${c.avisoNovidades ? " checked" : ""}><span>Avisar por e-mail e no celular toda a gestão (Gestor, Responsável e Administrador), quem pediu, o executante e também quem fez a atualização (cópia por e-mail) a cada novidade na SS: comentário, foto, status, O.S., executante, peça, programação, área, prioridade oficial, riscos, conclusão, reabertura… (no celular, quem fez não recebe). <span class="mut small">Supervisor da oficina = usuário Gestor/Responsável com o mesmo Setor da SS no cadastro.</span></span></label>
 <h3>Lembretes no celular</h3>
 <label class="chk"><input type="checkbox" name="lembretes"${c.lembretes ? " checked" : ""}> Todo dia de manhã, avisar no celular: SS aguardando O.S. há mais de 2 dias e peças atrasadas (responsáveis) e SS sem atualização há 7 dias (executante)</label>
 <label class="chk"><input type="checkbox" name="backupAuto"${c.backupAuto ? " checked" : ""}> Backup automático toda segunda-feira</label>
@@ -1481,13 +1482,48 @@ async function desativarPush(tok) {
     await sb.unsubscribe();
   } catch (e) {}
 }
-async function conviteAvisos() { // depois do login: renova o aparelho ou convida a ativar
+// ---------- faixas fixas no rodapé (versão nova e notificações), sem atrapalhar os outros avisos
+function faixa(id, html) {
+  let box = $("faixas"); if (!box) { box = document.createElement("div"); box.id = "faixas"; document.body.appendChild(box); }
+  let el = $(id);
+  if (!html) { if (el) el.remove(); return null; }
+  if (!el) { el = document.createElement("div"); el.id = id; el.className = "faixa"; id === "fx-ver" ? box.prepend(el) : box.appendChild(el); }
+  el.innerHTML = html; return el;
+}
+const adiado = k => { const t = +ls.get(k) || 0; return t && Date.now() < t; };
+const adiar = (k, dias) => ls.set(k, String(Date.now() + dias * 864e5));
+async function conviteAvisos() { // a cada abertura: renova o aparelho ou convida a ativar as notificações
+  if (view === "tv" || !ME) return;
   const st = await pushEstado();
-  if (st === "on") return ativarPush(true).catch(() => {});
-  if (st !== "off" || Notification.permission !== "default" || ls.get("qss_push_nao") || noteKey) return;
-  note(`<b>Receber avisos no celular?</b> Você é avisado quando sua SS for aberta ou concluída e quando uma SS for designada para você. <button class="btn sm pri" id="pushsim" type="button">Ativar avisos</button> <button class="link" id="pushnao" type="button">Agora não</button>`, "push", true);
-  $("pushsim").addEventListener("click", async () => { try { await ativarPush(); note(""); toast("Avisos ativados neste aparelho."); } catch (e) { note(""); toast(esc(e.message), 7000); } });
-  $("pushnao").addEventListener("click", () => { ls.set("qss_push_nao", "1"); note(""); });
+  if (st === "on") { faixa("fx-push", ""); return ativarPush(true).catch(() => {}); }
+  if (st === "off" && Notification.permission === "granted") return ativarPush(true).then(() => faixa("fx-push", "")).catch(() => {}); // já tinha permitido: só cadastra
+  if (adiado("qss_push_nao")) return;
+  const ios = ehIOS && !(navigator.standalone || matchMedia("(display-mode: standalone)").matches);
+  let html = "";
+  if (st === "off") html = `<span>🔔 <b>Ative as notificações</b> para saber na hora quando uma SS for aberta, virar O.S., receber comentário ou for concluída.</span><span class="fxb"><button class="btn sm pri" id="fxsim" type="button">Ativar</button><button class="link" id="fxnao" type="button">Agora não</button></span>`;
+  else if (st === "bloq") html = `<span>🔕 <b>As notificações estão bloqueadas</b> neste aparelho, então você não recebe os avisos das SS.</span><span class="fxb"><button class="btn sm" id="fxcomo" type="button">Como liberar</button><button class="link" id="fxnao" type="button">Agora não</button></span>`;
+  else if (ios) html = `<span>📲 <b>No iPhone</b>, as notificações só funcionam com o app instalado na tela de início.</span><span class="fxb"><button class="btn sm" id="fxcomo" type="button">Como instalar</button><button class="link" id="fxnao" type="button">Agora não</button></span>`;
+  if (!html) return;
+  faixa("fx-push", html);
+  const on = (i, f) => { const b = $(i); if (b) b.addEventListener("click", f); };
+  on("fxsim", async () => { try { await ativarPush(); faixa("fx-push", ""); toast("Notificações ativadas neste aparelho."); } catch (e) { toast(esc(e.message), 8000); conviteAvisos(); } });
+  on("fxnao", () => { adiar("qss_push_nao", 3); faixa("fx-push", ""); });
+  on("fxcomo", () => abrirModal(`<div class="mhead"><h2>${st === "bloq" ? "Liberar as notificações" : "Instalar no iPhone"}</h2><button class="x" data-fechar aria-label="Fechar">×</button></div><div class="mbody">${st === "bloq"
+    ? `<p><b>App instalado (Android):</b> segure o ícone do Quadro de SS › <b>Informações do app</b> › <b>Notificações</b> › ligar.</p><p><b>No Chrome:</b> toque no <b>cadeado</b> ao lado do endereço › <b>Permissões</b> › <b>Notificações</b> › <b>Permitir</b>.</p><p><b>No computador:</b> clique no cadeado ao lado do endereço › Notificações › Permitir.</p><p class="mut small">Depois, volte aqui e toque em Ativar quando aparecer.</p>`
+    : `<p>1. Abra o site no <b>Safari</b>.</p><p>2. Toque em <b>Compartilhar</b> (quadrado com seta).</p><p>3. Toque em <b>Adicionar à Tela de Início</b>.</p><p>4. Abra o Quadro de SS pelo ícone e toque em <b>Ativar</b> notificações.</p><p class="mut small">Precisa do iOS 16.4 ou mais novo.</p>`}<div class="acts"><button class="btn pri" type="button" data-fechar>Entendi</button></div></div>`, true));
+}
+// ---------- versão nova publicada: avisa quem está com o app aberto e atualiza com um toque
+let swTinha = false;
+function avisarVersaoNova() {
+  faixa("fx-ver", `<span>✨ <b>Nova versão do Quadro de SS disponível.</b></span><span class="fxb"><button class="btn sm pri" id="fxatu" type="button">Atualizar agora</button></span>`);
+  $("fxatu").addEventListener("click", () => { $("fxatu").disabled = true; $("fxatu").textContent = "Atualizando…"; location.reload(); });
+}
+if ("serviceWorker" in navigator) {
+  swTinha = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener("controllerchange", () => { if (swTinha) avisarVersaoNova(); swTinha = true; });
+  const checar = () => navigator.serviceWorker.getRegistration().then(r => r && r.update()).catch(() => {});
+  setInterval(checar, 5 * 60e3);
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") checar(); });
 }
 let instalar = null;
 addEventListener("beforeinstallprompt", e => { e.preventDefault(); instalar = e; });
@@ -1507,7 +1543,7 @@ ${standalone ? "" : `<div class="sec"><h4>Instalar como aplicativo</h4>${instala
       : st === "sem" ? `<p style="margin:0">${ehIOS ? "No iPhone, os avisos só funcionam com o app instalado: toque em <b>Compartilhar</b> → <b>Adicionar à Tela de Início</b> e abra pelo ícone." : "Este navegador não aceita avisos. Use o Chrome, Edge ou Firefox."}</p>`
       : `<p style="margin:0 0 8px">Receba no celular quando sua SS for aberta ou concluída e quando uma SS for designada para você.</p><button class="btn sm pri" id="patv" type="button">Ativar avisos neste aparelho</button>`;
     const on = (i, fn) => { const b = $(i); if (b) b.addEventListener("click", async () => { b.disabled = true; try { await fn(); } catch (e) { toast(esc(e.message), 7000); } desenhaPush(); }); };
-    on("patv", async () => { await ativarPush(); toast("Avisos ativados."); });
+    on("patv", async () => { await ativarPush(); faixa("fx-push", ""); toast("Avisos ativados."); });
     on("pdes", async () => { await desativarPush(); toast("Avisos desativados neste aparelho."); });
     on("pteste", async () => { const j = await post("/api/auth", { acao: "push_teste" }); toast(j.enviados ? "Aviso enviado. Deve chegar em alguns segundos." : "Não foi possível entregar. Desative e ative de novo.", 6000); });
   };

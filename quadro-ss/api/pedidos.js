@@ -89,10 +89,10 @@ module.exports = async function handler(req, res) {
       const np = { id: L.rid(), uid: u.id, nome: u.nome, fone: u.fone || "", ...cp, status: "aguardando", criado: Date.now(), atualizado: Date.now(), ss: "", resp: "" };
       const [, av] = await Promise.all([
         L.multi([["HSET", "pedidos", np.id, JSON.stringify(np)], ["LPUSH", "historico", JSON.stringify({ tipo: "pedido", by: u.nome, uid: u.id, at: Date.now(), txt: "Novo pedido: " + resumo(cp).slice(0, 90) })]]),
-        L.avisar({ cfg, users, tipo: "pedido", assunto: `Nova solicitação de SS – ${cp.tag || cp.area || u.nome}`, titulo: "Nova solicitação de SS aguardando abertura",
+        L.avisar({ cfg, users, tipo: "pedido", assunto: `${u.nome} solicitou uma SS – ${cp.tag || cp.area || resumo(cp).slice(0, 40)}`, titulo: `${u.nome} solicitou uma SS`,
           linhas: [["Solicitante", u.nome], ["Equipamento", cp.tag], ["Área", cp.area], ["Local", cp.local], ["Serviço", cp.desc], ["Setor", cp.oficina], ["Prioridade", PRN[cp.prio]], ["Fotos", cp.fotos.length ? cp.fotos.length + " foto(s)" : ""]], link: site,
           zapTxt: `🛠️ *Nova solicitação de SS*\n${PRE[cp.prio]} ${PRN[cp.prio]}${cp.area ? " · Área " + cp.area : ""}\n*${resumo(cp)}*\nPedido por ${u.nome}${cp.oficina ? " · " + cp.oficina : ""}\nAguardando abertura: ${site}` }),
-        L.pushPara(L.quemAbre(users).filter(x => x !== u.id), { t: "Nova solicitação de SS", b: `${u.nome}: ${resumo(cp).slice(0, 120)}`, u: "/#gestao/pedidos", tag: "ped-" + np.id, urgente: cp.prio === "urg" }, pushs).catch(() => 0),
+        L.pushPara(L.gestao(users).filter(x => x !== u.id), { t: `${u.nome.split(" ")[0]} solicitou uma SS`, b: resumo(cp).slice(0, 130), u: "/#gestao/pedidos", tag: "ped-" + np.id, urgente: cp.prio === "urg" }, pushs).catch(() => 0),
       ]);
       return res.status(200).json({ ok: true, pedido: np, avisos: av });
     }
@@ -151,10 +151,11 @@ module.exports = async function handler(req, res) {
       };
       const [, av, avs] = await Promise.all([
         L.multi(esc),
-        L.avisar({ cfg, users, tipo: "abertura", assunto: `SS ${ss} aberta – ${tag || area || sol}`, titulo: `SS ${ss} aberta`,
-          linhas: [["Nº da SS", ss], ["Serviço", desc], ["Solicitante", sol], ["Área", area], ["Setor", L.setorOf(of).join(" / ")], ["Prioridade", PRN[pr]], ["Executante", doc.exec && doc.exec.nome], ["Aberta por", u.nome]], link: site,
+        L.avisar({ cfg, users, tipo: "abertura", assunto: `${u.nome} registrou a SS ${ss}${doc.os ? " (já é O.S." + (doc.os.n ? " " + doc.os.n : "") + ")" : ""} – ${tag || area || sol}`, titulo: `${u.nome} registrou a SS ${ss}`,
+          linhas: [["Nº da SS", ss], ["O.S.", doc.os ? (doc.os.n ? "nº " + doc.os.n : "já virou O.S.") : "aguardando virar O.S."], ["Serviço", desc], ["Solicitante", sol], ["Área", area], ["Setor", L.setorOf(of).join(" / ")], ["Prioridade", PRN[pr]], ["Executante", doc.exec && doc.exec.nome], ["Aberta por", u.nome]], link: site,
           zapTxt: `✅ *SS ${ss} aberta*\n${PRE[pr]} ${PRN[pr]}${area ? " · Área " + area : ""}\n*${desc}*\nSolicitante: ${sol}${doc.exec ? "\nExecutante: " + doc.exec.nome : ""}\n${site}` }),
         avisoSol(),
+        L.pushPara(L.gestao(users).filter(x => x !== u.id && x !== (solicitante && solicitante.id) && x !== (doc.exec && doc.exec.id)), { t: `${u.nome.split(" ")[0]} registrou a SS ${ss}${doc.os ? " (O.S." + (doc.os.n ? " " + doc.os.n : "") + ")" : ""}`, b: `${sol}: ${desc.slice(0, 110)}`, u: "/#ss/" + id, tag: "ss-" + id }, pushs).catch(() => 0),
         solicitante && solicitante.id !== u.id ? L.pushPara([solicitante.id], { t: `Sua solicitação virou a SS ${ss}`, b: desc.slice(0, 120), u: "/#meus", tag: "ss-" + id }, pushs).catch(() => 0) : 0,
         doc.exec && doc.exec.id !== u.id ? L.pushPara([doc.exec.id], { t: "SS designada para você", b: `SS ${ss} – ${desc.slice(0, 110)}`, u: "/#tarefas", tag: "ss-" + id, urgente: pr === "urg" }, pushs).catch(() => 0) : 0,
       ]);

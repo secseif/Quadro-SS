@@ -32,6 +32,24 @@ function seguro(d, b, u) { // sem risco marcado: passa direto; com risco: exige 
   return true;
 }
 const normSS = s => String(s || "").toUpperCase().replace(/[^0-9A-Z]/g, "");
+async function avisarGestaoImport(req, u, out, viraram, mudaram) {
+  if (!viraram.length && !mudaram.length && !out.novas.length) return;
+  const [cr] = await L.multi([["HGET", "config", "geral"]]); const cfg = L.js(cr) || {};
+  if (cfg.avisoNovidades === false) return;
+  const us = await L.usuarios(), site = L.siteDe(req, cfg), esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const lin = (t, l, f) => l.length ? `<h3 style="margin:14px 0 6px;font-size:15px">${t} (${l.length})</h3><table style="border-collapse:collapse;font-size:13px">${l.slice(0, 60).map(i => `<tr><td style="padding:3px 12px 3px 0"><b>SS ${esc(i.ss)}</b></td><td style="padding:3px 12px 3px 0">${esc(f(i))}</td><td style="color:#66706a">${esc(String(i.desc || "").slice(0, 80))}</td></tr>`).join("")}</table>` : "";
+  const html = `<div style="font-family:Arial,sans-serif;color:#18201a;max-width:680px"><div style="height:4px;background:#1d6b38"></div>
+<p style="font-size:16px;margin:16px 0 6px"><b>${esc(u.nome)}</b> importou as SS do GATEC.</p>
+${lin("Viraram O.S.", viraram, i => "O.S. " + (i.os || "—"))}${lin("Situação atualizada", mudaram, i => L.ST_NOME[i.status])}${out.novas.length ? `<p style="font-size:13px">SS novas trazidas para o quadro: ${esc(out.novas.join(", "))}</p>` : ""}
+${site ? `<p style="margin-top:16px"><a href="${esc(site)}/#quadro" style="background:#1d6b38;color:#fff;padding:9px 14px;border-radius:6px;text-decoration:none">Abrir o Quadro de SS</a></p>` : ""}
+<p style="color:#9aa59d;font-size:11px">Você recebe porque faz parte da gestão. Aviso automático do Quadro de SS.</p></div>`;
+  const para = L.gestao(us).map(id => us[id]).filter(x => L.emailOk(x) && x.avisoNovidades !== false);
+  await Promise.all([
+    ...para.map(x => L.email(x.email, `${u.nome} importou do GATEC: ${viraram.length} viraram O.S., ${mudaram.length} atualizadas`, html).catch(() => "")),
+    L.pushPara(L.gestao(us).filter(x => x !== u.id), { t: `${u.nome.split(" ")[0]} importou do GATEC`, b: `${viraram.length} viraram O.S. · ${mudaram.length} com situação atualizada${out.novas.length ? " · " + out.novas.length + " novas" : ""}`, u: "/#quadro", tag: "gatec" }).catch(() => 0),
+  ]);
+}
+
 // importa do sistema da empresa (relatório de Solicitações do GATEC/PROMAN):
 // itens [{ss, os, st, motivo, novo:{desc, sol, data, of, tag}}]
 //   os   = nº da O.S. gerada ("" se a SS ainda aguarda geração)
@@ -47,7 +65,7 @@ async function osLote(req, res, b) {
   const rows = L.montar(m.ss, m.extras), porSS = {};
   rows.forEach(r => { (porSS[normSS(r.ss)] = porSS[normSS(r.ss)] || []).push(r); });
   const out = { marcadas: [], numero: [], status: [], novas: [], ja: 0, aguardando: 0, naoAchou: [] }, agora = Date.now();
-  const paresSS = [], paresEx = [], viraram = []; let virouAgora = false;
+  const paresSS = [], paresEx = [], viraram = [], mudaram = []; let virouAgora = false;
   const aplicar = (d, it, ent, ehNova) => { // devolve true se mudou algo
     let mudou = false; const txt = [];
     if (it.os && (!d.os || d.status === "aos")) {
@@ -92,6 +110,7 @@ async function osLote(req, res, b) {
       d.h = [ent, ...(d.h || [])].slice(0, 40);
       paresSS.push([r.id, d]);
       if (virouAgora) viraram.push({ id: r.id, ss: r.ss, os: d.os.n, desc: r.desc, status: d.status, exec: d.exec && d.exec.nome });
+      if (ent.status) mudaram.push({ id: r.id, ss: r.ss, desc: r.desc, status: d.status });
     }
   }
   // e-mail para quem pediu: um por pessoa, com a lista das SS dela que viraram O.S.
@@ -109,7 +128,7 @@ async function osLote(req, res, b) {
   if (paresEx.length) await L.hmset("extras", paresEx);
   if (paresSS.length) {
     await L.hmset("ss", paresSS);
-    await avisarDonos().catch(() => {});
+    await Promise.all([avisarDonos().catch(() => {}), avisarGestaoImport(req, u, out, viraram, mudaram).catch(() => {})]);
     await L.log({ tipo: "ss", by: u.nome, uid: u.id, txt: `Importou do GATEC: ${out.marcadas.length} viraram O.S., ${out.numero.length} receberam nº, ${out.status.length} tiveram a situação atualizada, ${out.novas.length} SS novas` });
   }
   const uniq = a => [...new Set(a)];

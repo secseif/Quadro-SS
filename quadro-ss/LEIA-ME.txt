@@ -261,3 +261,30 @@ E-MAIL DE NOVIDADES PARA TODOS OS ENVOLVIDOS (v7.6)
   finalizada?". Não geram: voto individual, cada item do checklist marcado,
   pausa do cronômetro.
 - O nome do equipamento vem do cadastro de Equipamentos (pelo TAG).
+
+TODA A GESTÃO ACOMPANHA TODAS AS SS (v7.7)
+- Gestão = usuários com perfil Gestor, Responsável ou Administrador.
+- Recebem E-MAIL e NOTIFICAÇÃO NO CELULAR de tudo, dizendo quem fez:
+    "Bernardo solicitou uma SS"            "Eliton registrou a SS 200002"
+    "Eliton registrou a O.S. da SS 200002" "Weverton iniciou a SS 200002"
+    "Weverton anexou uma foto na SS 200002"
+    "Weverton fez um comentário na SS 200002: “faltando peça”"
+    "Weverton finalizou a SS 200002: “Trocado o posicionador”"
+  e demais novidades (status, peça, programação, prioridade, riscos…).
+- Importação do GATEC: um e-mail e uma notificação por pessoa com o resumo.
+- Notificação no celular: cada pessoa precisa ativar uma vez no aparelho
+  (menu do nome > Avisos no celular > Ativar). No iPhone, só com o app
+  instalado na tela de início.
+- Quem fez a ação recebe cópia por e-mail, mas não notificação no celular.
+
+FAIXAS DE AVISO NO RODAPÉ (v7.8)
+- VERSÃO NOVA: depois de subir arquivos novos no GitHub, quem estiver com o
+  app aberto vê "Nova versão do Quadro de SS disponível – Atualizar agora"
+  (o app confere a cada 5 minutos e sempre que a pessoa volta para ele).
+  Um toque atualiza, sem precisar entrar de novo.
+  IMPORTANTE: a cada atualização, o sw.js precisa mudar (a linha VERSAO).
+  Os pacotes que eu mando já vêm com isso.
+- NOTIFICAÇÕES: quem ainda não recebe avisos no aparelho vê
+  "Ative as notificações – Ativar / Agora não" (volta depois de 3 dias).
+  Se estiverem bloqueadas, mostra "Como liberar"; no iPhone sem o app
+  instalado, mostra "Como instalar".

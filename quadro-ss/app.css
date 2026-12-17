@@ -335,3 +335,12 @@ body.tvmode #v-tv{max-width:none;padding:14px 20px}
 .impres{display:grid;gap:4px;margin:12px 0;padding:10px 12px;border-radius:8px;background:var(--soft);font-size:14px}
 #imptxt{width:100%;font-family:ui-monospace,monospace;font-size:12px}
 .chklist.seg .chk{font-size:15px;padding:4px 0}
+
+/* faixas no rodapé: versão nova e notificações */
+#faixas{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;flex-direction:column;gap:6px;padding:0 10px calc(10px + env(safe-area-inset-bottom));pointer-events:none}
+.faixa{pointer-events:auto;max-width:760px;margin:0 auto;width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--gr);border-radius:10px;padding:10px 12px;box-shadow:0 6px 24px rgba(0,0,0,.14);font-size:14px;animation:sobe .25s ease}
+#fx-ver{border-left-color:var(--run)}
+.faixa .fxb{display:flex;gap:10px;align-items:center;margin-left:auto}
+@keyframes sobe{from{transform:translateY(12px);opacity:0}}
+body.tvmode #faixas #fx-push{display:none}
+body:has(#faixas .faixa) main{padding-bottom:150px}
